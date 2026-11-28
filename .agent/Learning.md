@@ -22,3 +22,49 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - Tạo bộ file cộng tác GitHub: `README.md`, `CONTRIBUTING.md`, `src/main/resources/application-local.properties.example`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/`, `.github/workflows/ci.yml`.
   - Tạo 17 thư mục rỗng kèm `.gitkeep` dưới `src/main/java/com/mootcourtclub/web/` và `src/main/resources/`.
   - Khởi tạo Git local (`git init -b main`) và kiểm tra biên dịch sạch (`.\mvnw.cmd -B test-compile` với `JAVA_HOME=C:\Program Files\Java\jdk-17`).
+
+### 2026-11-28 — Task 1.2: Cấu hình `pom.xml`, PostgreSQL & Bảo mật cấu hình
+- **Thay đổi thực hiện:**
+  - Cập nhật `pom.xml` về Spring Boot `4.1.3` (JDK 17), bổ sung `spring-boot-starter-thymeleaf`, `spring-boot-starter-security`, `spring-boot-starter-validation`, `org.jsoup:jsoup` (`1.18.3`), `spring-boot-starter-security-test`.
+  - Chuyển đổi toàn bộ `DATABASE/DATABASE.sql` sang PostgreSQL (tương thích chạy trực tiếp trên Neon SQL Editor, 11 bảng + 3 index + dữ liệu mẫu Moot Court Club dùng `/images/placeholders/*.svg`).
+  - Cấu hình `application.properties` (`spring.config.import=optional:classpath:application-local.properties`, `ddl-auto=validate`, UTF-8, `Asia/Ho_Chi_Minh`, upload 5MB, session 30m `HttpOnly`/`SameSite=lax`, tắt whitelabel/stacktrace lỗi).
+  - Tạo `src/test/resources/application-test.properties`, gắn `@ActiveProfiles("test")` cho `MootCourtClubApplicationTests` và cấu hình `.github/workflows/ci.yml` dùng `postgres:16` service container chạy `./mvnw -B test`.
+- **Kiểm tra:** Biên dịch `clean test-compile` thành công; người dùng xác nhận nạp schema Neon và khởi chạy kết nối DB thành công.
+
+### 2026-11-28 — Task 1.3: Xây dựng 11 lớp Entity ánh xạ 1-1 với `DATABASE/DATABASE.sql`
+- **Thay đổi thực hiện:**
+  - Tạo 2 enum `ArticleStatus` (`DRAFT`, `PUBLISHED`, `HIDDEN`) và `CommentStatus` (`PENDING`, `APPROVED`, `HIDDEN`) dùng `@Enumerated(EnumType.STRING)` + `@JdbcTypeCode(SqlTypes.VARCHAR)` trong `com.mootcourtclub.web.entity`.
+  - Tạo 11 Entity + khóa kép `ArticleTagId` (`@EmbeddedId` + `@MapsId` cho `ArticleTag`): `AdminUser`, `MediaFile`, `Category`, `Tag`, `Article`, `ArticleTag`, `Comment`, `Banner`, `ExecutiveMember`, `Achievement`, `ClubSetting` (khóa chính `setting_key`).
+  - Áp dụng `@ManyToOne(fetch = FetchType.LAZY)` 1 chiều, `@Column(columnDefinition = "TEXT")` cho cột `TEXT` của PostgreSQL, và `@ToString`/`@EqualsAndHashCode(onlyExplicitlyIncluded = true)` để chống vòng lặp.
+- **Kiểm tra:** Biên dịch sạch 15 file Java (`.\mvnw.cmd -B clean test-compile`) và người dùng chạy `.\mvnw.cmd spring-boot:run` đối chiếu `ddl-auto=validate` với Neon PostgreSQL thành công 100%.
+
+### 2026-11-28 — Task 1.4: Xây dựng 11 Interface Repository (Spring Data JPA)
+- **Thay đổi thực hiện:**
+  - Tạo đầy đủ 11 Repository trong `com.mootcourtclub.web.repository`: `AdminUserRepository`, `MediaFileRepository`, `CategoryRepository`, `TagRepository`, `ArticleRepository` (`JpaRepository` + `JpaSpecificationExecutor<Article>` tránh lỗi `lower(bytea)` của PostgreSQL), `ArticleTagRepository`, `CommentRepository`, `BannerRepository`, `ExecutiveMemberRepository`, `AchievementRepository`, `ClubSettingRepository`.
+  - Áp dụng `@EntityGraph` và `JOIN FETCH` kèm `countQuery` tách biệt cho các truy vấn phân trang `Pageable` để tránh N+1 và `LazyInitializationException` khi `open-in-view=false`.
+- **Kiểm tra:** Biên dịch sạch 26 file Java (`.\mvnw.cmd -B clean test-compile`) và người dùng xác nhận chạy ứng dụng kết nối Neon pass.
+
+### 2026-11-28 — Task 1.5: Hạ tầng Mã lỗi, Ngoại lệ tập trung & Lớp Tiện ích lõi
+- **Thay đổi thực hiện:**
+  - Tách hằng số thành 3 lớp (`CommonConstants`, `AdminConstants`, `PortalConstants`) và 3 file thông báo UTF-8 (`messages.properties`, `messages_admin.properties`, `messages_portal.properties`) cấu hình qua `MessageConfig` để 3 thành viên dev có thể làm song song nhánh Admin/Portal mà không xung đột.
+  - Tạo sẵn 7 package con cho nhóm (`controller/view/admin`, `controller/view/portal`, `controller/api/admin`, `service/admin`, `service/portal`, `dto/admin`, `dto/portal`).
+  - Tạo `AppException`, `ApiErrorResponse`, `GlobalViewExceptionHandler` (`@ControllerAdvice` cho `controller.view`) và `GlobalApiExceptionHandler` (`@RestControllerAdvice` cho `controller.api`).
+  - Tạo `Validator` (kiểm tra ảnh 4 lớp gồm Magic Bytes JPEG/PNG/WEBP), `SlugUtil` (chuyển Tiếng Việt kể cả `đ`/`Đ`) và `HtmlSanitizerUtil` (Jsoup lọc XSS, `preserveRelativeLinks(true)`, chỉ giữ `ql-align-*`/`ql-indent-*` và ép `rel="noopener noreferrer"`).
+- **Kiểm tra:** `.\mvnw.cmd -B clean test "-Dtest=SlugUtilTest,HtmlSanitizerUtilTest,ValidatorTest"` pass **8/8** test (`BUILD SUCCESS`).
+
+### 2026-11-28 — Task 1.6: Dựng khung HTML thô sơ dùng chung & Ảnh Placeholder (Hoàn tất GĐ 1)
+- **Thay đổi thực hiện:**
+  - Tạo các fragment Thymeleaf thô sơ tại `src/main/resources/templates/fragments/`: `header.html`, `footer.html`, `public_layout.html` (xử lý an toàn `null`/rỗng cho thẻ SEO `metaDescription`/`ogImage`) và `admin_layout.html` (kèm form `POST /admin/logout` hỗ trợ CSRF).
+  - Tạo khung `static/css/global.css` (chỉ có `.sr-only`, `.honeypot-field`), `static/js/main.js` (cờ `window.__appInitialized`, không hardcode tiếng Việt) và đủ 9 file ảnh SVG placeholder trong `static/images/placeholders/` khớp 1-1 với `DATABASE/DATABASE.sql`.
+  - Tạo `FragmentTemplateTest` kiểm tra parse/render thuần bằng `SpringTemplateEngine` + `WebContext`.
+- **Kiểm tra:** `.\mvnw.cmd -B test "-Dtest=FragmentTemplateTest,SlugUtilTest,HtmlSanitizerUtilTest,ValidatorTest"` pass **12/12** test (`BUILD SUCCESS`).
+
+### 2026-11-28 — Task 2.1: Cấu hình Spring Security & Khởi tạo Root Admin
+- **Thay đổi thực hiện:**
+  - Tạo `SecurityConfig`: `BCryptPasswordEncoder(10)`, mở công khai toàn bộ route Public & tài nguyên tĩnh, khóa chặt `/admin/**` và `/api/admin/**` (`ROLE_ADMIN`), tách riêng `AuthenticationEntryPoint` (`401` JSON cho `/api/**`, `LoginUrlAuthenticationEntryPoint("/admin/login")` cho View) và `AccessDeniedHandler` (`403` JSON cho `/api/**`), bật CSRF mặc định, `migrateSession()`, security headers.
+  - Bổ sung mã `E012` trong `CommonConstants` và `messages.properties`.
+  - Tạo `CustomUserDetailsService` hỗ trợ đăng nhập bằng `username` hoặc `email` và kiểm tra `isActive`.
+  - Tạo `DataInitializer` chỉ chuẩn hóa BCrypt cho các tài khoản hiện có trong `admin_users` chưa ở dạng `$2a$`/`$2b$`/`$2y$` (không tự tạo tài khoản mới khi bảng rỗng).
+  - Tạo `SecurityConfigTest`, `DataInitializerTest`, `CustomUserDetailsServiceTest`.
+- **Bài học kỹ thuật:** Trong Spring Security 7, khi cấu hình `defaultAuthenticationEntryPointFor(...)` cho `/api/**`, bắt buộc đăng ký thêm fallback `defaultAuthenticationEntryPointFor(new LoginUrlAuthenticationEntryPoint("/admin/login"), AnyRequestMatcher.INSTANCE)` nếu không cả route View `/admin/**` cũng bị trả về `401` JSON thay vì redirect `302`.
+- **Kiểm tra:** `.\mvnw.cmd -B test "-Dtest=SecurityConfigTest,DataInitializerTest,CustomUserDetailsServiceTest,FragmentTemplateTest,HtmlSanitizerUtilTest,SlugUtilTest,ValidatorTest"` pass **20/20** test (`BUILD SUCCESS`) và người dùng xác nhận chạy thực tế pass.

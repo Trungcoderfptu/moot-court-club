@@ -43,7 +43,7 @@ Muc tieu: AI Agent nam vung luat du an, tao dung cau truc thu muc/package chuan 
     - `src/main/resources/static/images/`
   - **Buoc 3 (Kiem tra):** Xac nhan du an bien dich thanh cong (0 loi) sau khi tao cau truc thu muc.
 
-- [ ] **Task 1.2: Cau hinh `pom.xml`, Chuyen doi PostgreSQL & Bao mat cau hinh (`QA-12`, `EI-06`)**
+- [x] **Task 1.2: Cau hinh `pom.xml`, Chuyen doi PostgreSQL & Bao mat cau hinh (`QA-12`, `EI-06`) [DONE]**
   - Chuan hoa `pom.xml` theo Spring Boot `4.1.3` (JDK 17) va bo sung du thu vien: `spring-boot-starter-webmvc`, `spring-boot-starter-thymeleaf`, `spring-boot-starter-data-jpa`, `spring-boot-starter-security`, `spring-boot-starter-validation`, PostgreSQL Driver (`org.postgresql:postgresql`), Lombok, thu vien loc XSS (`jsoup`).
   - Chuyen doi toan bo `DATABASE/DATABASE.sql` sang cu phap **PostgreSQL** chuan va doi du lieu mau sang chu de **Moot Court Club**.
   - Thiet lap `src/main/resources/application.properties`: ma hoa UTF-8 (`spring.messages.encoding=UTF-8`), gioi han upload 5MB (`spring.servlet.multipart.max-file-size=5MB`), timeout phien 30 phut (`server.servlet.session.timeout=30m`), `spring.jpa.hibernate.ddl-auto=validate`, mui gio `Asia/Ho_Chi_Minh`.
@@ -51,23 +51,23 @@ Muc tieu: AI Agent nam vung luat du an, tao dung cau truc thu muc/package chuan 
   - Cap nhat `.github/workflows/ci.yml` de ho tro chay `mvnw test` (profile test doc lap DB).
   - **Dieu kien hoan thanh:** Khoi chay Spring Boot ket noi thanh cong toi PostgreSQL khong bao loi va `mvnw test` dat 100%.
 
-- [ ] **Task 1.3: Xay dung 11 lop Entity anh xa 1-1 voi `DATABASE/DATABASE.sql`**
+- [x] **Task 1.3: Xay dung 11 lop Entity anh xa 1-1 voi `DATABASE/DATABASE.sql` [DONE]**
   - Tao nhom 1 trong `entity/`: `AdminUser`, `MediaFile`.
   - Tao nhom 2 trong `entity/`: `Category`, `Tag`, `Article`, `ArticleTag` (hoac quan he `@ManyToMany` chuan khop bang `article_tags`), `Comment`.
   - Tao nhom 3 trong `entity/`: `Banner`, `ExecutiveMember`, `Achievement`, `ClubSetting`.
   - Rang buoc: Chi chua thuoc tinh `private`, annotation JPA khop ten bang/cot trong `DATABASE/DATABASE.sql`, Getter/Setter/Constructor (tranh vong lap `toString`/`equals` voi quan he JPA); tuyet doi khong chua logic nghiep vu.
 
-- [ ] **Task 1.4: Xay dung 11 Interface Repository (Spring Data JPA)**
+- [x] **Task 1.4: Xay dung 11 Interface Repository (Spring Data JPA) [DONE]**
   - Tao 11 Interface ke thua `JpaRepository` trong `repository/` tuong ung voi 11 Entity.
   - Khai bao san cac phuong thuc truy van tham so hoa co ban (Derived Query / JPQL) va ho tro phan trang `Pageable` cho `ArticleRepository` va `CommentRepository` (`QA-05`, `QA-07`).
 
-- [ ] **Task 1.5: Ha tang Ma loi, Ngoai le tap trung & Lop Tien ich loi**
+- [x] **Task 1.5: Ha tang Ma loi, Ngoai le tap trung & Lop Tien ich loi [DONE]**
   - Tao `util/Constants.java`: phan khu ro rang theo 4 nhom (Cau hinh/Gioi han, Ma thanh cong `SXXX`, Ma loi nghiep vu/xac thuc `EXXX`, Ma loi CSDL/he thong `DEXXX`).
   - Tao `src/main/resources/messages.properties` (UTF-8): khai bao noi dung Tieng Viet khop 1-1 voi toan bo hang so trong `Constants.java`.
   - Tao `exception/AppException.java` va `exception/GlobalExceptionHandler.java` (`@ControllerAdvice` / `@RestControllerAdvice`) dung `MessageSource` tra tu dien ma loi.
   - Tao cac lop trong `util/`: `Validator.java` (Validation tang 1), `SlugUtil.java` (chuyen tieu de tieng Viet thanh slug khong dau), `HtmlSanitizerUtil.java` (loc bo the `<script>`, `onerror`, `onclick`... bang Jsoup theo `QA-08`).
 
-- [ ] **Task 1.6: Dung khung HTML tho so dung chung (Bare-bones Layout Fragments)**
+- [x] **Task 1.6: Dung khung HTML tho so dung chung (Bare-bones Layout Fragments) [DONE]**
   - Tao `templates/fragments/header.html` va `footer.html` cho khu vuc Public: chi gom cac the lien ket dieu huong (`Trang chu`, `Ve chung toi`, `Ban chu nhiem`, `Thanh tuu`, `Tin tuc`, `Lien he`), o tim kiem co ban va khu vuc hien thi Flash Message (`SUCCESS_MESSAGE` / `ERROR_MESSAGE`).
   - Tao `templates/fragments/admin_layout.html` cho khu vuc Admin: gom thanh lien ket dieu huong CMS (`Dashboard`, `Bai viet`, `Danh muc`, `The`, `Thu vien anh`, `Binh luan`, `Banner`, `Ban chu nhiem`, `Thanh tuu`, `Cai dat CLB`, `Doi mat khau`, `Dang xuat`) va khu vuc hien thi Flash Message.
   - Tao san 2 file khung `static/css/global.css` va `static/js/main.js` (chi chua khung ham `initMainApp()` co co bao ve `window.__appInitialized` chong gan lap event listener), va cac anh placeholder tinh (SVG/PNG nhe) trong `static/images/` cho du lieu mau Giai doan 1 - 6.
@@ -78,7 +78,7 @@ Muc tieu: AI Agent nam vung luat du an, tao dung cau truc thu muc/package chuan 
 
 Muc tieu: Khoa chat khu vuc `/admin/**` theo chuan bao mat SRS va xay dung tang luu tru anh theo mo hinh Interface (Strategy Pattern) de phat trien nhanh tren may (Local) va chuyen doi de dang sang Cloudinary khi public.
 
-- [ ] **Task 2.1: Cau hinh Spring Security & Khoi tao tai khoan Root Admin (`FR-04.01`, `QA-06`, `QA-09`)**
+- [x] **Task 2.1: Cau hinh Spring Security & Khoi tao tai khoan Root Admin (`FR-04.01`, `QA-06`, `QA-09`) [DONE]**
   - Tao `config/SecurityConfig.java`:
     - Cho phep truy cap cong khai: `/`, `/ve-chung-toi`, `/ban-chu-nhiem`, `/thanh-tuu`, `/lien-he`, `/tin-tuc/**`, `/danh-muc/**`, `/the/**`, `/uploads/**`, `/css/**`, `/js/**`, `/images/**`, `/admin/login`.
     - Bat buoc xac thuc voi moi duong dan `/admin/**`.

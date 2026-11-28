@@ -1,0 +1,140 @@
+package com.mootcourtclub.web.template;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.templateresolver.StringTemplateResolver;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class FragmentTemplateTest {
+
+    private SpringTemplateEngine templateEngine;
+    private JakartaServletWebApplication webApplication;
+
+    @BeforeEach
+    void setUp() {
+        ClassLoaderTemplateResolver fileResolver = new ClassLoaderTemplateResolver();
+        fileResolver.setPrefix("templates/");
+        fileResolver.setSuffix(".html");
+        fileResolver.setTemplateMode(TemplateMode.HTML);
+        fileResolver.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        fileResolver.setOrder(1);
+        fileResolver.setCheckExistence(true);
+
+        StringTemplateResolver stringResolver = new StringTemplateResolver();
+        stringResolver.setTemplateMode(TemplateMode.HTML);
+        stringResolver.setOrder(2);
+
+        templateEngine = new SpringTemplateEngine();
+        templateEngine.addTemplateResolver(fileResolver);
+        templateEngine.addTemplateResolver(stringResolver);
+
+        webApplication = JakartaServletWebApplication.buildApplication(new MockServletContext());
+    }
+
+    private WebContext newWebContext() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        return new WebContext(webApplication.buildExchange(request, response), Locale.forLanguageTag("vi-VN"));
+    }
+
+    @Test
+    void publicLayout_shouldRenderWithSeoValuesAndFlashMessages() {
+        String childTemplate = """
+                <!DOCTYPE html>
+                <html lang="vi" xmlns:th="http://www.thymeleaf.org"
+                      th:replace="~{fragments/public_layout :: layout(${title}, ${metaDesc}, ${ogImg}, ~{::section})}">
+                <body>
+                <section>
+                    <h1>Nội dung thử nghiệm</h1>
+                </section>
+                </body>
+                </html>
+                """;
+
+        WebContext ctx = newWebContext();
+        ctx.setVariable("title", "Trang chủ");
+        ctx.setVariable("metaDesc", "Mô tả SEO thử nghiệm");
+        ctx.setVariable("ogImg", "/images/placeholders/banner-1.svg");
+        ctx.setVariable("SUCCESS_MESSAGE", "Thao tác thành công");
+
+        String html = templateEngine.process(childTemplate, ctx);
+
+        assertTrue(html.contains("<title>Trang chủ | Moot Court Club</title>"));
+        assertTrue(html.contains("name=\"description\""));
+        assertTrue(html.contains("property=\"og:image\""));
+        assertTrue(html.contains("Trang chủ"));
+        assertTrue(html.contains("Tin tức"));
+        assertTrue(html.contains("Thao tác thành công"));
+        assertTrue(html.contains("/js/main.js"));
+    }
+
+    @Test
+    void publicLayout_shouldHandleNullMetaDescriptionAndOgImageSafely() {
+        String childTemplate = """
+                <!DOCTYPE html>
+                <html lang="vi" xmlns:th="http://www.thymeleaf.org"
+                      th:replace="~{fragments/public_layout :: layout(null, null, '', ~{::section})}">
+                <body>
+                <section><p>Trang không có SEO phụ</p></section>
+                </body>
+                </html>
+                """;
+
+        String html = templateEngine.process(childTemplate, newWebContext());
+
+        assertTrue(html.contains("<title>Moot Court Club</title>"));
+        assertFalse(html.contains("name=\"description\""));
+        assertFalse(html.contains("property=\"og:description\""));
+        assertFalse(html.contains("property=\"og:image\""));
+        assertTrue(html.contains("Trang không có SEO phụ"));
+    }
+
+    @Test
+    void adminLayout_shouldRenderCmsNavAndLogoutForm() {
+        String childTemplate = """
+                <!DOCTYPE html>
+                <html lang="vi" xmlns:th="http://www.thymeleaf.org"
+                      th:replace="~{fragments/admin_layout :: layout('Dashboard', ~{::section})}">
+                <body>
+                <section><h1>Bảng điều khiển</h1></section>
+                </body>
+                </html>
+                """;
+
+        WebContext ctx = newWebContext();
+        ctx.setVariable("ERROR_MESSAGE", "Thông báo lỗi mẫu");
+
+        String html = templateEngine.process(childTemplate, ctx);
+
+        assertTrue(html.contains("<title>Dashboard | CMS Moot Court Club</title>"));
+        assertTrue(html.contains("action=\"/admin/logout\""));
+        assertTrue(html.contains("method=\"post\""));
+        assertTrue(html.contains("Thư viện ảnh"));
+        assertTrue(html.contains("Thông báo lỗi mẫu"));
+        assertTrue(html.contains("/js/main.js"));
+    }
+
+    @Test
+    void headerAndFooterFragments_shouldParseIndependently() {
+        String headerHtml = templateEngine.process("fragments/header", Set.of("siteHeader"), newWebContext());
+        String footerHtml = templateEngine.process("fragments/footer", Set.of("siteFooter"), newWebContext());
+
+        assertTrue(headerHtml.contains("Ban chủ nhiệm"));
+        assertTrue(headerHtml.contains("role=\"search\""));
+        assertTrue(footerHtml.contains("Moot Court Club"));
+    }
+}

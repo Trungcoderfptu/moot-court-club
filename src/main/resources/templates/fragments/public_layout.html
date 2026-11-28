@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(pageTitle, metaDescription, ogImage, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${!#strings.isEmpty(pageTitle) ? pageTitle + ' | Moot Court Club' : 'Moot Court Club'}">Moot Court Club</title>
+    <meta name="description"
+          th:if="${!#strings.isEmpty(metaDescription)}"
+          th:content="${metaDescription}">
+    <meta property="og:title"
+          th:content="${!#strings.isEmpty(pageTitle) ? pageTitle : 'Moot Court Club'}">
+    <meta property="og:description"
+          th:if="${!#strings.isEmpty(metaDescription)}"
+          th:content="${metaDescription}">
+    <meta property="og:image"
+          th:if="${!#strings.isEmpty(ogImage)}"
+          th:content="${ogImage}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+
+<main id="main-content" th:insert="${content}"></main>
+
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

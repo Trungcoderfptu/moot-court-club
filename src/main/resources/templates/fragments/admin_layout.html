@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(pageTitle, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${!#strings.isEmpty(pageTitle) ? pageTitle + ' | CMS Moot Court Club' : 'CMS Moot Court Club'}">CMS Moot Court Club</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+</head>
+<body>
+<header>
+    <div>
+        <a th:href="@{/admin}">CMS Moot Court Club</a>
+    </div>
+    <nav aria-label="Điều hướng quản trị CMS">
+        <ul>
+            <li><a th:href="@{/admin}">Dashboard</a></li>
+            <li><a th:href="@{/admin/articles}">Bài viết</a></li>
+            <li><a th:href="@{/admin/categories}">Danh mục</a></li>
+            <li><a th:href="@{/admin/tags}">Thẻ</a></li>
+            <li><a th:href="@{/admin/media}">Thư viện ảnh</a></li>
+            <li><a th:href="@{/admin/comments}">Bình luận</a></li>
+            <li><a th:href="@{/admin/banners}">Banner</a></li>
+            <li><a th:href="@{/admin/members}">Ban chủ nhiệm</a></li>
+            <li><a th:href="@{/admin/achievements}">Thành tựu</a></li>
+            <li><a th:href="@{/admin/settings}">Cài đặt CLB</a></li>
+            <li><a th:href="@{/admin/change-password}">Đổi mật khẩu</a></li>
+            <li><a th:href="@{/}" target="_blank" rel="noopener noreferrer">Xem trang công khai</a></li>
+            <li>
+                <form th:action="@{/admin/logout}" method="post">
+                    <button type="submit">Đăng xuất</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+    <div th:if="${SUCCESS_MESSAGE != null}" role="status">
+        <p th:text="${SUCCESS_MESSAGE}"></p>
+    </div>
+    <div th:if="${ERROR_MESSAGE != null}" role="alert">
+        <p th:text="${ERROR_MESSAGE}"></p>
+    </div>
+</header>
+
+<main id="admin-main" th:insert="${content}"></main>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
