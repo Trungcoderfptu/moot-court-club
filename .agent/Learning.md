@@ -68,3 +68,37 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - Tạo `SecurityConfigTest`, `DataInitializerTest`, `CustomUserDetailsServiceTest`.
 - **Bài học kỹ thuật:** Trong Spring Security 7, khi cấu hình `defaultAuthenticationEntryPointFor(...)` cho `/api/**`, bắt buộc đăng ký thêm fallback `defaultAuthenticationEntryPointFor(new LoginUrlAuthenticationEntryPoint("/admin/login"), AnyRequestMatcher.INSTANCE)` nếu không cả route View `/admin/**` cũng bị trả về `401` JSON thay vì redirect `302`.
 - **Kiểm tra:** `.\mvnw.cmd -B test "-Dtest=SecurityConfigTest,DataInitializerTest,CustomUserDetailsServiceTest,FragmentTemplateTest,HtmlSanitizerUtilTest,SlugUtilTest,ValidatorTest"` pass **20/20** test (`BUILD SUCCESS`) và người dùng xác nhận chạy thực tế pass.
+
+### 2026-11-29 — [ADMIN] Task 2.2: Đăng nhập, Đăng xuất & Đổi mật khẩu Admin
+- **Thay đổi thực hiện:**
+  - Tạo `dto/admin/ChangePasswordRequest` (validate 8–72 ký tự, có chữ hoa, chữ thường, chữ số), `service/admin/AdminAuthService` (kiểm tra mật khẩu cũ `E103`, khớp xác nhận `E104`, không trùng mật khẩu cũ `E105`, độ mạnh `E119`, băm BCrypt), `controller/view/admin/AdminAuthController` (`/admin/login` tự redirect `/admin` nếu đã đăng nhập, `/admin/change-password` chuẩn PRG Flash `S101`).
+  - Bổ sung `S100`, `E119` trong `AdminConstants` và `messages_admin.properties`.
+  - Tạo HTML thô sơ `templates/admin/login.html` và `templates/admin/change_password.html` (kế thừa `admin_layout.html`).
+  - Tạo `AdminAuthServiceTest` (6/6) và `AdminAuthControllerTest` (7/7).
+- **Kiểm tra:** Toàn bộ **33/33** test pass (`BUILD SUCCESS`) và người dùng xác nhận chạy thực tế pass.
+
+### 2026-11-29 — [ADMIN] Task 2.3: Kiến trúc Lưu trữ Ảnh linh hoạt (Local & Cloudinary)
+- **Thay đổi thực hiện:**
+  - Thêm `com.cloudinary:cloudinary-http5` (`2.0.0`) vào `pom.xml` và các biến cấu hình `app.cloudinary.*` vào `application.properties`.
+  - Tạo Interface dùng chung `service/FileStorageService` cùng 2 chiến lược tại `service/impl/`: `LocalFileStorageService` (`@ConditionalOnProperty` `local` mặc định, tên UUID, xác minh `canonicalPath` chống traversal, `delete` bỏ qua êm khi gặp `/images/placeholders/...`, URL ngoài hoặc file không tồn tại) và `CloudinaryStorageService` (`cloudinary`), kèm `StoragePathHelper` khóa `subFolder` theo `^[a-z0-9_-]+$`.
+  - Tạo `config/WebMvcConfig` (ánh xạ `/uploads/**` kèm `Cache-Control` 30 ngày) và `config/CloudinaryConfig`.
+  - Tạo `LocalFileStorageServiceTest` (4/4) và `CloudinaryStorageServiceTest` (2/2).
+- **Kiểm tra:** Toàn bộ **39/39** test pass (`BUILD SUCCESS`).
+
+### 2026-11-29 — [ADMIN] Task 2.4: Quản lý Thư viện ảnh CMS (Hoàn tất GĐ 2)
+- **Thay đổi thực hiện:**
+  - Bổ sung `MEDIA_PAGE_SIZE = 12` và `MAX_ADMIN_PAGE_SIZE = 50` vào `AdminConstants`.
+  - Tạo `dto/admin/MediaFileResponse`, `AdminPageResponse`, `AdminActionResponse`.
+  - Tạo `service/admin/MediaService` (chỉ tiêm Interface `FileStorageService`, kiểm tra ảnh 4 lớp, tự động dọn file đã upload nếu lưu DB thất bại, xóa bản ghi DB trước khi xóa file vật lý).
+  - Tạo `controller/view/admin/AdminMediaController` (`/admin/media` chuẩn PRG), `controller/api/admin/AdminMediaApiController` (`/api/admin/media` trả JSON) và HTML thô sơ `templates/admin/media_list.html` (hỗ trợ cả `/uploads/...` lẫn `https://...`).
+  - Tạo `MediaServiceTest` (5/5), `AdminMediaApiControllerTest` (5/5), `AdminMediaControllerTest` (2/2).
+- **Kiểm tra:** Toàn bộ **51/51** test pass (`BUILD SUCCESS`) và người dùng xác nhận chạy thực tế pass (mốc sẵn sàng merge `main` cho Đợt 2 của Dev Public).
+
+### 2026-11-29 — [ADMIN] Task 4.1: Quản lý Danh mục & Thẻ
+- **Thay đổi thực hiện:**
+  - Bổ sung `SlugUtil.resolveSlug(...)` (tự sinh từ nguồn dự phòng nếu slug trống, chuẩn hóa và ném `E001` nếu kết quả rỗng).
+  - Tạo `dto/admin/CategorySaveRequest`, `CategoryAdminResponse`, `TagSaveRequest`, `TagAdminResponse`.
+  - Tạo `service/admin/CategoryService` (CRUD, trùng slug `E107`, quy tắc `BR-02` chặn xóa danh mục có bài viết `E108`), `service/admin/TagService` (CRUD, trùng slug `E110`, gỡ `article_tags` trước khi xóa thẻ).
+  - Tạo `controller/view/admin/AdminCategoryController`, `AdminTagController` (PRG Flash `S104`–`S107`) và HTML thô sơ `templates/admin/category_list.html`, `tag_list.html` (kế thừa `admin_layout.html`, hỗ trợ `?editId=...`).
+  - Tạo `CategoryServiceTest` (3/3), `TagServiceTest` (2/2), `AdminCategoryControllerTest` (2/2), `AdminTagControllerTest` (1/1).
+- **Kiểm tra:** Toàn bộ **60/60** test pass (`BUILD SUCCESS`) và người dùng xác nhận chạy thực tế pass.

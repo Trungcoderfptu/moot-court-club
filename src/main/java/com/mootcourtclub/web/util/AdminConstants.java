@@ -10,9 +10,12 @@ public final class AdminConstants {
     }
 
     public static final int DEFAULT_ADMIN_PAGE_SIZE = 10;
+    public static final int MEDIA_PAGE_SIZE = 12;
+    public static final int MAX_ADMIN_PAGE_SIZE = 50;
     public static final int TOP_VIEWED_ARTICLES_LIMIT = 5;
 
-    // Ma thanh cong CMS (S101 - S199)
+    // Ma thanh cong CMS (S100 - S199)
+    public static final String S_LOGOUT_SUCCESS = "S100";
     public static final String S_PASSWORD_CHANGED = "S101";
     public static final String S_MEDIA_UPLOADED = "S102";
     public static final String S_MEDIA_DELETED = "S103";
@@ -54,4 +57,5 @@ public final class AdminConstants {
     public static final String E_MEMBER_NOT_FOUND = "E116";
     public static final String E_ACHIEVEMENT_NOT_FOUND = "E117";
     public static final String E_COMMENT_NOT_FOUND = "E118";
+    public static final String E_PASSWORD_WEAK = "E119";
 }

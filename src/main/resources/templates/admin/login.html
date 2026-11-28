@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập quản trị | CMS Moot Court Club</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+</head>
+<body>
+<main>
+    <section>
+        <h1>Đăng nhập Quản trị CMS</h1>
+
+        <div th:if="${loginError != null}" role="alert">
+            <p th:text="${loginError}"></p>
+        </div>
+
+        <div th:if="${logoutMessage != null}" role="status">
+            <p th:text="${logoutMessage}"></p>
+        </div>
+
+        <form th:action="@{/admin/login}" method="post">
+            <div>
+                <label for="username">Tên đăng nhập hoặc Email</label>
+                <input id="username" type="text" name="username" required autofocus autocomplete="username">
+            </div>
+            <div>
+                <label for="password">Mật khẩu</label>
+                <input id="password" type="password" name="password" required autocomplete="current-password">
+            </div>
+            <div>
+                <button type="submit">Đăng nhập</button>
+            </div>
+        </form>
+
+        <p>
+            <a th:href="@{/}">Quay về trang chủ</a>
+        </p>
+    </section>
+</main>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

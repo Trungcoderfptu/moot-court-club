@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin_layout :: layout('Thư viện ảnh', ~{::section})}">
+<body>
+<section>
+    <h1>Thư viện ảnh CMS</h1>
+
+    <section aria-label="Tải ảnh mới">
+        <h2>Tải hình ảnh lên</h2>
+        <p>Chấp nhận định dạng JPG, JPEG, PNG, WEBP. Dung lượng tối đa 5MB.</p>
+        <form th:action="@{/admin/media/upload}" method="post" enctype="multipart/form-data">
+            <div>
+                <label for="media-file-input">Chọn tệp ảnh</label>
+                <input id="media-file-input" type="file" name="file" accept=".jpg,.jpeg,.png,.webp" required>
+            </div>
+            <div>
+                <button type="submit">Tải lên</button>
+            </div>
+        </form>
+    </section>
+
+    <section aria-label="Danh sách hình ảnh">
+        <h2>Danh sách hình ảnh đã tải</h2>
+
+        <p th:if="${mediaPage.empty}">Chưa có hình ảnh nào trong thư viện.</p>
+
+        <table th:if="${!mediaPage.empty}">
+            <thead>
+            <tr>
+                <th>Xem trước</th>
+                <th>Tên tệp</th>
+                <th>Đường dẫn</th>
+                <th>Định dạng</th>
+                <th>Dung lượng (bytes)</th>
+                <th>Người tải</th>
+                <th>Ngày tải</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${mediaPage.content}">
+                <td>
+                    <img th:src="${item.filePath}" th:alt="${item.fileName}" width="120" loading="lazy">
+                </td>
+                <td th:text="${item.fileName}"></td>
+                <td>
+                    <code th:text="${item.filePath}"></code>
+                </td>
+                <td th:text="${item.mimeType}"></td>
+                <td th:text="${item.fileSize}"></td>
+                <td th:text="${item.uploadedByUsername}"></td>
+                <td th:text="${item.createdAt != null ? #temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm') : ''}"></td>
+                <td>
+                    <form th:action="@{/admin/media/{id}/delete(id=${item.id})}" method="post">
+                        <button type="submit">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <nav th:if="${mediaPage.totalPages > 1}" aria-label="Phân trang thư viện ảnh">
+            <a th:if="${mediaPage.hasPrevious()}"
+               th:href="@{/admin/media(page=${mediaPage.number - 1})}">Trang trước</a>
+            <span th:text="${(mediaPage.number + 1) + ' / ' + mediaPage.totalPages}"></span>
+            <a th:if="${mediaPage.hasNext()}"
+               th:href="@{/admin/media(page=${mediaPage.number + 1})}">Trang sau</a>
+        </nav>
+    </section>
+</section>
+</body>
+</html>

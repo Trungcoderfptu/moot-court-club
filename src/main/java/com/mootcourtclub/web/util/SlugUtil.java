@@ -1,5 +1,8 @@
 package com.mootcourtclub.web.util;
 
+import com.mootcourtclub.web.exception.AppException;
+import org.springframework.http.HttpStatus;
+
 import java.text.Normalizer;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -28,5 +31,18 @@ public final class SlugUtil {
         String lower = withoutDiacritics.toLowerCase(Locale.ROOT);
         String hyphenated = NON_ALPHANUMERIC.matcher(lower).replaceAll("-");
         return EDGE_HYPHENS.matcher(hyphenated).replaceAll("");
+    }
+
+    /**
+     * Chuẩn hóa slug từ giá trị người dùng nhập hoặc tự sinh từ nguồn dự phòng (vd: name/title).
+     * Ném AppException(E001) nếu slug sau chuẩn hóa bị rỗng.
+     */
+    public static String resolveSlug(String rawSlug, String fallbackSource) {
+        String source = (rawSlug != null && !rawSlug.trim().isEmpty()) ? rawSlug : fallbackSource;
+        String slug = toSlug(source);
+        if (slug.isEmpty()) {
+            throw new AppException(CommonConstants.E_VALIDATION_FAILED, HttpStatus.BAD_REQUEST);
+        }
+        return slug;
     }
 }
