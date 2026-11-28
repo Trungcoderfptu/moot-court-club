@@ -21,7 +21,7 @@
 
 Muc tieu: AI Agent nam vung luat du an, tao dung cau truc thu muc/package chuan Spring Boot, ket noi thanh cong PostgreSQL va san sang ha tang dung chung.
 
-- [ ] **Task 1.1: Doc toan bo tai lieu quy chuan & Khoi tao cay thu muc trong cua du an**
+- [x] **Task 1.1: Doc toan bo tai lieu quy chuan & Khoi tao cay thu muc trong cua du an [DONE]**
   - **Buoc 1 (Nap tai lieu):** Doc day du noi dung `.agent/Rule.md`, `.agent/Agent_workflow.md`, `.agent/WorkList.md`, `DATABASE/DATABASE.sql`, tai lieu SRS va `pom.xml` hien tai.
   - **Buoc 2 (Khoi tao cay thu muc):** Tao day du cac thu muc va package trong theo dung Muc 5 cua `Rule.md` (dat ben duoi package goc chua `*Application.java`), dat `.gitkeep` trong cac thu muc rong va thiet lap bo file GitHub cong tac cho dev team:
     - `src/main/java/<base-package>/config/`

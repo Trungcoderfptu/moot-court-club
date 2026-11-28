@@ -1,15 +1,17 @@
-# Copy file nay thanh application-local.properties (KHONG commit file that len Git)
+# Copy file nay thanh src/main/resources/application-local.properties (KHONG commit file that len Git)
+# Spring Boot se tu dong nap file nay nho spring.config.import trong application.properties
 
-# PostgreSQL connection
-spring.datasource.url=jdbc:postgresql://localhost:5432/club_website_db
-spring.datasource.username=postgres
+# Vi du ket noi Neon PostgreSQL (pooler endpoint voi sslmode=require):
+# spring.datasource.url=jdbc:postgresql://<your-neon-pooler-host>/neondb?sslmode=require
+spring.datasource.url=jdbc:postgresql://localhost:5432/neondb?sslmode=require
+spring.datasource.username=neondb_owner
 spring.datasource.password=YOUR_DB_PASSWORD
 
-# Storage strategy: local (dev) | cloudinary (production)
+# Luu tru anh cuc bo khi phat trien
 app.storage.type=local
 app.storage.local-dir=${user.home}/moot-court-uploads
 
-# Cloudinary (chi can dien khi app.storage.type=cloudinary)
+# Cloudinary (chi can dien khi chuyen app.storage.type=cloudinary)
 # app.cloudinary.cloud-name=YOUR_CLOUD_NAME
 # app.cloudinary.api-key=YOUR_API_KEY
 # app.cloudinary.api-secret=YOUR_API_SECRET

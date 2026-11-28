@@ -59,14 +59,14 @@ moot-court-club/
      ```
    - Điền thông tin kết nối PostgreSQL (`spring.datasource.url`, `username`, `password`) và đường dẫn lưu ảnh cục bộ (`app.storage.local-dir`).
 
-4. **Biên dịch và chạy ứng dụng:**
+4. **Biên dịch và chạy ứng dụng:** (`application.properties` tự động nạp `application-local.properties` nếu có)
    - Trên Windows:
      ```powershell
-     .\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
+     .\mvnw.cmd spring-boot:run
      ```
    - Trên macOS/Linux:
      ```bash
-     ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+     ./mvnw spring-boot:run
      ```
 
 ## Tài liệu dự án & Quy chuẩn
