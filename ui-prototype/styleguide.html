@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Styleguide | Moot Court Club</title>
+    <meta name="description" content="Bộ thành phần giao diện dùng chung của Câu lạc bộ Phiên tòa Giả định.">
+    <link rel="icon" href="images/logo-mark.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components/buttons.css">
+    <link rel="stylesheet" href="css/components/badges.css">
+    <link rel="stylesheet" href="css/components/forms.css">
+    <link rel="stylesheet" href="css/components/cards.css">
+    <link rel="stylesheet" href="css/components/pagination.css">
+    <link rel="stylesheet" href="css/components/header.css">
+    <link rel="stylesheet" href="css/components/footer.css">
+    <link rel="stylesheet" href="css/components/feedback.css">
+    <link rel="stylesheet" href="css/components/modal.css">
+    <link rel="stylesheet" href="css/styleguide.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
+<header class="site-header">
+    <div class="site-header__bar">
+        <div class="container site-header__inner">
+            <div class="site-header__brand">
+                <a class="brand" href="#main-content">
+                    <img src="images/logo-mark.svg" alt="" width="40" height="40">
+                    <span class="brand__name">Moot Court Club</span>
+                </a>
+            </div>
+            <button type="button" class="site-header__toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+                <span class="site-header__icon" aria-hidden="true"></span>
+            </button>
+            <div class="site-header__panel" id="site-menu">
+                <nav class="site-nav" aria-label="Điều hướng chính">
+                    <ul>
+                        <li><a href="#main-content" aria-current="page">Trang chủ</a></li>
+                        <li><a href="#mau">Về chúng tôi</a></li>
+                        <li><a href="#chu">Ban chủ nhiệm</a></li>
+                        <li><a href="#khoang-cach">Thành tựu</a></li>
+                        <li><a href="#card">Tin tức</a></li>
+                        <li><a href="#form">Liên hệ</a></li>
+                    </ul>
+                </nav>
+                <form class="search-form site-header__search" action="styleguide.html" method="get" role="search">
+                    <label class="sr-only" for="header-search-keyword">Tìm kiếm</label>
+                    <input class="field__control" id="header-search-keyword" type="search" name="keyword" placeholder="Tìm bài viết">
+                    <button class="btn btn--secondary" type="submit">Tìm</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main id="main-content">
+    <div class="container sg-intro">
+        <h1 class="page-title">Styleguide Moot Court Club</h1>
+        <p class="lead">Hướng thiết kế “Hồ sơ phiên tòa”: nền trắng, chữ navy, hành động màu đỏ đô, điểm nhấn vàng đồng.</p>
+        <nav class="sg-toc" aria-label="Mục lục styleguide">
+            <ul>
+                <li><a href="#mau">Màu</a></li>
+                <li><a href="#chu">Chữ</a></li>
+                <li><a href="#khoang-cach">Khoảng cách</a></li>
+                <li><a href="#bo-cuc">Bố cục</a></li>
+                <li><a href="#nut">Nút</a></li>
+                <li><a href="#nhan">Badge và chip</a></li>
+                <li><a href="#form">Form</a></li>
+                <li><a href="#card">Card</a></li>
+                <li><a href="#phan-trang">Phân trang</a></li>
+                <li><a href="#thong-bao">Thông báo</a></li>
+                <li><a href="#modal">Modal</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- ===================== MÀU ===================== -->
+    <section class="section" id="mau" aria-labelledby="mau-title">
+        <div class="container">
+            <h2 id="mau-title">Màu</h2>
+            <p>Khoảng 90% diện tích là trắng và trung tính. Đỏ đô là màu hành động duy nhất. Vàng đồng chỉ dùng để trang trí và nhấn trên nền navy.</p>
+
+            <ul class="sg-swatches">
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--navy-950"></span><span class="sg-swatch__text"><span class="sg-swatch__name">navy-950</span><code class="sg-swatch__hex">#0B1830</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--navy-900"></span><span class="sg-swatch__text"><span class="sg-swatch__name">navy-900</span><code class="sg-swatch__hex">#12264A</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--navy-700"></span><span class="sg-swatch__text"><span class="sg-swatch__name">navy-700</span><code class="sg-swatch__hex">#24457A</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--ink"></span><span class="sg-swatch__text"><span class="sg-swatch__name">ink</span><code class="sg-swatch__hex">#16213A</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--muted"></span><span class="sg-swatch__text"><span class="sg-swatch__name">muted</span><code class="sg-swatch__hex">#4A556B</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--red-800"></span><span class="sg-swatch__text"><span class="sg-swatch__name">red-800</span><code class="sg-swatch__hex">#6F1423</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--red-700"></span><span class="sg-swatch__text"><span class="sg-swatch__name">red-700</span><code class="sg-swatch__hex">#8E1B2E</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--red-50"></span><span class="sg-swatch__text"><span class="sg-swatch__name">red-50</span><code class="sg-swatch__hex">#F9ECEE</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--gold-700"></span><span class="sg-swatch__text"><span class="sg-swatch__name">gold-700</span><code class="sg-swatch__hex">#765810</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--gold-400"></span><span class="sg-swatch__text"><span class="sg-swatch__name">gold-400</span><code class="sg-swatch__hex">#D4AF5A</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--gold-50"></span><span class="sg-swatch__text"><span class="sg-swatch__name">gold-50</span><code class="sg-swatch__hex">#F7EFD9</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--white"></span><span class="sg-swatch__text"><span class="sg-swatch__name">white</span><code class="sg-swatch__hex">#FFFFFF</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--surface"></span><span class="sg-swatch__text"><span class="sg-swatch__name">surface</span><code class="sg-swatch__hex">#F4F5F8</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--on-dark-muted"></span><span class="sg-swatch__text"><span class="sg-swatch__name">on-dark-muted</span><code class="sg-swatch__hex">#C3CBDB</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--control"></span><span class="sg-swatch__text"><span class="sg-swatch__name">control</span><code class="sg-swatch__hex">#6E788C</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--line"></span><span class="sg-swatch__text"><span class="sg-swatch__name">line</span><code class="sg-swatch__hex">#D8DCE5</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--danger"></span><span class="sg-swatch__text"><span class="sg-swatch__name">danger</span><code class="sg-swatch__hex">#B42318</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--danger-bg"></span><span class="sg-swatch__text"><span class="sg-swatch__name">danger-bg</span><code class="sg-swatch__hex">#FDECEA</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--success"></span><span class="sg-swatch__text"><span class="sg-swatch__name">success</span><code class="sg-swatch__hex">#1B6B3A</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--success-bg"></span><span class="sg-swatch__text"><span class="sg-swatch__name">success-bg</span><code class="sg-swatch__hex">#E7F4EC</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--warning"></span><span class="sg-swatch__text"><span class="sg-swatch__name">warning</span><code class="sg-swatch__hex">#7A4B00</code></span></li>
+                <li class="sg-swatch"><span class="sg-swatch__color sg-color--warning-bg"></span><span class="sg-swatch__text"><span class="sg-swatch__name">warning-bg</span><code class="sg-swatch__hex">#FCF1D8</code></span></li>
+            </ul>
+
+            <div class="sg-block">
+                <h3>Cặp chữ và nền được dùng</h3>
+                <p>Tỉ lệ tương phản theo WCAG 2.1. Mức AA cần ít nhất 4.5:1 cho chữ thường.</p>
+                <ul class="sg-pairs">
+                    <li class="sg-pair sg-pair--ink-white" data-ratio="15.99"><span class="sg-pair__sample">Nội dung chính</span><span class="sg-pair__info">ink / white — 15.99:1</span></li>
+                    <li class="sg-pair sg-pair--ink-surface" data-ratio="14.67"><span class="sg-pair__sample">Nội dung chính</span><span class="sg-pair__info">ink / surface — 14.67:1</span></li>
+                    <li class="sg-pair sg-pair--muted-white" data-ratio="7.49"><span class="sg-pair__sample">Ngày đăng, ghi chú</span><span class="sg-pair__info">muted / white — 7.49:1</span></li>
+                    <li class="sg-pair sg-pair--muted-surface" data-ratio="6.87"><span class="sg-pair__sample">Ngày đăng, ghi chú</span><span class="sg-pair__info">muted / surface — 6.87:1</span></li>
+                    <li class="sg-pair sg-pair--navy900-white" data-ratio="14.98"><span class="sg-pair__sample">Tiêu đề</span><span class="sg-pair__info">navy-900 / white — 14.98:1</span></li>
+                    <li class="sg-pair sg-pair--navy700-white" data-ratio="9.51"><span class="sg-pair__sample">Viền focus, thông tin</span><span class="sg-pair__info">navy-700 / white — 9.51:1</span></li>
+                    <li class="sg-pair sg-pair--white-navy900" data-ratio="14.98"><span class="sg-pair__sample">Chữ trên dải tối</span><span class="sg-pair__info">white / navy-900 — 14.98:1</span></li>
+                    <li class="sg-pair sg-pair--white-navy950" data-ratio="17.68"><span class="sg-pair__sample">Chữ ở đáy footer</span><span class="sg-pair__info">white / navy-950 — 17.68:1</span></li>
+                    <li class="sg-pair sg-pair--dim-navy900" data-ratio="9.19"><span class="sg-pair__sample">Chữ phụ trên nền tối</span><span class="sg-pair__info">on-dark-muted / navy-900 — 9.19:1</span></li>
+                    <li class="sg-pair sg-pair--dim-navy950" data-ratio="10.85"><span class="sg-pair__sample">Chữ phụ trên nền tối</span><span class="sg-pair__info">on-dark-muted / navy-950 — 10.85:1</span></li>
+                    <li class="sg-pair sg-pair--red700-white" data-ratio="8.94"><span class="sg-pair__sample">Liên kết</span><span class="sg-pair__info">red-700 / white — 8.94:1</span></li>
+                    <li class="sg-pair sg-pair--red700-surface" data-ratio="8.20"><span class="sg-pair__sample">Liên kết</span><span class="sg-pair__info">red-700 / surface — 8.20:1</span></li>
+                    <li class="sg-pair sg-pair--red700-red50" data-ratio="7.78"><span class="sg-pair__sample">Mục đang chọn</span><span class="sg-pair__info">red-700 / red-50 — 7.78:1</span></li>
+                    <li class="sg-pair sg-pair--white-red700" data-ratio="8.94"><span class="sg-pair__sample">Nút chính</span><span class="sg-pair__info">white / red-700 — 8.94:1</span></li>
+                    <li class="sg-pair sg-pair--white-red800" data-ratio="11.66"><span class="sg-pair__sample">Nút chính khi di chuột</span><span class="sg-pair__info">white / red-800 — 11.66:1</span></li>
+                    <li class="sg-pair sg-pair--gold400-navy900" data-ratio="7.18"><span class="sg-pair__sample">Nhấn trên nền tối</span><span class="sg-pair__info">gold-400 / navy-900 — 7.18:1</span></li>
+                    <li class="sg-pair sg-pair--gold400-navy950" data-ratio="8.48"><span class="sg-pair__sample">Nhấn trên nền tối</span><span class="sg-pair__info">gold-400 / navy-950 — 8.48:1</span></li>
+                    <li class="sg-pair sg-pair--gold700-white" data-ratio="6.61"><span class="sg-pair__sample">Chữ vàng trên nền sáng</span><span class="sg-pair__info">gold-700 / white — 6.61:1</span></li>
+                    <li class="sg-pair sg-pair--gold700-surface" data-ratio="6.06"><span class="sg-pair__sample">Chữ vàng trên nền sáng</span><span class="sg-pair__info">gold-700 / surface — 6.06:1</span></li>
+                    <li class="sg-pair sg-pair--gold700-gold50" data-ratio="5.76"><span class="sg-pair__sample">Nổi bật</span><span class="sg-pair__info">gold-700 / gold-50 — 5.76:1</span></li>
+                    <li class="sg-pair sg-pair--danger-white" data-ratio="6.57"><span class="sg-pair__sample">Lỗi</span><span class="sg-pair__info">danger / white — 6.57:1</span></li>
+                    <li class="sg-pair sg-pair--danger-bg" data-ratio="5.74"><span class="sg-pair__sample">Lỗi</span><span class="sg-pair__info">danger / danger-bg — 5.74:1</span></li>
+                    <li class="sg-pair sg-pair--success-white" data-ratio="6.54"><span class="sg-pair__sample">Thành công</span><span class="sg-pair__info">success / white — 6.54:1</span></li>
+                    <li class="sg-pair sg-pair--success-bg" data-ratio="5.77"><span class="sg-pair__sample">Thành công</span><span class="sg-pair__info">success / success-bg — 5.77:1</span></li>
+                    <li class="sg-pair sg-pair--warning-white" data-ratio="7.41"><span class="sg-pair__sample">Chờ duyệt</span><span class="sg-pair__info">warning / white — 7.41:1</span></li>
+                    <li class="sg-pair sg-pair--warning-bg" data-ratio="6.60"><span class="sg-pair__sample">Chờ duyệt</span><span class="sg-pair__info">warning / warning-bg — 6.60:1</span></li>
+                </ul>
+            </div>
+
+            <div class="sg-block">
+                <h3>Quy tắc dùng màu</h3>
+                <ul>
+                    <li>Không dùng gold-400 làm chữ trên nền trắng (2.08:1).</li>
+                    <li>Không đặt red-700 trên navy (1.67:1).</li>
+                    <li>line chỉ để kẻ trang trí. Viền ô nhập và nút dùng control (4.44:1 trên trắng, 4.07:1 trên surface).</li>
+                    <li>Lỗi luôn kèm biểu tượng và chữ để không lẫn với màu đỏ đô.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== CHỮ ===================== -->
+    <section class="section section--alt" id="chu" aria-labelledby="chu-title">
+        <div class="container">
+            <h2 id="chu-title">Chữ</h2>
+            <p>Be Vietnam Pro, ba độ đậm 400, 500 và 600. Cỡ nhỏ nhất là 16px. Kích thước ghi theo thứ tự: từ 768px trở lên, rồi dưới 768px.</p>
+
+            <div class="sg-type">
+                <p class="sg-type__spec meta">h1 — 48px / 32px, giãn dòng 1.25, đậm 600</p>
+                <p class="h1">Phiên tòa giả định: lập luận sắc bén, ứng xử chuẩn mực</p>
+            </div>
+            <div class="sg-type">
+                <p class="sg-type__spec meta">h2 — 36px / 26px, giãn dòng 1.3, đậm 600</p>
+                <p class="h2">Nghiên cứu án lệ và rèn kỹ năng tranh tụng</p>
+            </div>
+            <div class="sg-type">
+                <p class="sg-type__spec meta">h3 — 24px / 20px, giãn dòng 1.35, đậm 600</p>
+                <p class="h3">Buổi diễn án nội bộ dành cho thành viên mới</p>
+            </div>
+            <div class="sg-type">
+                <p class="sg-type__spec meta">lead — 20px / 18px, giãn dòng 1.6, đậm 400</p>
+                <p class="lead">Môi trường học thuật dành cho sinh viên thực hành tranh tụng và phát triển kỹ năng hành nghề luật.</p>
+            </div>
+            <div class="sg-type">
+                <p class="sg-type__spec meta">body — 17px / 16px, giãn dòng 1.7, đậm 400</p>
+                <p>Câu lạc bộ giúp sinh viên tiếp cận thực tiễn tranh tụng thông qua các phiên tòa diễn án, tọa đàm chuyên môn và cuộc thi pháp lý trong nước và quốc tế. Thành viên được tập viết bản luận cứ, trình bày trước hội đồng và trả lời câu hỏi phản biện. <a href="#chu">Liên kết trong đoạn văn</a> trông như thế này.</p>
+            </div>
+            <div class="sg-type">
+                <p class="sg-type__spec meta">meta, nhãn, huy hiệu — 16px, giãn dòng 1.5, đậm 500</p>
+                <p class="meta">29/11/2026 · Hoạt động câu lạc bộ</p>
+            </div>
+
+            <div class="sg-block">
+                <h3>Độ đậm và dấu tiếng Việt</h3>
+                <p class="sg-weight--regular">400 — Ắ Ằ Ẳ Ẵ Ặ Ế Ề Ể Ễ Ệ Ố Ồ Ổ Ỗ Ộ Ứ Ừ Ử Ữ Ự Đ đ ợ ỹ ỵ</p>
+                <p class="sg-weight--medium">500 — Ắ Ằ Ẳ Ẵ Ặ Ế Ề Ể Ễ Ệ Ố Ồ Ổ Ỗ Ộ Ứ Ừ Ử Ữ Ự Đ đ ợ ỹ ỵ</p>
+                <p class="sg-weight--semibold">600 — Ắ Ằ Ẳ Ẵ Ặ Ế Ề Ể Ễ Ệ Ố Ồ Ổ Ỗ Ộ Ứ Ừ Ử Ữ Ự Đ đ ợ ỹ ỵ</p>
+            </div>
+
+            <div class="sg-block">
+                <h3>Chuỗi dài không có khoảng trắng</h3>
+                <p>ban.chu.nhiem.cau.lac.bo.phien.toa.gia.dinh.khoa.luat.quoc.te@sinhvien.truongdaihoc.example</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== KHOẢNG CÁCH ===================== -->
+    <section class="section" id="khoang-cach" aria-labelledby="khoang-cach-title">
+        <div class="container">
+            <h2 id="khoang-cach-title">Khoảng cách</h2>
+            <p>Mọi lề, khe và đệm lấy từ thang dưới đây.</p>
+            <ul class="sg-spaces">
+                <li class="sg-space"><code>space-1 · 4px</code><span class="sg-space__bar sg-space__bar--1"></span></li>
+                <li class="sg-space"><code>space-2 · 8px</code><span class="sg-space__bar sg-space__bar--2"></span></li>
+                <li class="sg-space"><code>space-3 · 12px</code><span class="sg-space__bar sg-space__bar--3"></span></li>
+                <li class="sg-space"><code>space-4 · 16px</code><span class="sg-space__bar sg-space__bar--4"></span></li>
+                <li class="sg-space"><code>space-5 · 24px</code><span class="sg-space__bar sg-space__bar--5"></span></li>
+                <li class="sg-space"><code>space-6 · 32px</code><span class="sg-space__bar sg-space__bar--6"></span></li>
+                <li class="sg-space"><code>space-7 · 48px</code><span class="sg-space__bar sg-space__bar--7"></span></li>
+                <li class="sg-space"><code>space-8 · 64px</code><span class="sg-space__bar sg-space__bar--8"></span></li>
+                <li class="sg-space"><code>space-9 · 96px</code><span class="sg-space__bar sg-space__bar--9"></span></li>
+                <li class="sg-space"><code>space-10 · 128px</code><span class="sg-space__bar sg-space__bar--10"></span></li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== BỐ CỤC ===================== -->
+    <section class="section section--alt" id="bo-cuc" aria-labelledby="bo-cuc-title">
+        <div class="container">
+            <div class="section-head">
+                <h2 id="bo-cuc-title">Bố cục</h2>
+                <a class="link-more" href="#main-content"><span class="link-more__label">Về đầu trang</span><span aria-hidden="true">→</span></a>
+            </div>
+            <p>Khung rộng tối đa 1200px. Lề hai bên 16px trên điện thoại, 32px trên tablet, 48px từ 1024px.</p>
+
+            <div class="sg-block">
+                <h3>Lưới card tự chia cột</h3>
+                <div class="grid grid--cards">
+                    <p class="sg-box">Cột 1</p>
+                    <p class="sg-box">Cột 2</p>
+                    <p class="sg-box">Cột 3</p>
+                </div>
+            </div>
+
+            <div class="sg-block">
+                <h3>Lưới 12 cột (từ 1024px)</h3>
+                <div class="grid grid--12">
+                    <p class="sg-box col-8">8 cột: phần đọc bài viết</p>
+                    <p class="sg-box col-4">4 cột: bài liên quan</p>
+                </div>
+            </div>
+
+            <div class="sg-block">
+                <h3>Bo góc</h3>
+                <div class="sg-radius">
+                    <p class="sg-box sg-radius--sm">sm · 4px: điều khiển</p>
+                    <p class="sg-box sg-radius--md">md · 6px: card</p>
+                    <p class="sg-box sg-radius--lg">lg · 8px: khung, modal</p>
+                </div>
+            </div>
+
+            <div class="sg-block">
+                <h3>Dải nền tối</h3>
+                <div class="on-dark sg-panel">
+                    <p class="h3 page-title">Tiêu đề trên nền navy</p>
+                    <p class="meta">Chữ phụ trên nền tối</p>
+                    <a class="link-more" href="#bo-cuc"><span class="link-more__label">Liên kết trên nền tối</span><span aria-hidden="true">→</span></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== NÚT ===================== -->
+    <section class="section" id="nut" aria-labelledby="nut-title">
+        <div class="container">
+            <h2 id="nut-title">Nút</h2>
+            <p>Chỉ có hai kiểu. Mỗi màn hình nên có một nút chính. Cao 48px.</p>
+
+            <div class="sg-block">
+                <h3>Nút chính</h3>
+                <div class="sg-row">
+                    <p class="sg-state"><button type="button" class="btn btn--primary">Gửi bình luận</button><span class="meta">Mặc định</span></p>
+                    <p class="sg-state"><button type="button" class="btn btn--primary sg-is-hover">Gửi bình luận</button><span class="meta">Di chuột</span></p>
+                    <p class="sg-state"><button type="button" class="btn btn--primary sg-is-focus">Gửi bình luận</button><span class="meta">Focus bàn phím</span></p>
+                    <p class="sg-state"><button type="button" class="btn btn--primary" disabled>Gửi bình luận</button><span class="meta">Vô hiệu hóa</span></p>
+                </div>
+            </div>
+
+            <div class="sg-block">
+                <h3>Nút phụ</h3>
+                <div class="sg-row">
+                    <p class="sg-state"><button type="button" class="btn btn--secondary">Hủy bỏ</button><span class="meta">Mặc định</span></p>
+                    <p class="sg-state"><button type="button" class="btn btn--secondary sg-is-hover">Hủy bỏ</button><span class="meta">Di chuột</span></p>
+                    <p class="sg-state"><button type="button" class="btn btn--secondary sg-is-focus">Hủy bỏ</button><span class="meta">Focus bàn phím</span></p>
+                    <p class="sg-state"><button type="button" class="btn btn--secondary" disabled>Hủy bỏ</button><span class="meta">Vô hiệu hóa</span></p>
+                </div>
+            </div>
+
+            <div class="sg-block">
+                <h3>Nhóm nút</h3>
+                <p>Xếp dọc rộng đầy khung trên điện thoại, nằm ngang từ 768px.</p>
+                <div class="btn-row">
+                    <a class="btn btn--primary" href="#nut">Xem tin tức</a>
+                    <a class="btn btn--secondary" href="#nut">Về chúng tôi</a>
+                </div>
+            </div>
+
+            <div class="sg-block">
+                <h3>Nhãn rất dài</h3>
+                <div class="sg-narrow">
+                    <button type="button" class="btn btn--primary btn--block">Đăng ký tham gia buổi tập huấn kỹ năng viết bản luận cứ dành cho thành viên mới</button>
+                </div>
+            </div>
+
+            <div class="sg-block">
+                <h3>Trên nền tối</h3>
+                <div class="on-dark sg-panel">
+                    <div class="btn-row">
+                        <a class="btn btn--primary" href="#nut">Xem tin tức</a>
+                        <a class="btn btn--secondary" href="#nut">Về chúng tôi</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== BADGE VÀ CHIP ===================== -->
+    <section class="section section--alt" id="nhan" aria-labelledby="nhan-title">
+        <div class="container">
+            <h2 id="nhan-title">Badge và chip</h2>
+
+            <div class="sg-block">
+                <h3>Badge (chỉ để đọc)</h3>
+                <p class="sg-row">
+                    <span class="badge">Bản nháp</span>
+                    <span class="badge badge--category">Kỹ năng tranh tụng</span>
+                    <span class="badge badge--featured">Nổi bật</span>
+                    <span class="badge badge--success">Đã duyệt</span>
+                    <span class="badge badge--warning">Chờ duyệt</span>
+                    <span class="badge badge--danger">Bị từ chối</span>
+                </p>
+            </div>
+
+            <div class="sg-block">
+                <h3>Chip lọc (bấm được)</h3>
+                <nav aria-label="Lọc theo thẻ (mẫu)">
+                    <ul class="chip-list">
+                        <li><a class="chip" href="#nhan" aria-current="true">Tất cả</a></li>
+                        <li><a class="chip" href="#nhan">Moot Court</a></li>
+                        <li><a class="chip" href="#nhan">Tranh tụng</a></li>
+                        <li><a class="chip" href="#nhan">Pháp luật Dân sự</a></li>
+                        <li><a class="chip" href="#nhan">Hội thảo</a></li>
+                        <li><a class="chip" href="#nhan">Kỹ năng đặt câu hỏi phản biện trước Hội đồng xét xử trong phiên tòa giả định</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== FORM ===================== -->
+    <section class="section" id="form" aria-labelledby="form-title">
+        <div class="container">
+            <h2 id="form-title">Form</h2>
+            <p>Mỗi trường có nhãn nhìn thấy được. Lỗi nằm ngay dưới trường, gồm biểu tượng, chữ và viền đỏ.</p>
+
+            <div class="grid grid--12 sg-block">
+                <div class="col-6">
+                    <h3>Trạng thái bình thường</h3>
+                    <div class="form">
+                        <div class="field">
+                            <label class="field__label" for="sg-name">Họ và tên <span class="field__required">(bắt buộc)</span></label>
+                            <input class="field__control" id="sg-name" type="text" autocomplete="name">
+                        </div>
+                        <div class="field">
+                            <label class="field__label" for="sg-email">Email <span class="field__required">(không bắt buộc)</span></label>
+                            <input class="field__control" id="sg-email" type="email" autocomplete="email" placeholder="ten@example.com" aria-describedby="sg-email-hint">
+                            <span class="field__hint" id="sg-email-hint">Email không hiển thị công khai.</span>
+                        </div>
+                        <div class="field">
+                            <label class="field__label" for="sg-category">Danh mục</label>
+                            <select class="field__control" id="sg-category">
+                                <option>Tất cả danh mục</option>
+                                <option>Nghiên cứu án lệ và bình luận pháp luật chuyên sâu dành cho sinh viên</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label class="field__label" for="sg-content">Nội dung bình luận</label>
+                            <textarea class="field__control" id="sg-content" rows="4"></textarea>
+                        </div>
+                        <div class="field">
+                            <label class="field__label" for="sg-file">Ảnh đại diện</label>
+                            <input class="field__control" id="sg-file" type="file" accept=".jpg,.jpeg,.png,.webp">
+                        </div>
+                        <div class="field">
+                            <label class="field__label" for="sg-disabled">Đường dẫn <span class="field__required">(tự sinh)</span></label>
+                            <input class="field__control" id="sg-disabled" type="text" value="ky-nang-tranh-tung" disabled>
+                        </div>
+                        <div class="btn-row">
+                            <button type="button" class="btn btn--primary">Gửi bình luận</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6">
+                    <h3>Trạng thái lỗi</h3>
+                    <div class="form">
+                        <div class="field">
+                            <label class="field__label" for="sg-err-name">Họ và tên <span class="field__required">(bắt buộc)</span></label>
+                            <input class="field__control" id="sg-err-name" type="text" value="A" aria-invalid="true" aria-describedby="sg-err-name-msg">
+                            <span class="field__error" id="sg-err-name-msg">Họ và tên cần từ 2 đến 80 ký tự.</span>
+                        </div>
+                        <div class="field">
+                            <label class="field__label" for="sg-err-email">Email</label>
+                            <input class="field__control" id="sg-err-email" type="email" value="ban.chu.nhiem.cau.lac.bo.phien.toa.gia.dinh@sinhvien" aria-invalid="true" aria-describedby="sg-err-email-msg">
+                            <span class="field__error" id="sg-err-email-msg">Email chưa đúng định dạng. Hãy viết đủ phần sau dấu @, ví dụ ten@example.com.</span>
+                        </div>
+                        <div class="field">
+                            <label class="field__label" for="sg-err-content">Nội dung bình luận</label>
+                            <textarea class="field__control" id="sg-err-content" rows="3" aria-describedby="sg-err-content-msg"></textarea>
+                            <span class="field__error" id="sg-err-content-msg">Nội dung cần từ 5 đến 1000 ký tự.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sg-block">
+                <h3>Thanh tìm kiếm và lọc</h3>
+                <div class="filter-bar">
+                    <div class="search-form" role="search" aria-label="Tìm bài viết (mẫu)">
+                        <label class="sr-only" for="sg-search">Từ khóa</label>
+                        <input class="field__control" id="sg-search" type="search" placeholder="Nhập từ khóa bài viết">
+                        <button type="button" class="btn btn--primary">Tìm</button>
+                    </div>
+                    <ul class="chip-list">
+                        <li><a class="chip" href="#form" aria-current="true">Tất cả</a></li>
+                        <li><a class="chip" href="#form">Tranh tụng</a></li>
+                        <li><a class="chip" href="#form">Hội thảo</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== CARD ===================== -->
+    <section class="section section--alt" id="card" aria-labelledby="card-title">
+        <div class="container">
+            <div class="section-head">
+                <h2 id="card-title">Card</h2>
+                <a class="link-more" href="#card"><span class="link-more__label">Xem tất cả tin tức</span><span aria-hidden="true">→</span></a>
+            </div>
+
+            <div class="sg-block">
+                <h3>Card ảnh 16:9</h3>
+                <div class="grid grid--cards">
+                    <article class="card">
+                        <div class="card__media"><img src="images/article-1.svg" alt="" width="800" height="450" loading="lazy"></div>
+                        <div class="card__body">
+                            <span class="badge badge--category">Kỹ năng tranh tụng</span>
+                            <h4 class="card__title"><a class="card__link" href="#card">Tổng quan kỹ năng chuẩn bị hồ sơ tranh tụng Moot Court 2026</a></h4>
+                            <p class="card__summary">Hướng dẫn tiếp cận đề thi giả định, bóc tách sự kiện pháp lý và xây dựng lập luận chặt chẽ.</p>
+                            <p class="card__meta meta"><time datetime="2026-11-29">29/11/2026</time> · 128 lượt xem</p>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <div class="card__media"><img src="images/article-2.svg" alt="" width="800" height="450" loading="lazy"></div>
+                        <div class="card__body">
+                            <span class="badge badge--category">Án lệ</span>
+                            <h4 class="card__title"><a class="card__link" href="#card">Bình luận án lệ về trách nhiệm bồi thường thiệt hại ngoài hợp đồng trong trường hợp có nhiều người cùng gây thiệt hại và người bị thiệt hại cũng có lỗi</a></h4>
+                            <p class="card__summary">Phân tích điều kiện phát sinh trách nhiệm bồi thường và mối quan hệ nhân quả qua các án lệ tiêu biểu. Chuyên đề đối chiếu các phán quyết thực tiễn nhằm rút ra kinh nghiệm vận dụng án lệ cho sinh viên luật, kèm danh mục tài liệu tham khảo và câu hỏi gợi mở để thảo luận nhóm.</p>
+                            <p class="card__meta meta"><time datetime="2026-11-28">28/11/2026</time> · 95 lượt xem</p>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <div class="card__media">
+                        </div>
+                        <div class="card__body">
+                            <span class="badge badge--featured">Nổi bật</span>
+                            <h4 class="card__title"><a class="card__link" href="#card">Bài chưa có ảnh đại diện</a></h4>
+                            <p class="card__summary">Khung ảnh vẫn giữ tỉ lệ 16:9.</p>
+                            <p class="card__meta meta"><time datetime="2026-11-27">27/11/2026</time> · 0 lượt xem</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <div class="sg-block">
+                <h3>Danh sách chữ</h3>
+                <ul class="entry-list">
+                    <li class="entry">
+                        <p class="entry__date"><time datetime="2026-11-26">26/11/2026</time></p>
+                        <div class="entry__body">
+                            <h4 class="entry__title"><a class="entry__link" href="#card">Phát động Cuộc thi Phiên tòa Giả định Sinh viên mở rộng 2026</a></h4>
+                            <p>Sân chơi học thuật thường niên dành cho sinh viên yêu thích nghiên cứu pháp lý và tranh tụng.</p>
+                        </div>
+                    </li>
+                    <li class="entry">
+                        <p class="entry__date">Năm 2025</p>
+                        <div class="entry__body">
+                            <h4 class="entry__title"><a class="entry__link" href="#card">Câu lạc bộ Học thuật Tiêu biểu cấp Trường</a></h4>
+                            <p>Ghi nhận đóng góp nổi bật trong việc tổ chức tọa đàm pháp lý và phiên tòa diễn án cho sinh viên.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== PHÂN TRANG ===================== -->
+    <section class="section" id="phan-trang" aria-labelledby="phan-trang-title">
+        <div class="container">
+            <h2 id="phan-trang-title">Phân trang</h2>
+            <p>Dưới 768px hiện “trang hiện tại / tổng số trang”. Từ 768px hiện thêm số trang nếu trang đó có danh sách số.</p>
+
+            <div class="sg-block">
+                <h3>Trang giữa</h3>
+                <nav class="pagination" aria-label="Phân trang, mẫu trang giữa">
+                    <a class="pagination__link pagination__prev" href="#phan-trang">Trang trước</a>
+                    <span class="pagination__status">2 / 8</span>
+                    <ol class="pagination__pages">
+                        <li><a class="pagination__link" href="#phan-trang" aria-label="Trang 1">1</a></li>
+                        <li><a class="pagination__link" href="#phan-trang" aria-label="Trang 2" aria-current="page">2</a></li>
+                        <li><a class="pagination__link" href="#phan-trang" aria-label="Trang 3">3</a></li>
+                        <li aria-hidden="true">…</li>
+                        <li><a class="pagination__link" href="#phan-trang" aria-label="Trang 8">8</a></li>
+                    </ol>
+                    <a class="pagination__link pagination__next" href="#phan-trang">Trang sau</a>
+                </nav>
+            </div>
+
+            <div class="sg-block">
+                <h3>Trang đầu, không có danh sách số</h3>
+                <nav class="pagination" aria-label="Phân trang, mẫu trang đầu">
+                    <span class="pagination__status">1 / 120</span>
+                    <a class="pagination__link pagination__next" href="#phan-trang">Trang sau</a>
+                </nav>
+            </div>
+
+            <div class="sg-block">
+                <h3>Trang cuối, nút bị vô hiệu hóa</h3>
+                <nav class="pagination" aria-label="Phân trang, mẫu trang cuối">
+                    <a class="pagination__link pagination__prev" href="#phan-trang">Trang trước</a>
+                    <span class="pagination__status">8 / 8</span>
+                    <span class="pagination__link pagination__next" aria-disabled="true">Trang sau</span>
+                </nav>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== THÔNG BÁO ===================== -->
+    <section class="section section--alt" id="thong-bao" aria-labelledby="thong-bao-title">
+        <div class="container">
+            <h2 id="thong-bao-title">Thông báo</h2>
+
+            <div class="sg-block">
+                <h3>Flash message sau khi gửi form</h3>
+                <div class="flash flash--success" role="status">
+                    <p>Bình luận của bạn đã được gửi và đang chờ duyệt.</p>
+                </div>
+                <div class="flash flash--error" role="alert">
+                    <p>Chưa gửi được bình luận. Bạn đã gửi quá 3 bình luận trong 5 phút, vui lòng thử lại sau.</p>
+                </div>
+                <div class="flash flash--error" role="alert">
+                    <p>Không đọc được tệp anh-chup-phien-toa-gia-dinh-cap-truong-vong-chung-ket-nam-2026-ban-goc.png.</p>
+                </div>
+            </div>
+
+            <div class="sg-block">
+                <h3>Toast</h3>
+                <p>Hiện ở đáy màn hình, tự ẩn sau 5 giây. Nội dung đặt trên nút, JavaScript chỉ đọc ra.</p>
+                <div class="btn-row">
+                    <button type="button" class="btn btn--secondary" data-toast-message="Đã sao chép liên kết bài viết.">Sao chép liên kết</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== MODAL ===================== -->
+    <section class="section" id="modal" aria-labelledby="modal-title">
+        <div class="container">
+            <h2 id="modal-title">Modal</h2>
+            <p>Đóng bằng nút đóng, phím Esc hoặc bấm ra nền mờ. Đóng xong con trỏ bàn phím trở về nút đã mở.</p>
+            <div class="btn-row">
+                <button type="button" class="btn btn--primary" data-modal-open="sg-modal" aria-haspopup="dialog">Mở modal mẫu</button>
+            </div>
+
+            <dialog class="modal" id="sg-modal" aria-labelledby="sg-modal-title">
+                <div class="modal__header">
+                    <h3 class="modal__title" id="sg-modal-title">Thể lệ Cuộc thi Phiên tòa Giả định Sinh viên mở rộng 2026</h3>
+                    <button type="button" class="modal__close" data-modal-close aria-label="Đóng"><span aria-hidden="true">×</span></button>
+                </div>
+                <div class="modal__body">
+                    <p>Cuộc thi gồm ba vòng, từ vòng nộp bản biện hộ đến vòng tranh tụng trực tiếp trước Hội đồng Giám khảo.</p>
+                    <p>Vòng một: mỗi đội nộp bản biện hộ cho cả nguyên đơn và bị đơn. Bản biện hộ cần nêu rõ vấn đề pháp lý, nguồn luật áp dụng và trình tự lập luận.</p>
+                    <p>Vòng hai: các đội trình bày miệng và trả lời câu hỏi của giám khảo. Mỗi bên có thời lượng bằng nhau.</p>
+                    <p>Vòng chung kết: hai đội dẫn đầu tranh tụng công khai. Khán giả theo dõi tại hội trường.</p>
+                    <p>Đoạn này nối dài nội dung để thử việc cuộn bên trong modal trên màn hình thấp.</p>
+                </div>
+                <div class="modal__footer btn-row">
+                    <button type="button" class="btn btn--secondary" data-modal-close>Đóng lại</button>
+                    <button type="button" class="btn btn--primary" data-modal-close>Đã hiểu thể lệ</button>
+                </div>
+            </dialog>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer on-dark">
+    <div class="container site-footer__grid">
+        <div class="site-footer__about">
+            <a class="brand" href="#main-content">
+                <img src="images/logo-mark.svg" alt="" width="40" height="40">
+                <span class="brand__name">Moot Court Club</span>
+            </a>
+            <p>Môi trường học thuật dành cho sinh viên thực hành tranh tụng, nghiên cứu án lệ và phát triển kỹ năng hành nghề luật.</p>
+        </div>
+        <div class="site-footer__contact">
+            <h2 class="site-footer__title">Liên hệ</h2>
+            <address>
+                <ul>
+                    <li><span class="site-footer__label">Email</span><a href="mailto:contact@mootcourtclub.example">contact@mootcourtclub.example</a></li>
+                    <li><span class="site-footer__label">Facebook</span><a href="#main-content">Moot Court Club</a></li>
+                    <li><span class="site-footer__label">Địa chỉ</span>Phòng sinh hoạt CLB, khu giảng đường, [Tên Trường Đại học]</li>
+                </ul>
+            </address>
+        </div>
+        <nav class="site-footer__nav" aria-label="Điều hướng chân trang">
+            <h2 class="site-footer__title">Khám phá</h2>
+            <ul>
+                <li><a href="#mau">Về chúng tôi</a></li>
+                <li><a href="#card">Tin tức</a></li>
+                <li><a href="#form">Liên hệ</a></li>
+            </ul>
+        </nav>
+    </div>
+    <div class="site-footer__legal">
+        <p class="container">Bản quyền thuộc về Câu lạc bộ Phiên tòa Giả định (Moot Court Club), [Tên Trường Đại học].</p>
+    </div>
+</footer>
+
+<div class="toast" data-toast-duration="5000">
+    <p class="toast__message" role="status"></p>
+    <button type="button" class="toast__close" aria-label="Đóng thông báo"><span aria-hidden="true">×</span></button>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>

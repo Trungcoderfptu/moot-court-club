@@ -1,0 +1,99 @@
+/* Badge: nhãn chỉ để đọc. Chip: bộ lọc bấm được (danh mục, thẻ). */
+
+/* ---------- Badge ---------- */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: var(--space-1) var(--space-2);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+}
+
+.badge--category {
+    border-color: var(--red-50);
+    background: var(--red-50);
+    color: var(--red-700);
+}
+
+.badge--featured {
+    border-color: var(--gold-400);
+    background: var(--gold-50);
+    color: var(--gold-700);
+}
+
+.badge--success {
+    border-color: var(--success-bg);
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.badge--warning {
+    border-color: var(--warning-bg);
+    background: var(--warning-bg);
+    color: var(--warning);
+}
+
+.badge--danger {
+    border-color: var(--danger-bg);
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+/* ---------- Chip lọc ---------- */
+
+.chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+}
+
+.chip-list > li {
+    max-width: 100%;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+    padding: var(--space-2) var(--space-4);
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-heading);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+    text-decoration: none;
+}
+
+.chip:active {
+    background: var(--color-action-soft);
+}
+
+@media (hover: hover) {
+    .chip:hover {
+        border-color: var(--color-action);
+        color: var(--color-action);
+        text-decoration: none;
+    }
+}
+
+/* Mục đang chọn: khác cả nền, viền, độ đậm (không chỉ khác màu) */
+.chip[aria-current="page"],
+.chip[aria-current="true"] {
+    border-color: var(--color-action);
+    background: var(--color-action-soft);
+    box-shadow: inset 0 0 0 1px var(--color-action);
+    color: var(--color-action);
+    font-weight: var(--weight-semibold);
+}

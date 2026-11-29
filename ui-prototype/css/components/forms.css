@@ -1,0 +1,153 @@
+/*
+ * Form. Cấu trúc khớp với Thymeleaf hiện có:
+ *   <div class="field">
+ *     <label class="field__label">...</label>
+ *     <input class="field__control">
+ *     <span class="field__error">...</span>   (th:errors, chỉ có khi lỗi)
+ *   </div>
+ */
+
+.form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    max-width: 36rem;
+    margin-bottom: var(--space-4);
+}
+
+.field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+}
+
+.field__label {
+    color: var(--color-heading);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+}
+
+.field__required,
+.field__hint {
+    color: var(--color-text-muted);
+    font-weight: var(--weight-regular);
+}
+
+.field__hint {
+    line-height: var(--leading-meta);
+}
+
+/* Cỡ chữ ô nhập luôn >= 16px để iOS không tự phóng trang */
+.field__control {
+    width: 100%;
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--ink);
+    font-size: var(--text-body);
+    line-height: var(--leading-meta);
+}
+
+textarea.field__control {
+    min-height: var(--space-10);
+    resize: vertical;
+}
+
+.field__control::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.field__control::file-selector-button {
+    margin-right: var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+}
+
+.field__control:disabled,
+.field__control:read-only:not(select):not([type="file"]) {
+    background: var(--surface);
+    color: var(--muted);
+}
+
+.field__control:disabled {
+    cursor: not-allowed;
+}
+
+/* ---------- Lỗi theo từng trường: biểu tượng + chữ + viền ---------- */
+
+.field__control[aria-invalid="true"],
+.field:has(> .field__error) > .field__control {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 1px var(--danger);
+}
+
+.field__error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--danger);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+    overflow-wrap: anywhere;
+}
+
+.field__error::before {
+    content: "!";
+    content: "!" / "";
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-5);
+    height: var(--space-5);
+    border-radius: 50%;
+    background: var(--danger);
+    color: var(--white);
+    font-weight: var(--weight-semibold);
+}
+
+/* ---------- Ô tìm kiếm và thanh lọc ---------- */
+
+.search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.search-form > .field__control {
+    flex: 1 1 12rem;
+    width: auto;
+    min-width: 0;
+}
+
+.search-form > .btn {
+    flex: 0 0 auto;
+}
+
+.filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-alt);
+}
+
+.filter-bar > * {
+    margin-bottom: 0;
+}
+
+@media (min-width: 48em) {
+    .filter-bar {
+        padding: var(--space-5);
+    }
+}
