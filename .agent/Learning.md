@@ -181,3 +181,24 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - `PublicClubControllerTest`: **5/5** test pass.
   - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **99/99** test pass (`BUILD SUCCESS`).
   - Kiểm thử toàn diện kể cả kiểm thử tích hợp DB thực tế (`MootCourtClubApplicationTests.contextLoads`): **100/100** test pass.
+
+
+### 2026-11-29 — [PORTAL] Task 3.3: DTO & Service cho Cổng Tin tức — Danh sách, Lọc, Tìm kiếm & Phân trang
+- **Thay đổi thực hiện:**
+  - Tạo 3 DTO trong `com.mootcourtclub.web.dto.portal`:
+    - `CategoryResponse`: `id`, `name`, `slug`, `description`.
+    - `TagResponse`: `id`, `name`, `slug`.
+    - `PageResponse<T>`: DTO generic phân trang công khai (`content`, `page` 0-based, `size`, `totalElements`, `totalPages`, `hasNext`, `hasPrevious`, `isFirst`, `isLast`, factory `from(Page<T>)`, `from(Page<E>, mapper)`, `empty(page, size)` và bổ sung getter `getCurrentPage()` trả về `page + 1` thân thiện với Thymeleaf).
+  - Tạo `ArticlePublicService.java` trong `com.mootcourtclub.web.service.portal`:
+    - `@Service`, `@RequiredArgsConstructor`, `@Transactional(readOnly = true)`.
+    - `getArticlePage(categorySlug, tagSlug, keyword, page, size)`: Phân trang CSDL bằng `Pageable` (kích thước mặc định `PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE = 9`), sắp xếp cố định `publishedAt DESC, id DESC`. Ràng buộc chặt chẽ trạng thái `PUBLISHED`.
+    - Lọc kết hợp linh hoạt: Kiểm tra tồn tại qua `findBySlug` cho cả danh mục và thẻ (nếu không tồn tại trả về `PageResponse.empty` tức thì). Lọc thẻ thực hiện qua JPA Criteria `Subquery` trên `ArticleTag` tránh Cartesian product và N+1. Tìm kiếm từ khóa không phân biệt hoa thường trên `title` và `summary`.
+    - `getFeaturedArticles(limit)` & `getFeaturedArticles()`: Lấy tin nổi bật `PUBLISHED` (mặc định tối đa 3 bài theo `PortalConstants.HOME_FEATURED_ARTICLE_LIMIT`).
+    - `getLatestArticles(limit)` & `getLatestArticles()`: Lấy tin mới nhất `PUBLISHED` (mặc định tối đa 6 bài theo `PortalConstants.HOME_LATEST_ARTICLE_LIMIT`).
+    - `getActiveCategories()`: Lấy toàn bộ danh mục sắp xếp `displayOrder ASC, name ASC`.
+    - `getAllTags()`: Lấy toàn bộ thẻ sắp xếp `name ASC`.
+    - `getCategoryBySlug(slug)` & `getTagBySlug(slug)`: Tra cứu theo slug, ném `AppException` 404 (`E_PUBLIC_CATEGORY_NOT_FOUND` / `E_PUBLIC_TAG_NOT_FOUND`) khi không tìm thấy hoặc slug rỗng, sẵn sàng phục vụ các route chuyên biệt ở Task 3.4.
+  - Tạo bộ Unit Test cô lập `src/test/java/com/mootcourtclub/web/service/portal/ArticlePublicServiceTest.java` (16/16 test case phủ 100% các nhánh: lọc hợp lệ, slug không tồn tại trả về empty, chuẩn hóa page âm / size 0, tin nổi bật, tin mới nhất, danh mục, thẻ, và ngoại lệ 404).
+- **Kiểm tra thực tế:**
+  - `ArticlePublicServiceTest`: **16/16** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **115/115** test pass (`BUILD SUCCESS`).

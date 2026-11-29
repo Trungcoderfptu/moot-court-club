@@ -141,7 +141,7 @@ Muc tieu: Hien thi day du du lieu tu PostgreSQL cho Khach truy cap va kiem chung
     - `achievements.html` (danh sach Thanh tuu).
     - `contact.html` (hien thi Gmail dang `mailto:`, link Facebook `target="_blank"`, dia chi phong sinh hoat; KHONG co form gui tin nhan).
 
-- [ ] **Task 3.3: [OWNER: PUBLIC] DTO & Service cho Cong Tin tuc - Danh sach, Loc, Tim kiem & Phan trang (`FR-02.01` - `FR-02.03`, `QA-05`)**
+- [x] **Task 3.3: [OWNER: PUBLIC] DTO & Service cho Cong Tin tuc - Danh sach, Loc, Tim kiem & Phan trang (`FR-02.01` - `FR-02.03`, `QA-05`) [DONE]**
   - Tao Response DTO trong `dto/portal/`: `CategoryResponse`, `TagResponse`, `PageResponse<T>`.
   - Tao `service/portal/ArticlePublicService.java`:
     - Chi truy van bai viet trang thai `PUBLISHED`, sap xep theo `published_at` moi nhat truoc.
