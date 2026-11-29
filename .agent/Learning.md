@@ -102,3 +102,24 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - Tạo `controller/view/admin/AdminCategoryController`, `AdminTagController` (PRG Flash `S104`–`S107`) và HTML thô sơ `templates/admin/category_list.html`, `tag_list.html` (kế thừa `admin_layout.html`, hỗ trợ `?editId=...`).
   - Tạo `CategoryServiceTest` (3/3), `TagServiceTest` (2/2), `AdminCategoryControllerTest` (2/2), `AdminTagControllerTest` (1/1).
 - **Kiểm tra:** Toàn bộ **60/60** test pass (`BUILD SUCCESS`) và người dùng xác nhận chạy thực tế pass.
+
+### 2026-11-29 — [UI] Pha A: Design System trong `ui-prototype/`
+- **Thay đổi thực hiện:**
+  - Tạo `css/variables.css` (Navy, đỏ đô, vàng đồng, trắng; Be Vietnam Pro; chữ ≥ 16px; breakpoint `48em`/`64em`/`75em`) và `css/base.css` (giữ tên `.sr-only`, `.honeypot-field` của `global.css`).
+  - Tạo `css/components/`: `buttons`, `badges`, `forms`, `cards` (ảnh 16:9, danh sách chữ), `pagination`, `header`, `footer`, `feedback` (flash, toast), `modal`.
+  - Tạo `js/main.js` (giữ cờ `window.__appInitialized`; `initNavToggle`, `initModal`, `initToast`; chữ hiển thị đọc từ `data-*`), `images/` (placeholder, ký hiệu CLB tạm), `styleguide.html` và `css/styleguide.css` (hai file styleguide không chuyển sang `src/`).
+  - Chỉnh sau khi xem: hover menu desktop dùng vạch đáy 2px nhạt; thu khoảng trống giữa mục lục và section đầu của styleguide.
+- **Quyết định đã chốt:** hướng "Hồ sơ phiên tòa" (nền trắng, chữ navy, hành động đỏ đô, đường kẻ đôi ở header/footer/tiêu đề trang); logo tạm dạng chữ; đợt này chỉ làm phần public và component chung, bảng dữ liệu và sidebar admin làm sau; header không dính khi cuộn.
+- **Chuẩn bị Pha B (người dùng đã đồng ý ngày 2026-11-29; các điểm vượt quy định "chỉ thêm thẻ bọc và `class`" ở `TeamPlan.md` 3.3):**
+  - `header.html`: thêm nút menu, biểu tượng nút, ảnh logo, `aria-current` cho trang hiện tại. File này Dev Public cũng sửa nên cần báo trước.
+  - Layout: thêm phần tử `.toast`; nút sao chép link thêm `data-toast-message`.
+  - Phân trang: nút số trang cần thêm vòng lặp Thymeleaf; không thêm thì vẫn hiển thị dạng "n / tổng".
+  - Commit `ui-prototype/` dù danh sách trong `Rule.md` chưa có thư mục này.
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - `:empty` hỏng khi Thymeleaf để lại khoảng trắng trong khung ảnh → dùng `:not(:has(img))`.
+  - Ô nhập trong flex cần `min-width: 0`, dòng báo lỗi cần `overflow-wrap: anywhere`, nếu không sẽ tràn ngang khi phóng chữ 200%.
+  - `.site-header__panel > * { flex: none }` làm ô tìm kiếm không co được ở mốc 1200px → ghi đè riêng cho `.site-header__search`.
+  - `<dialog>` có đầu và chân cao hơn `max-height` làm mất nút → cho cả dialog cuộn (`overflow-y: auto`) và đặt `min-height` cho phần thân.
+  - Quy tắc chung `p { max-width }` làm lệch đoạn văn vừa là `.container` → đặt `max-width: none`.
+  - `62ch` cho khoảng 80 ký tự mỗi dòng tiếng Việt → `--measure: 50ch` (tối đa khoảng 70).
+- **Kiểm tra:** Playwright ở 375/768/1280 và một lượt 320/360/390/430/1024: không tràn ngang, chữ ≥ 16px, tương phản chữ đạt, vùng bấm ≥ 44px; menu, modal, toast, giảm chuyển động, phóng chữ 200% (giả lập) và tắt JavaScript đạt. Người dùng duyệt cả 3 đợt. Chưa thử trên điện thoại thật.
