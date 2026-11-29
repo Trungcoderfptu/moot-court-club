@@ -3,9 +3,11 @@ package com.mootcourtclub.web.controller.view.portal;
 import com.mootcourtclub.web.config.MessageConfig;
 import com.mootcourtclub.web.config.SecurityConfig;
 import com.mootcourtclub.web.dto.portal.AchievementResponse;
+import com.mootcourtclub.web.dto.portal.ArticleCardResponse;
 import com.mootcourtclub.web.dto.portal.BannerResponse;
 import com.mootcourtclub.web.dto.portal.ClubInfoResponse;
 import com.mootcourtclub.web.dto.portal.ExecutiveMemberResponse;
+import com.mootcourtclub.web.service.portal.ArticlePublicService;
 import com.mootcourtclub.web.service.portal.ClubInfoService;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -19,6 +21,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
@@ -40,6 +43,9 @@ class PublicClubControllerTest {
 
     @MockitoBean
     private ClubInfoService clubInfoService;
+
+    @MockitoBean
+    private ArticlePublicService articlePublicService;
 
     private ClubInfoResponse mockClubInfo;
 
@@ -67,14 +73,42 @@ class PublicClubControllerTest {
                 .build();
         when(clubInfoService.getActiveBanners()).thenReturn(List.of(banner));
 
+        ArticleCardResponse featured = ArticleCardResponse.builder()
+                .id(101)
+                .title("Bài viết nổi bật đầu tuần")
+                .slug("bai-viet-noi-bat-dau-tuan")
+                .summary("Tóm tắt bài nổi bật")
+                .categoryName("Kỹ năng Tranh tụng")
+                .categorySlug("ky-nang-tranh-tung")
+                .publishedAt(LocalDateTime.of(2026, 11, 20, 10, 0))
+                .viewCount(120)
+                .build();
+        when(articlePublicService.getFeaturedArticles()).thenReturn(List.of(featured));
+
+        ArticleCardResponse latest = ArticleCardResponse.builder()
+                .id(102)
+                .title("Bài viết mới nhất hôm nay")
+                .slug("bai-viet-moi-nhat-hom-nay")
+                .summary("Tóm tắt bài mới nhất")
+                .categoryName("Nghiên cứu Pháp lý")
+                .categorySlug("nghien-cuu-phap-ly")
+                .publishedAt(LocalDateTime.of(2026, 11, 25, 8, 30))
+                .viewCount(45)
+                .build();
+        when(articlePublicService.getLatestArticles()).thenReturn(List.of(latest));
+
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("public/home"))
-                .andExpect(model().attributeExists("banners", "clubInfo"))
+                .andExpect(model().attributeExists("banners", "featuredArticles", "latestArticles", "clubInfo"))
                 .andExpect(content().string(containsString("Workshop Tranh tụng thường niên")))
+                .andExpect(content().string(containsString("Bài viết nổi bật đầu tuần")))
+                .andExpect(content().string(containsString("Bài viết mới nhất hôm nay")))
                 .andExpect(content().string(containsString("Rèn luyện kỹ năng tranh tụng học thuật.")));
 
         verify(clubInfoService).getActiveBanners();
+        verify(articlePublicService).getFeaturedArticles();
+        verify(articlePublicService).getLatestArticles();
         verify(clubInfoService).getClubInfo();
     }
 

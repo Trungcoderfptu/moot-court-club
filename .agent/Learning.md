@@ -202,3 +202,28 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
 - **Kiểm tra thực tế:**
   - `ArticlePublicServiceTest`: **16/16** test pass.
   - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **115/115** test pass (`BUILD SUCCESS`).
+
+
+### 2026-11-29 — [PORTAL] Task 3.4: Controller & View thô sơ cho Danh sách Tin tức, Danh mục, Thẻ, Tìm kiếm & Đấu nối Trang chủ
+- **Thay đổi thực hiện:**
+  - Cập nhật `PublicClubController.java`: Tiêm thêm `ArticlePublicService`, nạp `featuredArticles` và `latestArticles` vào Model khi truy cập route `/`.
+  - Cập nhật `templates/public/home.html`: Thay thế 2 khối placeholder thành các thẻ `<article>` ngữ nghĩa hiển thị ảnh thumbnail, danh mục, tiêu đề (link `/tin-tuc/{slug}`), tóm tắt, ngày đăng `dd/MM/yyyy`, lượt xem, thông báo thân thiện khi rỗng và liên kết "Xem tất cả tin tức".
+  - Tạo `PublicArticleController.java` (`@Controller`, `@RequiredArgsConstructor`):
+    - Tuyệt đối không import Entity/Repository, chỉ phụ thuộc `ArticlePublicService`.
+    - `GET /tin-tuc`: Lấy danh sách bài viết phân trang theo từ khóa tìm kiếm (`keyword`), chuyển `page` từ 1-based sang 0-based an toàn (`Math.max(0, page - 1)`), truyền `baseUrl = "/tin-tuc"`.
+    - `GET /danh-muc/{slug}`: Tra cứu danh mục bằng `getCategoryBySlug` (ném 404 chuẩn `E202` khi không tồn tại), lọc bài viết theo `categorySlug`, truyền `currentCategory`, `baseUrl = "/danh-muc/" + slug`.
+    - `GET /the/{slug}`: Tra cứu thẻ bằng `getTagBySlug` (ném 404 chuẩn `E203` khi không tồn tại), lọc bài viết theo `tagSlug`, truyền `currentTag`, `baseUrl = "/the/" + slug`.
+    - Cả 3 route đều trả về view chung `"public/article_list"`.
+  - Tạo template HTML thô sơ `templates/public/article_list.html` kế thừa `public_layout.html`:
+    - 0% CSS/JS inline, 100% thẻ ngữ nghĩa (`<header>`, `<nav>`, `<form>`, `<section>`, `<article>`, `<ul>`).
+    - Ô tìm kiếm ngữ cảnh: Form submit về `baseUrl` hiện tại để hỗ trợ tìm kiếm trong phạm vi danh mục/thẻ, kèm liên kết "Xóa bộ lọc / Xem tất cả bài viết".
+    - Danh mục và Thẻ: Đánh dấu `aria-current="page"` trên danh mục/thẻ đang chọn.
+    - Danh sách bài viết: Lặp `<article>` có link chi tiết `/tin-tuc/{slug}` và `/danh-muc/{slug}`.
+    - Xử lý trạng thái rỗng: `<p role="status">Không tìm thấy bài viết nào phù hợp.</p>`.
+    - Thanh phân trang: Nút "« Trang trước", text "Trang X / Y (Tổng số: N bài viết)", nút "Trang sau »", bảo toàn tham số `keyword` trong query param và chỉ sinh tham số khi có giá trị.
+  - Cập nhật `PublicClubControllerTest.java` (mock `featuredArticles` và `latestArticles`, kiểm tra 200 OK và render đúng nội dung).
+  - Tạo `PublicArticleControllerTest.java` (6/6 test case phủ cả 3 route `/tin-tuc`, `/danh-muc/{slug}`, `/the/{slug}`, tìm kiếm, phân trang và trạng thái rỗng).
+- **Kiểm tra thực tế:**
+  - `PublicArticleControllerTest`: **6/6** test pass.
+  - `PublicClubControllerTest`: **5/5** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **121/121** test pass (`BUILD SUCCESS`).

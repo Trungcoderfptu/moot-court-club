@@ -29,12 +29,60 @@
 
     <section aria-label="Tin tức nổi bật">
         <h2>Tin tức nổi bật</h2>
-        <p>Khu vực tin tức nổi bật sẽ được kết nối dữ liệu ở Task 3.3.</p>
+        <p th:if="${#lists.isEmpty(featuredArticles)}">Hiện chưa có tin tức nổi bật.</p>
+        <ul th:unless="${#lists.isEmpty(featuredArticles)}">
+            <li th:each="article : ${featuredArticles}">
+                <article>
+                    <img th:if="${!#strings.isEmpty(article.thumbnailUrl)}"
+                         th:src="${article.thumbnailUrl}"
+                         th:alt="${article.title}">
+                    <p>
+                        <a th:if="${!#strings.isEmpty(article.categorySlug)}"
+                           th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}"
+                           th:text="${article.categoryName}">Danh mục</a>
+                    </p>
+                    <h3>
+                        <a th:href="@{/tin-tuc/{slug}(slug=${article.slug})}"
+                           th:text="${article.title}">Tiêu đề bài viết</a>
+                    </h3>
+                    <p th:if="${!#strings.isEmpty(article.summary)}"
+                       th:text="${article.summary}">Tóm tắt bài viết</p>
+                    <time th:if="${article.publishedAt != null}"
+                          th:datetime="${article.publishedAt}"
+                          th:text="${#temporals.format(article.publishedAt, 'dd/MM/yyyy')}">25/11/2026</time>
+                    <span th:text="${'Lượt xem: ' + article.viewCount}">Lượt xem: 0</span>
+                </article>
+            </li>
+        </ul>
     </section>
 
     <section aria-label="Tin tức mới nhất">
         <h2>Tin tức mới nhất</h2>
-        <p>Khu vực tin tức mới nhất sẽ được kết nối dữ liệu ở Task 3.3.</p>
+        <p th:if="${#lists.isEmpty(latestArticles)}">Hiện chưa có tin tức mới nhất.</p>
+        <ul th:unless="${#lists.isEmpty(latestArticles)}">
+            <li th:each="article : ${latestArticles}">
+                <article>
+                    <img th:if="${!#strings.isEmpty(article.thumbnailUrl)}"
+                         th:src="${article.thumbnailUrl}"
+                         th:alt="${article.title}">
+                    <p>
+                        <a th:if="${!#strings.isEmpty(article.categorySlug)}"
+                           th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}"
+                           th:text="${article.categoryName}">Danh mục</a>
+                    </p>
+                    <h3>
+                        <a th:href="@{/tin-tuc/{slug}(slug=${article.slug})}"
+                           th:text="${article.title}">Tiêu đề bài viết</a>
+                    </h3>
+                    <p th:if="${!#strings.isEmpty(article.summary)}"
+                       th:text="${article.summary}">Tóm tắt bài viết</p>
+                    <time th:if="${article.publishedAt != null}"
+                          th:datetime="${article.publishedAt}"
+                          th:text="${#temporals.format(article.publishedAt, 'dd/MM/yyyy')}">25/11/2026</time>
+                    <span th:text="${'Lượt xem: ' + article.viewCount}">Lượt xem: 0</span>
+                </article>
+            </li>
+        </ul>
         <a th:href="@{/tin-tuc}">Xem tất cả tin tức</a>
     </section>
 </section>

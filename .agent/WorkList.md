@@ -148,7 +148,7 @@ Muc tieu: Hien thi day du du lieu tu PostgreSQL cho Khach truy cap va kiem chung
     - Phan trang tai tang CSDL bang `Pageable` (dung `PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE`).
     - Ho tro loc ket hop theo `categorySlug`, `tagSlug`, va tim kiem tu khoa khong phan biet hoa thuong tren `title` va `summary` qua `Specification` cua `ArticleRepository`.
 
-- [ ] **Task 3.4: [OWNER: PUBLIC] Controller & View tho so cho Danh sach Tin tuc, Danh muc, The & Tim kiem (`FR-02.01` - `FR-02.03`)**
+- [x] **Task 3.4: [OWNER: PUBLIC] Controller & View tho so cho Danh sach Tin tuc, Danh muc, The & Tim kiem (`FR-02.01` - `FR-02.03`) [DONE]**
   - Tao `controller/view/portal/PublicArticleController.java` xu ly `/tin-tuc`, `/danh-muc/{slug}`, `/the/{slug}` (ho tro query param `keyword` va `page`).
   - Tao View tho so: `templates/public/article_list.html` (ke thua `templates/fragments/public_layout.html`; danh sach danh muc/the co danh dau trang thai dang chon, form tim kiem, danh sach bai viet, thong bao than thien khi rong, thanh phan trang so trang truoc/sau).
 

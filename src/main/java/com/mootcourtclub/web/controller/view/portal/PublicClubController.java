@@ -1,5 +1,6 @@
 package com.mootcourtclub.web.controller.view.portal;
 
+import com.mootcourtclub.web.service.portal.ArticlePublicService;
 import com.mootcourtclub.web.service.portal.ClubInfoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -21,9 +22,10 @@ public class PublicClubController {
     private static final String VIEW_CONTACT = "public/contact";
 
     private final ClubInfoService clubInfoService;
+    private final ArticlePublicService articlePublicService;
 
     /**
-     * Displays the public home page with active hero banners and club overview.
+     * Displays the public home page with active hero banners, featured news, latest news, and club overview.
      *
      * @param model the UI model
      * @return home view name
@@ -31,6 +33,8 @@ public class PublicClubController {
     @GetMapping("/")
     public String home(Model model) {
         model.addAttribute("banners", clubInfoService.getActiveBanners());
+        model.addAttribute("featuredArticles", articlePublicService.getFeaturedArticles());
+        model.addAttribute("latestArticles", articlePublicService.getLatestArticles());
         return VIEW_HOME;
     }
 
