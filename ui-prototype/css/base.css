@@ -292,6 +292,21 @@ a:active {
     }
 }
 
+/* Đầu trang và thân trang của các trang danh sách */
+.page-header {
+    padding-top: var(--space-7);
+    margin-bottom: var(--space-6);
+    overflow-wrap: anywhere;
+}
+
+.page-header > :last-child {
+    margin-bottom: 0;
+}
+
+.page-body {
+    padding-bottom: var(--section-space);
+}
+
 /* ---------- Đường kẻ đôi (nét riêng, chỉ dùng ở header, footer, tiêu đề trang) ---------- */
 
 .page-title::before {

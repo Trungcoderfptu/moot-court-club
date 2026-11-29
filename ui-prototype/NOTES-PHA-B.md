@@ -11,6 +11,8 @@ Cập nhật lần cuối: 29/11/2026.
 | B1 | CSDL cho tiêu đề banner 200 ký tự, phụ đề 500. Giao diện chỉ hiện tiêu đề 2 dòng trên desktop và phụ đề 4 dòng, phần thừa bị cắt "…". Trên điện thoại tiêu đề không bị cắt nên hero rất cao. | `home.html`; form `/admin/banners` (Task 4.4) | Dev Public giới hạn trong form và validate: tiêu đề tối đa khoảng 40 ký tự, phụ đề khoảng 130 ký tự (ước tính theo ảnh chụp ở 375px và 1280px). |
 | B2 | Ảnh banner được hiển thị theo khung 16:9. Ảnh rộng hơn bị cắt hai bên; khi khối chữ cao, ảnh còn bị cắt thêm. | `home.html`; form banner | Ghi hướng dẫn ở form: ảnh tỉ lệ 16:9, nên rộng từ 1280px. |
 | B3 | Bảng `banners` không có trường nhãn nút. Giao diện viết cố định "Xem chi tiết" và chỉ hiện nút khi có `target_url`. | `home.html` | Giữ như hiện tại. Nếu muốn nhãn riêng thì Lead duyệt thêm cột mới. |
+| B4 | Thành viên thiếu ảnh hiện 2 chữ cái đầu của họ và tên (Lê Hoàng Nam là "LN"). Không nên tính chuỗi này trong template. | `members.html` | Dev Public thêm trường `initials` vào `ExecutiveMemberResponse`, tính ở Service (Task 3.1). |
+| B5 | Ảnh thành viên hiển thị khung vuông 1:1; ảnh khác tỉ lệ bị cắt. `bio` không giới hạn độ dài trong CSDL. | `members.html`; form `/admin/members` (Task 4.5) | Ghi hướng dẫn tải ảnh vuông, đầu người ở giữa; giới hạn mô tả khoảng 200 ký tự. |
 
 ## 2. Trình soạn thảo
 
@@ -56,7 +58,7 @@ File `DATABASE/DATABASE.sql` và ảnh mẫu trong `src/` (Lead).
 
 | # | Vấn đề | Trang liên quan | Đề xuất |
 |---|---|---|---|
-| L1 | Push `feat/ui-prototype` bị từ chối (403) với tài khoản `duongduong4192-tech`. | Git | Thêm tài khoản làm cộng tác viên có quyền ghi. |
+| L1 | **[Xong]** Push `feat/ui-prototype` bị từ chối (403) với tài khoản `duongduong4192-tech`. | Git | Đã được cấp quyền và push ngày 29/11. |
 | L2 | `Rule.md` và `TeamPlan.md` chưa ghi các quyết định ngày 29/11 (được commit `ui-prototype/`, bỏ qua `CONTRIBUTING.md`, phạm vi sửa template ở Pha B). | `.agent/` | Cập nhật hai file để cả nhóm cùng theo. |
 | L3 | `Rule.md` còn nhắc một lớp `Constants`, code dùng `CommonConstants`, `AdminConstants`, `PortalConstants`. | `.agent/Rule.md` | Sửa cho khớp code. |
 | L4 | SRS (EI-01) gọi mục menu là "Giới thiệu", template đang dùng "Về chúng tôi". | menu public | Chốt một tên; giao diện hiện dùng "Về chúng tôi". |
