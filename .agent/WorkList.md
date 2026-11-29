@@ -217,7 +217,7 @@ Muc tieu: Hoan thien toan bo chuc nang them/sua/xoa cua Quan tri vien de thay do
 
 Muc tieu: Hoan thien tinh nang binh luan co chong spam va quy trinh kiem duyet khep kin.
 
-- [ ] **Task 5.1: [OWNER: PUBLIC] Gui & Hien thi Binh luan phia Khach truy cap (`FR-03.01` - `FR-03.03`, `BR-01`)**
+- [x] **Task 5.1: [OWNER: PUBLIC] Gui & Hien thi Binh luan phia Khach truy cap (`FR-03.01` - `FR-03.03`, `BR-01`) [DONE]**
   - Tao `util/RateLimiterUtil.java`: luu moc thoi gian gui binh luan theo `clientIp` / `sessionId` trong bo nho (khong sua schema CSDL), chan neu vuot qua **3 binh luan / 5 phut** (theo `PortalConstants`).
   - Tao DTO trong `dto/portal/`: `CommentCreateRequest` (Ten 2-80 ky tu bat buoc; Email tuy chon kiem tra dinh dang; Noi dung 5-1000 ky tu bat buoc; truong honeypot an chong bot), `PublicCommentResponse` (tuyet doi KHONG chua `author_email` va `client_ip`).
   - Tao `service/portal/CommentPublicService.java`: lay danh sach binh luan `APPROVED` phan trang (`Pageable`, 20 binh luan/trang, `createdAt DESC`); luu binh luan moi mac dinh `PENDING` sau khi kiem tra honeypot + rate-limit + ton tai bai viet `PUBLISHED` (dung ma `PortalConstants` & `messages_portal.properties`).

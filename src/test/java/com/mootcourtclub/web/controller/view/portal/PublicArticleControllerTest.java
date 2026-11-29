@@ -12,6 +12,7 @@ import com.mootcourtclub.web.exception.AppException;
 import com.mootcourtclub.web.exception.GlobalViewExceptionHandler;
 import com.mootcourtclub.web.service.portal.ArticlePublicService;
 import com.mootcourtclub.web.service.portal.ClubInfoService;
+import com.mootcourtclub.web.service.portal.CommentPublicService;
 import com.mootcourtclub.web.util.CommonConstants;
 import com.mootcourtclub.web.util.PortalConstants;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -58,6 +60,9 @@ class PublicArticleControllerTest {
 
     @MockitoBean
     private ClubInfoService clubInfoService;
+
+    @MockitoBean
+    private CommentPublicService commentPublicService;
 
     private CategoryResponse category;
     private TagResponse tag;
@@ -98,6 +103,7 @@ class PublicArticleControllerTest {
 
         when(articlePublicService.getActiveCategories()).thenReturn(List.of(category));
         when(articlePublicService.getAllTags()).thenReturn(List.of(tag));
+        when(commentPublicService.getApprovedComments(any(), any())).thenReturn(PageResponse.empty(0, 20));
     }
 
     @Test
@@ -287,7 +293,7 @@ class PublicArticleControllerTest {
         mockMvc.perform(get("/tin-tuc/huong-dan-chuan-bi-ho-so-moot-court").session(session))
                 .andExpect(status().isOk())
                 .andExpect(view().name("public/article_detail"))
-                .andExpect(model().attributeExists("article", "currentUrl", "ogImage"))
+                .andExpect(model().attributeExists("article", "currentUrl", "ogImage", "commentsPage", "commentForm"))
                 .andExpect(model().attribute("ogImage", containsString("http://localhost/images/placeholders/article-1.svg")))
                 .andExpect(content().string(containsString("Hướng dẫn chuẩn bị hồ sơ Moot Court")))
                 .andExpect(content().string(containsString("<p>Chi tiết bài viết</p>")))

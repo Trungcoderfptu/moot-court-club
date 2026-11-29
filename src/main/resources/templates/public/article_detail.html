@@ -78,6 +78,67 @@
         </ul>
     </section>
 
+    <!-- Khu vực bình luận (Task 5.1) -->
+    <section id="comments" aria-label="Bình luận bài viết">
+        <h2>Bình luận</h2>
+
+        <!-- Biểu mẫu gửi bình luận -->
+        <form id="comment-form" th:action="@{/tin-tuc/{slug}/binh-luan(slug=${article.slug})}" method="post" th:object="${commentForm}">
+            <div>
+                <label for="comment-author-name">Họ và tên <span class="required-mark">*</span></label>
+                <input id="comment-author-name" type="text" th:field="*{authorName}" required minlength="2" maxlength="80">
+            </div>
+            <div>
+                <label for="comment-author-email">Email (tùy chọn, không hiển thị công khai)</label>
+                <input id="comment-author-email" type="email" th:field="*{authorEmail}" maxlength="100">
+            </div>
+            <div>
+                <label for="comment-content">Nội dung bình luận <span class="required-mark">*</span></label>
+                <textarea id="comment-content" th:field="*{content}" rows="4" required minlength="5" maxlength="1000"></textarea>
+            </div>
+            <!-- Trường honeypot ẩn chống bot -->
+            <div class="honeypot-field" aria-hidden="true">
+                <label for="comment-honeypot">Website</label>
+                <input id="comment-honeypot" type="text" th:field="*{honeypot}" tabindex="-1" autocomplete="off">
+            </div>
+            <button type="submit">Gửi bình luận</button>
+        </form>
+
+        <!-- Danh sách bình luận đã duyệt -->
+        <div th:if="${commentsPage != null && !#lists.isEmpty(commentsPage.content)}">
+            <h3>Bình luận đã duyệt (<span th:text="${commentsPage.totalElements}">0</span>)</h3>
+            <ul>
+                <li th:each="cmt : ${commentsPage.content}">
+                    <article>
+                        <header>
+                            <strong th:text="${cmt.authorName}">Tên người gửi</strong>
+                            <time th:if="${cmt.createdAt != null}"
+                                  th:datetime="${cmt.createdAt}"
+                                  th:text="${#temporals.format(cmt.createdAt, 'dd/MM/yyyy HH:mm')}">25/11/2026 10:00</time>
+                        </header>
+                        <p th:text="${cmt.content}">Nội dung bình luận đã duyệt</p>
+                    </article>
+                </li>
+            </ul>
+
+            <!-- Phân trang bình luận -->
+            <nav aria-label="Phân trang bình luận" th:if="${commentsPage.totalPages > 1}">
+                <ul>
+                    <li th:if="${commentsPage.hasPrevious}">
+                        <a th:href="@{/tin-tuc/{slug}(slug=${article.slug}, commentPage=${commentsPage.page})}#comments">« Trang trước</a>
+                    </li>
+                    <li>
+                        <span th:text="${'Trang ' + commentsPage.currentPage + ' / ' + commentsPage.totalPages}">Trang 1 / 1</span>
+                    </li>
+                    <li th:if="${commentsPage.hasNext}">
+                        <a th:href="@{/tin-tuc/{slug}(slug=${article.slug}, commentPage=${commentsPage.page + 2})}#comments">Trang sau »</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <p th:if="${commentsPage == null || #lists.isEmpty(commentsPage.content)}">Chưa có bình luận nào được hiển thị. Hãy là người đầu tiên bình luận!</p>
+    </section>
+
     <!-- Bài viết liên quan cùng chuyên mục (tối đa 4 bài) -->
     <section aria-label="Bài viết liên quan" th:if="${!#lists.isEmpty(article.relatedArticles)}">
         <h2>Bài viết cùng chuyên mục</h2>

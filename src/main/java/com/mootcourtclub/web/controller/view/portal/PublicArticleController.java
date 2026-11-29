@@ -3,14 +3,18 @@ package com.mootcourtclub.web.controller.view.portal;
 import com.mootcourtclub.web.dto.portal.ArticleCardResponse;
 import com.mootcourtclub.web.dto.portal.ArticleDetailResponse;
 import com.mootcourtclub.web.dto.portal.CategoryResponse;
+import com.mootcourtclub.web.dto.portal.CommentCreateRequest;
 import com.mootcourtclub.web.dto.portal.PageResponse;
+import com.mootcourtclub.web.dto.portal.PublicCommentResponse;
 import com.mootcourtclub.web.dto.portal.TagResponse;
 import com.mootcourtclub.web.service.portal.ArticlePublicService;
+import com.mootcourtclub.web.service.portal.CommentPublicService;
 import com.mootcourtclub.web.util.CommonConstants;
 import com.mootcourtclub.web.util.PortalConstants;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,6 +36,7 @@ public class PublicArticleController {
     private static final String DEFAULT_PAGE_TITLE = "Tin tức & Hoạt động";
 
     private final ArticlePublicService articlePublicService;
+    private final CommentPublicService commentPublicService;
 
     /**
      * Displays paginated articles list with optional search keyword.
@@ -158,6 +163,7 @@ public class PublicArticleController {
     @GetMapping("/tin-tuc/{slug}")
     public String articleDetail(
             @PathVariable("slug") String slug,
+            @RequestParam(name = "commentPage", defaultValue = "1") int commentPage,
             HttpServletRequest request,
             HttpSession session,
             Model model
@@ -180,9 +186,20 @@ public class PublicArticleController {
         String origin = buildOrigin(request);
         String ogImage = resolveAbsoluteUrl(article.getThumbnailUrl(), origin);
 
+        int normalizedCommentPage = Math.max(0, commentPage - 1);
+        PageResponse<PublicCommentResponse> commentsPage = commentPublicService.getApprovedComments(
+                article.getId(),
+                PageRequest.of(normalizedCommentPage, PortalConstants.PUBLIC_COMMENT_PAGE_SIZE)
+        );
+
+        if (!model.containsAttribute("commentForm")) {
+            model.addAttribute("commentForm", new CommentCreateRequest());
+        }
+
         model.addAttribute("article", article);
         model.addAttribute("currentUrl", currentUrl);
         model.addAttribute("ogImage", ogImage);
+        model.addAttribute("commentsPage", commentsPage);
 
         return VIEW_ARTICLE_DETAIL;
     }

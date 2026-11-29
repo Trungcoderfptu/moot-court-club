@@ -257,3 +257,49 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - `currentUrl`/`ogImage` sau reverse proxy cần Lead bật `server.forward-headers-strategy` khi deploy (trong `application.properties` để Spring nhận diện đúng giao thức HTTPS và Host header từ Nginx/Cloudflare).
 - **Kiểm tra thực tế:**
   - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **129/129** test pass (`BUILD SUCCESS`).
+
+
+### 2026-11-30 — [PORTAL] Task 5.1: Gửi & Hiển thị Bình luận phía Khách truy cập
+- **Thay đổi thực hiện:**
+  - Tạo `RateLimiterUtil.java` trong `com.mootcourtclub.web.util`:
+    - Bộ đếm sliding window in-memory theo `clientIp` (dùng `request.getRemoteAddr()`), giới hạn tối đa 3 bình luận / 5 phút (`COMMENT_RATE_LIMIT_MAX = 3`, `COMMENT_RATE_LIMIT_WINDOW_MINUTES = 5`).
+    - An toàn đa luồng bằng `ConcurrentHashMap.compute()`; hỗ trợ `tryAcquire(key, nowMillis)` giúp unit test trượt thời gian tức thì; tự động kích hoạt `cleanUp(nowMillis)` khi map vượt ngưỡng 1.000 keys.
+  - Tạo DTO trong `com.mootcourtclub.web.dto.portal`:
+    - `CommentCreateRequest`: Validation tầng 1 (`authorName` 2-80 ký tự bắt buộc, `authorEmail` tùy chọn tối đa 100 ký tự đúng định dạng RFC, `content` 5-1000 ký tự bắt buộc, trường `honeypot` ẩn bẫy bot).
+    - `PublicCommentResponse`: Đóng gói dữ liệu hiển thị công khai (`id`, `authorName`, `content`, `createdAt`), tuyệt đối loại bỏ `author_email` và `client_ip`.
+  - Tạo `CommentPublicService.java` trong `com.mootcourtclub.web.service.portal`:
+    - `getApprovedComments(articleId, pageable)`: Lấy bình luận trạng thái `APPROVED` phân trang (`Pageable`, 20 bình luận/trang, `createdAt DESC`).
+    - `submitComment(slug, request, clientIp)`: Validation tầng 2 (bẫy honeypot ném `E205`, rate-limit ném `E204`, kiểm tra bài viết tồn tại `PUBLISHED` ném `E201`), gán trạng thái mặc định `PENDING`, lưu CSDL bọc `@Transactional`.
+  - Tạo `PublicCommentController.java` trong `com.mootcourtclub.web.controller.view.portal`:
+    - Endpoint `POST /tin-tuc/{slug}/binh-luan`.
+    - Điều hướng PRG an toàn bằng mẫu `"redirect:/tin-tuc/{slug}#comments"` với `redirectAttributes.addAttribute("slug", slug)` để Spring tự mã hóa, không nối chuỗi.
+    - Xử lý lỗi validation bean và `AppException` (`E204`, `E205`): Nạp `CommonConstants.FLASH_ERROR_MESSAGE`, giữ lại dữ liệu đã nhập (`authorName`, `authorEmail`, `content`) trong Flash attribute `commentForm` (loại bỏ honeypot), redirect về `#comment-form`.
+    - Khi thành công: Flash `CommonConstants.FLASH_SUCCESS_MESSAGE` (mã `S201`), redirect về `#comments`.
+  - Cập nhật `PublicArticleController.java`:
+    - Tiêm `CommentPublicService`, nạp `commentsPage` (hỗ trợ query param `commentPage`, 20 bình luận/trang) và `commentForm` vào Model khi xem chi tiết bài viết.
+  - Cập nhật View thô sơ `templates/public/article_detail.html`:
+    - Bổ sung `<section id="comments">` đặt ngay trên khối "Bài viết cùng chuyên mục".
+    - Biểu mẫu bình luận `#comment-form` có trường honeypot dùng class `.honeypot-field` có sẵn trong `global.css`, `th:action` tự sinh CSRF token.
+    - Danh sách bình luận 100% dùng `th:text` chống XSS, định dạng ngày giờ `dd/MM/yyyy HH:mm`, thanh phân trang bình luận bảo toàn neo `#comments`.
+  - Tạo mới & Cập nhật Unit/MockMvc Tests (16 test case mới):
+    - `RateLimiterUtilTest` (5 test case): Kiểm tra giới hạn 3 lần / 5 phút, chặn lần 4, phục hồi sau khi hết hạn, cách ly theo IP, tự động cleanup.
+    - `CommentPublicServiceTest` (6 test case): Lấy bình luận đã duyệt, gửi bình luận `PENDING` thành công, bắt lỗi spam honeypot `E205`, rate limit `E204`, bài viết không tồn tại `E201`.
+    - `PublicCommentControllerTest` (5 test case): Gửi thành công redirect flash `S201`, lỗi validation giữ form, lỗi honeypot `E205`, lỗi rate limit `E204`, bắt buộc có CSRF token.
+    - `PublicArticleControllerTest`: Cập nhật mock nạp bình luận trên trang chi tiết.
+- **Kiểm tra thực tế:**
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **148/148** test pass (`BUILD SUCCESS`).
+
+#### TODO kiểm thử thủ công (hoãn do deadline)
+Task 5.1 – Bình luận
+- [ ] Duyệt bình luận trong /admin/comments, quay lại bài viết: bình luận hiện trong danh sách.
+- [ ] Gửi nội dung <script>alert(1)</script>, duyệt: hiện nguyên chữ, không chạy script.
+- [ ] Gửi tên 1 ký tự hoặc nội dung trống: có lỗi và giữ lại dữ liệu đã gõ.
+- [ ] Gửi 4 lần liên tiếp trong 5 phút: lần 4 bị chặn (E204).
+- [ ] Điền trường honeypot bằng DevTools rồi gửi: báo lỗi E205.
+Task 3.x – Cổng tin tức
+- [ ] F5 nhiều lần trên trang bài viết: lượt xem không tăng; cửa sổ ẩn danh: tăng thêm 1.
+- [ ] /tin-tuc?page=abc: xem trang trả về (liên quan Task 6.1).
+- [ ] Tìm với từ khóa "_": ra "Không tìm thấy bài viết nào phù hợp".
+Khi deploy
+- [ ] Nhắc Lead bật server.forward-headers-strategy (IP thật cho rate-limit, URL chia sẻ, og:image).
+
