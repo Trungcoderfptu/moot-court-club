@@ -110,11 +110,15 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - Tạo `js/main.js` (giữ cờ `window.__appInitialized`; `initNavToggle`, `initModal`, `initToast`; chữ hiển thị đọc từ `data-*`), `images/` (placeholder, ký hiệu CLB tạm), `styleguide.html` và `css/styleguide.css` (hai file styleguide không chuyển sang `src/`).
   - Chỉnh sau khi xem: hover menu desktop dùng vạch đáy 2px nhạt; thu khoảng trống giữa mục lục và section đầu của styleguide.
 - **Quyết định đã chốt:** hướng "Hồ sơ phiên tòa" (nền trắng, chữ navy, hành động đỏ đô, đường kẻ đôi ở header/footer/tiêu đề trang); logo tạm dạng chữ; đợt này chỉ làm phần public và component chung, bảng dữ liệu và sidebar admin làm sau; header không dính khi cuộn.
-- **Chuẩn bị Pha B (người dùng đã đồng ý ngày 2026-11-29; các điểm vượt quy định "chỉ thêm thẻ bọc và `class`" ở `TeamPlan.md` 3.3):**
-  - `header.html`: thêm nút menu, biểu tượng nút, ảnh logo, `aria-current` cho trang hiện tại. File này Dev Public cũng sửa nên cần báo trước.
+- **Quyết định của Lead (2026-11-29) cho Git và Pha B:**
+  - Được commit `ui-prototype/` (dù danh sách trong `Rule.md` chưa có thư mục này).
+  - Bỏ qua `CONTRIBUTING.md`, chỉ theo `TeamPlan.md`; nhánh tách từ `main`.
+  - Pha B được thêm phần tử giao diện vào template: nút hamburger, icon, logo, toast, thuộc tính `data-*`, `aria-*`.
+  - Quy định "chỉ thêm thẻ bọc và `class`" (`TeamPlan.md` 3.3) là cảnh báo không phá backend: không sửa `th:*` có sẵn, `name`, `th:action`, CSRF, Quill.
+  - Phần dùng dữ liệu backend (như vòng lặp số trang) phải báo Dev Public thống nhất trước; chưa làm thì phân trang vẫn hiển thị dạng "n / tổng".
+- **Chuẩn bị Pha B (đã được duyệt theo quyết định trên):**
+  - `header.html`: thêm nút menu, biểu tượng nút, ảnh logo, `aria-current` cho trang hiện tại. File này Dev Public cũng sửa nên báo trước để tránh xung đột.
   - Layout: thêm phần tử `.toast`; nút sao chép link thêm `data-toast-message`.
-  - Phân trang: nút số trang cần thêm vòng lặp Thymeleaf; không thêm thì vẫn hiển thị dạng "n / tổng".
-  - Commit `ui-prototype/` dù danh sách trong `Rule.md` chưa có thư mục này.
 - **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
   - `:empty` hỏng khi Thymeleaf để lại khoảng trắng trong khung ảnh → dùng `:not(:has(img))`.
   - Ô nhập trong flex cần `min-width: 0`, dòng báo lỗi cần `overflow-wrap: anywhere`, nếu không sẽ tràn ngang khi phóng chữ 200%.
@@ -123,3 +127,21 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - Quy tắc chung `p { max-width }` làm lệch đoạn văn vừa là `.container` → đặt `max-width: none`.
   - `62ch` cho khoảng 80 ký tự mỗi dòng tiếng Việt → `--measure: 50ch` (tối đa khoảng 70).
 - **Kiểm tra:** Playwright ở 375/768/1280 và một lượt 320/360/390/430/1024: không tràn ngang, chữ ≥ 16px, tương phản chữ đạt, vùng bấm ≥ 44px; menu, modal, toast, giảm chuyển động, phóng chữ 200% (giả lập) và tắt JavaScript đạt. Người dùng duyệt cả 3 đợt. Chưa thử trên điện thoại thật.
+
+### 2026-11-29 — [UI] Pha A: Trang chủ `ui-prototype/home.html`
+- **Thay đổi thực hiện:**
+  - Tạo `home.html` (header, footer chép từ styleguide; menu đánh dấu "Trang chủ" bằng `aria-current`): hero một banner lớn và tối đa 4 banner nhỏ, giới thiệu ngắn, tối đa 3 tin nổi bật, tối đa 6 tin mới nhất.
+  - Tạo `css/components/hero.css` và `empty-state.css`; thêm `.grid--featured` vào `cards.css`. `main.js` không đổi.
+  - Tạo `home-empty.html` để xem trạng thái trống (không chuyển sang `src/`).
+  - Đổi 6 placeholder SVG trong `ui-prototype/images/` sang tông trung tính; `.badge--category` đổi từ đỏ sang trung tính.
+- **Quyết định đã chốt:** hero dạng một banner lớn kèm hàng banner nhỏ, không dùng slider; banner nhỏ dùng lại `.card`; tiêu đề hero "Câu lạc bộ Phiên tòa Giả định", từ 1024px tối đa 2 dòng; phụ đề tối đa 4 dòng; tin nổi bật 3 card bằng nhau, ở tablet nếu số bài lẻ thì card đầu rộng cả hàng; bo góc theo thang 4/6/8px; khoảng 90% trắng và trung tính, đỏ đô dành cho hành động.
+- **Chuẩn bị Pha B (thống nhất với Dev Public):**
+  - Bảng `banners` không có trường nhãn nút: "Xem chi tiết" viết cố định trong HTML, chỉ hiện khi banner có link.
+  - Ảnh banner nên tải tỉ lệ 16:9, ảnh rộng hơn sẽ bị cắt hai bên.
+  - Dữ liệu mẫu banner trong `DATABASE.sql` còn đuôi "(Moot Court Club)", cần nhờ Lead sửa.
+  - Danh sách trống: template quyết định hiển thị `<p class="empty-state">` và ẩn link "Xem tất cả tin tức".
+- **Bài học kỹ thuật và góp ý đã xử lý:**
+  - Ảnh hero căn giữa trong lưới 2 cột để lại hai dải trống khi khối chữ cao → cho ảnh lấp đầy (`::before` `padding-top: 56.25%`, ảnh `position: absolute`).
+  - Placeholder màu đậm làm trang quá tối và đỏ, lấn át bố cục → dùng placeholder nền xám nhạt.
+  - Xem thử bằng ảnh thật qua bản sao trong `_refs/` (git bỏ qua), không đổi đường dẫn ảnh trong `home.html`. Ảnh `istockphoto-*` là ảnh trả phí, không dùng.
+- **Kiểm tra:** Playwright ở 375/768/1280: không tràn ngang, chữ ≥ 16px, tương phản chữ đạt, vùng bấm ≥ 44px; chữ dài và trạng thái trống đạt. Bản đầu của trang chủ còn đo ở 320/360/390/430/1024, gồm 0–4 banner nhỏ. Chưa thử trên điện thoại thật. Các trang được liên kết (`about.html`, `article_list.html`...) chưa làm.
