@@ -12,3 +12,22 @@
     white-space: nowrap;
     border: 0;
 }
+
+.is-hidden {
+    display: none;
+}
+
+/* Phan hoi validation toi gian giup danh dau ro truong bat buoc bi thieu */
+.required-mark {
+    color: #b91c1c;
+}
+
+.is-invalid {
+    outline: 2px solid #b91c1c;
+    outline-offset: 1px;
+}
+
+.field-error,
+.form-error-summary {
+    color: #b91c1c;
+}

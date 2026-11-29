@@ -74,6 +74,8 @@ class AdminMediaControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/media_list"))
                 .andExpect(content().string(containsString("/uploads/media/local.png")))
+                .andExpect(content().string(containsString("js-copy-btn")))
+                .andExpect(content().string(containsString("data-copy-text=\"/uploads/media/local.png\"")))
                 .andExpect(content().string(containsString("https://res.cloudinary.com/demo/image/upload/v1/cloud.jpg")));
     }
 

@@ -45,13 +45,22 @@
                 <td th:text="${item.fileName}"></td>
                 <td>
                     <code th:text="${item.filePath}"></code>
+                    <br>
+                    <button type="button"
+                            class="js-copy-btn"
+                            th:attr="data-copy-text=${item.filePath}"
+                            data-msg-copied="Đã sao chép đường dẫn."
+                            data-msg-copy-error="Không thể tự sao chép, vui lòng sao chép thủ công.">Sao chép đường dẫn</button>
+                    <span class="copy-feedback" role="status" aria-live="polite"></span>
                 </td>
                 <td th:text="${item.mimeType}"></td>
                 <td th:text="${item.fileSize}"></td>
                 <td th:text="${item.uploadedByUsername}"></td>
                 <td th:text="${item.createdAt != null ? #temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm') : ''}"></td>
                 <td>
-                    <form th:action="@{/admin/media/{id}/delete(id=${item.id})}" method="post">
+                    <form th:action="@{/admin/media/{id}/delete(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn xóa hình ảnh này khỏi thư viện và ổ lưu trữ?">
                         <button type="submit">Xóa</button>
                     </form>
                 </td>

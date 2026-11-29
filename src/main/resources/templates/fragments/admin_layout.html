@@ -4,8 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
     <title th:text="${!#strings.isEmpty(pageTitle) ? pageTitle + ' | CMS Moot Court Club' : 'CMS Moot Court Club'}">CMS Moot Court Club</title>
     <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link th:if="${useQuillEditor}" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
 </head>
 <body>
 <header>
@@ -27,7 +30,9 @@
             <li><a th:href="@{/admin/change-password}">Đổi mật khẩu</a></li>
             <li><a th:href="@{/}" target="_blank" rel="noopener noreferrer">Xem trang công khai</a></li>
             <li>
-                <form th:action="@{/admin/logout}" method="post">
+                <form th:action="@{/admin/logout}"
+                      method="post"
+                      data-confirm="Bạn có chắc chắn muốn đăng xuất khỏi hệ thống quản trị?">
                     <button type="submit">Đăng xuất</button>
                 </form>
             </li>
@@ -44,5 +49,7 @@
 <main id="admin-main" th:insert="${content}"></main>
 
 <script th:src="@{/js/main.js}"></script>
+<script th:if="${useQuillEditor}" src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script th:if="${useQuillEditor}" th:src="@{/js/admin-article-form.js}"></script>
 </body>
 </html>

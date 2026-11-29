@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin_layout :: layout(${articleForm.id != null ? 'Chỉnh sửa bài viết' : 'Tạo bài viết mới'}, ~{::section})}">
+<body>
+<section>
+    <h1 th:text="${articleForm.id != null ? 'Chỉnh sửa bài viết' : 'Tạo bài viết mới'}">Tạo bài viết mới</h1>
+
+    <p>
+        <a th:href="@{/admin/articles}">Quay lại danh sách bài viết</a>
+    </p>
+
+    <p>Các trường có dấu <span class="required-mark" aria-hidden="true">*</span> là bắt buộc.</p>
+
+    <form id="article-form"
+          th:action="${articleForm.id != null} ? @{/admin/articles/{id}/edit(id=${articleForm.id})} : @{/admin/articles/create}"
+          th:object="${articleForm}"
+          method="post"
+          th:attr="data-confirm=${articleForm.id != null ? 'Bạn có chắc chắn muốn cập nhật bài viết này?' : null}"
+          novalidate>
+        <input type="hidden" th:field="*{id}">
+
+        <div id="article-form-error-summary"
+             class="form-error-summary"
+             role="alert"
+             data-msg-summary="Vui lòng điền đầy đủ các trường bắt buộc được đánh dấu (*)."
+             th:classappend="${!#fields.hasAnyErrors()} ? 'is-hidden'"
+             th:text="${#fields.hasAnyErrors()} ? 'Vui lòng kiểm tra và hoàn thiện các trường thông tin được đánh dấu lỗi bên dưới.' : ''"></div>
+
+        <div>
+            <label for="article-title">Tiêu đề <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="article-title"
+                   type="text"
+                   th:field="*{title}"
+                   th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('title')}"
+                   aria-describedby="article-title-error"
+                   required
+                   maxlength="255">
+            <p id="article-title-error"
+               class="field-error"
+               role="alert"
+               data-field-error="title"
+               data-msg-required="Vui lòng nhập tiêu đề bài viết."
+               th:classappend="${!#fields.hasErrors('title')} ? 'is-hidden'">
+                <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+            </p>
+        </div>
+
+        <div>
+            <label for="article-slug">Đường dẫn (Slug - để trống sẽ tự sinh từ tiêu đề)</label>
+            <input id="article-slug"
+                   type="text"
+                   th:field="*{slug}"
+                   th:classappend="${#fields.hasErrors('slug')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('slug')}"
+                   aria-describedby="article-slug-error"
+                   maxlength="255">
+            <p id="article-slug-error"
+               class="field-error"
+               role="alert"
+               data-field-error="slug"
+               th:classappend="${!#fields.hasErrors('slug')} ? 'is-hidden'">
+                <span th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}"></span>
+            </p>
+        </div>
+
+        <div>
+            <label for="article-category">Danh mục <span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="article-category"
+                    th:field="*{categoryId}"
+                    th:classappend="${#fields.hasErrors('categoryId')} ? 'is-invalid'"
+                    th:aria-invalid="${#fields.hasErrors('categoryId')}"
+                    aria-describedby="article-category-error"
+                    required>
+                <option value="">-- Chọn danh mục --</option>
+                <option th:each="cat : ${categories}"
+                        th:value="${cat.id}"
+                        th:text="${cat.name}">
+                </option>
+            </select>
+            <p id="article-category-error"
+               class="field-error"
+               role="alert"
+               data-field-error="categoryId"
+               data-msg-required="Vui lòng chọn danh mục bài viết."
+               th:classappend="${!#fields.hasErrors('categoryId')} ? 'is-hidden'">
+                <span th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></span>
+            </p>
+        </div>
+
+        <fieldset th:classappend="${#fields.hasErrors('tagIds')} ? 'is-invalid'">
+            <legend>Thẻ (Tags)</legend>
+            <p th:if="${#lists.isEmpty(tags)}">Chưa có thẻ nào.</p>
+            <div th:each="tag : ${tags}">
+                <label th:for="${'tag-' + tag.id}">
+                    <input th:id="${'tag-' + tag.id}"
+                           type="checkbox"
+                           th:field="*{tagIds}"
+                           th:value="${tag.id}">
+                    <span th:text="${tag.name}"></span>
+                </label>
+            </div>
+            <p id="article-tags-error"
+               class="field-error"
+               role="alert"
+               data-field-error="tagIds"
+               th:classappend="${!#fields.hasErrors('tagIds')} ? 'is-hidden'">
+                <span th:if="${#fields.hasErrors('tagIds')}" th:errors="*{tagIds}"></span>
+            </p>
+        </fieldset>
+
+        <div>
+            <label for="article-summary">Tóm tắt ngắn</label>
+            <textarea id="article-summary"
+                      th:field="*{summary}"
+                      th:classappend="${#fields.hasErrors('summary')} ? 'is-invalid'"
+                      th:aria-invalid="${#fields.hasErrors('summary')}"
+                      aria-describedby="article-summary-error"
+                      rows="3"
+                      maxlength="500"></textarea>
+            <p id="article-summary-error"
+               class="field-error"
+               role="alert"
+               data-field-error="summary"
+               th:classappend="${!#fields.hasErrors('summary')} ? 'is-hidden'">
+                <span th:if="${#fields.hasErrors('summary')}" th:errors="*{summary}"></span>
+            </p>
+        </div>
+
+        <div>
+            <label for="article-thumbnail-url">Ảnh đại diện (URL)</label>
+            <input id="article-thumbnail-url"
+                   type="text"
+                   th:field="*{thumbnailUrl}"
+                   th:classappend="${#fields.hasErrors('thumbnailUrl')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('thumbnailUrl')}"
+                   aria-describedby="article-thumbnail-error"
+                   maxlength="500">
+            <button type="button" id="open-media-for-thumbnail" data-media-target="thumbnail">Chọn / Tải ảnh đại diện</button>
+            <p id="article-thumbnail-error"
+               class="field-error"
+               role="alert"
+               data-field-error="thumbnailUrl"
+               th:classappend="${!#fields.hasErrors('thumbnailUrl')} ? 'is-hidden'">
+                <span th:if="${#fields.hasErrors('thumbnailUrl')}" th:errors="*{thumbnailUrl}"></span>
+            </p>
+            <div>
+                <img id="thumbnail-preview"
+                     th:src="${!#strings.isEmpty(articleForm.thumbnailUrl) ? articleForm.thumbnailUrl : ''}"
+                     alt="Xem trước ảnh đại diện"
+                     width="200"
+                     th:class="${#strings.isEmpty(articleForm.thumbnailUrl) ? 'is-hidden' : ''}">
+            </div>
+        </div>
+
+        <div>
+            <label for="article-content-input">Nội dung bài viết <span class="required-mark" aria-hidden="true">*</span></label>
+            <div>
+                <button type="button" id="open-media-for-editor" data-media-target="editor">Chèn ảnh từ thư viện</button>
+            </div>
+            <div id="quill-editor"
+                 data-placeholder="Nhập nội dung bài viết tại đây..."
+                 th:classappend="${#fields.hasErrors('content')} ? 'is-invalid'"
+                 th:aria-invalid="${#fields.hasErrors('content')}"
+                 aria-describedby="article-content-error"></div>
+            <textarea id="article-content-input"
+                      th:field="*{content}"
+                      class="sr-only"
+                      aria-hidden="true"
+                      tabindex="-1"></textarea>
+            <p id="article-content-error"
+               class="field-error"
+               role="alert"
+               data-field-error="content"
+               data-msg-required="Vui lòng nhập nội dung bài viết."
+               th:classappend="${!#fields.hasErrors('content')} ? 'is-hidden'">
+                <span th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></span>
+            </p>
+        </div>
+
+        <div>
+            <label for="article-status">Trạng thái <span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="article-status"
+                    th:field="*{status}"
+                    th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'"
+                    th:aria-invalid="${#fields.hasErrors('status')}"
+                    aria-describedby="article-status-error"
+                    required>
+                <option th:each="st : ${statuses}"
+                        th:value="${st.name()}"
+                        th:text="${st.name() == 'PUBLISHED' ? 'Đã xuất bản' : (st.name() == 'DRAFT' ? 'Bản nháp' : 'Đã ẩn')}">
+                </option>
+            </select>
+            <p id="article-status-error"
+               class="field-error"
+               role="alert"
+               data-field-error="status"
+               data-msg-required="Vui lòng chọn trạng thái bài viết."
+               th:classappend="${!#fields.hasErrors('status')} ? 'is-hidden'">
+                <span th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span>
+            </p>
+        </div>
+
+        <div>
+            <label for="article-featured">
+                <input id="article-featured" type="checkbox" th:field="*{isFeatured}">
+                Đánh dấu Tin nổi bật (hiển thị tại Trang chủ)
+            </label>
+        </div>
+
+        <div>
+            <label for="article-meta-description">Mô tả SEO (Meta Description)</label>
+            <textarea id="article-meta-description"
+                      th:field="*{metaDescription}"
+                      th:classappend="${#fields.hasErrors('metaDescription')} ? 'is-invalid'"
+                      th:aria-invalid="${#fields.hasErrors('metaDescription')}"
+                      aria-describedby="article-meta-error"
+                      rows="2"
+                      maxlength="300"></textarea>
+            <p id="article-meta-error"
+               class="field-error"
+               role="alert"
+               data-field-error="metaDescription"
+               th:classappend="${!#fields.hasErrors('metaDescription')} ? 'is-hidden'">
+                <span th:if="${#fields.hasErrors('metaDescription')}" th:errors="*{metaDescription}"></span>
+            </p>
+        </div>
+
+        <div>
+            <button type="submit" th:text="${articleForm.id != null ? 'Cập nhật bài viết' : 'Lưu bài viết'}">Lưu bài viết</button>
+            <a th:href="@{/admin/articles}">Hủy</a>
+        </div>
+    </form>
+
+    <dialog id="media-picker-dialog"
+            data-api-list-url="/api/admin/media"
+            data-api-upload-url="/api/admin/media/upload"
+            data-subfolder="articles"
+            data-msg-loading="Đang tải thư viện ảnh..."
+            data-msg-empty="Thư viện hiện chưa có ảnh nào."
+            data-msg-load-error="Không thể tải danh sách ảnh. Vui lòng thử lại."
+            data-msg-upload-error="Không thể tải ảnh lên. Vui lòng kiểm tra định dạng và dung lượng (<= 5MB)."
+            data-msg-no-file="Vui lòng chọn một tệp ảnh để tải lên."
+            data-msg-uploading="Đang tải ảnh lên..."
+            data-msg-select-btn="Chọn ảnh này"
+            data-msg-page-prefix="Trang">
+        <h2>Thư viện ảnh</h2>
+
+        <section aria-label="Tải nhanh ảnh mới">
+            <h3>Tải nhanh ảnh mới</h3>
+            <input id="modal-media-file" type="file" accept=".jpg,.jpeg,.png,.webp">
+            <button type="button" id="modal-media-upload-btn">Tải lên và sử dụng</button>
+        </section>
+
+        <p id="modal-media-status" role="status"></p>
+
+        <div id="modal-media-grid"></div>
+
+        <nav aria-label="Phân trang thư viện ảnh">
+            <button type="button" id="modal-media-prev">Trang trước</button>
+            <span id="modal-media-page-info"></span>
+            <button type="button" id="modal-media-next">Trang sau</button>
+        </nav>
+
+        <div>
+            <button type="button" id="modal-media-close">Đóng</button>
+        </div>
+    </dialog>
+</section>
+</body>
+</html>

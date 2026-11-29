@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin_layout :: layout('Quản lý bài viết', ~{::section})}">
+<body>
+<section>
+    <h1>Quản lý Bài viết</h1>
+
+    <p>
+        <a th:href="@{/admin/articles/create}">Tạo bài viết mới</a>
+    </p>
+
+    <section aria-label="Bộ lọc bài viết">
+        <h2>Tìm kiếm và lọc</h2>
+        <form th:action="@{/admin/articles}" method="get">
+            <div>
+                <label for="filter-keyword">Từ khóa (tiêu đề, tóm tắt, slug)</label>
+                <input id="filter-keyword" type="search" name="keyword" th:value="${keyword}">
+            </div>
+
+            <div>
+                <label for="filter-category">Danh mục</label>
+                <select id="filter-category" name="categoryId">
+                    <option value="">-- Tất cả danh mục --</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat.id}"
+                            th:text="${cat.name}"
+                            th:selected="${selectedCategoryId != null and selectedCategoryId == cat.id}">
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label for="filter-status">Trạng thái</label>
+                <select id="filter-status" name="status">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st.name()}"
+                            th:text="${st.name() == 'PUBLISHED' ? 'Đã xuất bản' : (st.name() == 'DRAFT' ? 'Bản nháp' : 'Đã ẩn')}"
+                            th:selected="${selectedStatus == st.name()}">
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <button type="submit">Lọc</button>
+                <a th:href="@{/admin/articles}">Đặt lại</a>
+            </div>
+        </form>
+    </section>
+
+    <section aria-label="Danh sách bài viết">
+        <h2>Danh sách bài viết</h2>
+        <p th:if="${articlePage.empty}">Không tìm thấy bài viết nào phù hợp.</p>
+
+        <table th:if="${!articlePage.empty}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tiêu đề / Slug</th>
+                <th>Danh mục</th>
+                <th>Tác giả</th>
+                <th>Trạng thái</th>
+                <th>Nổi bật</th>
+                <th>Lượt xem</th>
+                <th>Ngày xuất bản</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${articlePage.content}">
+                <td th:text="${item.id}"></td>
+                <td>
+                    <strong th:text="${item.title}"></strong>
+                    <br>
+                    <code th:text="${item.slug}"></code>
+                </td>
+                <td th:text="${item.categoryName}"></td>
+                <td th:text="${item.authorName}"></td>
+                <td th:text="${item.status.name() == 'PUBLISHED' ? 'Đã xuất bản' : (item.status.name() == 'DRAFT' ? 'Bản nháp' : 'Đã ẩn')}"></td>
+                <td th:text="${item.isFeatured ? 'Nổi bật' : 'Thường'}"></td>
+                <td th:text="${item.viewCount}"></td>
+                <td th:text="${item.publishedAt != null ? #temporals.format(item.publishedAt, 'dd/MM/yyyy HH:mm') : 'Chưa xuất bản'}"></td>
+                <td>
+                    <a th:href="@{/admin/articles/{id}/edit(id=${item.id})}">Sửa</a>
+
+                    <form th:if="${item.status.name() != 'PUBLISHED'}"
+                          th:action="@{/admin/articles/{id}/status(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn xuất bản bài viết này lên trang công khai?">
+                        <input type="hidden" name="status" value="PUBLISHED">
+                        <input type="hidden" name="filterCategoryId" th:value="${selectedCategoryId}">
+                        <input type="hidden" name="filterStatus" th:value="${selectedStatus}">
+                        <input type="hidden" name="filterKeyword" th:value="${keyword}">
+                        <input type="hidden" name="filterPage" th:value="${articlePage.number}">
+                        <button type="submit">Xuất bản</button>
+                    </form>
+
+                    <form th:if="${item.status.name() != 'HIDDEN'}"
+                          th:action="@{/admin/articles/{id}/status(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn ẩn bài viết này khỏi trang công khai?">
+                        <input type="hidden" name="status" value="HIDDEN">
+                        <input type="hidden" name="filterCategoryId" th:value="${selectedCategoryId}">
+                        <input type="hidden" name="filterStatus" th:value="${selectedStatus}">
+                        <input type="hidden" name="filterKeyword" th:value="${keyword}">
+                        <input type="hidden" name="filterPage" th:value="${articlePage.number}">
+                        <button type="submit">Ẩn</button>
+                    </form>
+
+                    <form th:if="${item.status.name() != 'DRAFT'}"
+                          th:action="@{/admin/articles/{id}/status(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn chuyển bài viết này về bản nháp?">
+                        <input type="hidden" name="status" value="DRAFT">
+                        <input type="hidden" name="filterCategoryId" th:value="${selectedCategoryId}">
+                        <input type="hidden" name="filterStatus" th:value="${selectedStatus}">
+                        <input type="hidden" name="filterKeyword" th:value="${keyword}">
+                        <input type="hidden" name="filterPage" th:value="${articlePage.number}">
+                        <button type="submit">Chuyển nháp</button>
+                    </form>
+
+                    <form th:action="@{/admin/articles/{id}/delete(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn xóa bài viết này? Thao tác này cũng sẽ xóa toàn bộ bình luận và thẻ gắn kèm.">
+                        <input type="hidden" name="filterCategoryId" th:value="${selectedCategoryId}">
+                        <input type="hidden" name="filterStatus" th:value="${selectedStatus}">
+                        <input type="hidden" name="filterKeyword" th:value="${keyword}">
+                        <input type="hidden" name="filterPage" th:value="${articlePage.number}">
+                        <button type="submit">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <nav th:if="${articlePage.totalPages > 1}" aria-label="Phân trang bài viết">
+            <a th:if="${articlePage.hasPrevious()}"
+               th:href="@{/admin/articles(categoryId=${selectedCategoryId}, status=${selectedStatus}, keyword=${keyword}, page=${articlePage.number - 1})}">Trang trước</a>
+            <span th:text="${(articlePage.number + 1) + ' / ' + articlePage.totalPages}"></span>
+            <a th:if="${articlePage.hasNext()}"
+               th:href="@{/admin/articles(categoryId=${selectedCategoryId}, status=${selectedStatus}, keyword=${keyword}, page=${articlePage.number + 1})}">Trang sau</a>
+        </nav>
+    </section>
+</section>
+</body>
+</html>

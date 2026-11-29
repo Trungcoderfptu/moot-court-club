@@ -102,3 +102,44 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - Tạo `controller/view/admin/AdminCategoryController`, `AdminTagController` (PRG Flash `S104`–`S107`) và HTML thô sơ `templates/admin/category_list.html`, `tag_list.html` (kế thừa `admin_layout.html`, hỗ trợ `?editId=...`).
   - Tạo `CategoryServiceTest` (3/3), `TagServiceTest` (2/2), `AdminCategoryControllerTest` (2/2), `AdminTagControllerTest` (1/1).
 - **Kiểm tra:** Toàn bộ **60/60** test pass (`BUILD SUCCESS`) và người dùng xác nhận chạy thực tế pass.
+
+### 2026-11-29 — [ADMIN] Task 4.2: Quản lý Bài viết — Danh sách, Lọc, Chuyển trạng thái & Xóa
+- **Thay đổi thực hiện:**
+  - Bổ sung `CommentRepository.deleteByArticleId(...)` (`@Modifying @Query`).
+  - Tạo `dto/admin/AdminArticleRowResponse` và `service/admin/ArticleAdminService` (lọc `Specification` an toàn PostgreSQL trên `title`/`summary`/`slug` + `categoryId` + `status`, gán `publishedAt` lần đầu khi `null` và giữ nguyên khi xuất bản lại, xóa tường minh `article_tags` và `comments` trước khi xóa bài viết).
+  - Tạo `controller/view/admin/AdminArticleController` (`/admin/articles`, PRG `S110`/`S111` giữ nguyên bộ lọc), cập nhật `static/js/main.js` (`bindConfirmForms()` đọc `data-confirm` không hardcode tiếng Việt) và tạo `templates/admin/article_list.html`.
+  - Tạo `ArticleAdminServiceTest` (6/6) và `AdminArticleControllerTest` (3/3).
+- **Kiểm tra:** Toàn bộ **69/69** test pass (`BUILD SUCCESS`) và người dùng xác nhận chạy thực tế pass.
+
+### 2026-11-29 — [ADMIN] Task 4.3: Quản lý Bài viết — Tạo mới & Chỉnh sửa kèm Quill Editor & Modal Thư viện ảnh
+- **Thay đổi thực hiện:**
+  - Bổ sung `HtmlSanitizerUtil.hasVisibleContent(...)` phát hiện nội dung Quill thực chất rỗng (`<p><br></p>`, `&nbsp;`) nhưng vẫn cho phép bài chỉ có thẻ `<img>`.
+  - Tạo `dto/admin/ArticleSaveRequest` với validation tầng 1; mở rộng `service/admin/ArticleAdminService` (`getArticleFormById`, `createArticle`, `updateArticle` bọc `@Transactional`, sinh/chuẩn hóa slug không trùng loại trừ ID đang sửa, lọc sạch XSS `content`, gán `author` từ tài khoản đăng nhập khi tạo mới và giữ nguyên khi sửa, tự gán `publishedAt` khi chuyển `PUBLISHED` lần đầu, validate `tagIds` tồn tại và `flush()` sau khi xóa liên kết cũ trong `article_tags`).
+  - Mở rộng `controller/view/admin/AdminArticleController` (`/admin/articles/create`, `/admin/articles/{id}/edit`), bắt `AppException` nghiệp vụ để ánh xạ lỗi vào đúng trường (`APP_ERROR_FIELD_MAP`) và trả thẳng về `article_form` giúp giữ nguyên 100% dữ liệu hợp lệ đã nhập thay vì redirect mất form.
+  - Cập nhật `templates/fragments/admin_layout.html` (CSRF meta + tài nguyên Quill CDN/JS có điều kiện), tạo `templates/admin/article_form.html` (đánh dấu `*`, khung tóm tắt lỗi, `is-invalid`, checklist `tagIds`, Modal `<dialog>` chọn/upload nhanh ảnh), tách toàn bộ JS sang `static/js/admin-article-form.js` (kiểm tra đồng thời các trường bắt buộc kể cả Quill, xóa đánh dấu lỗi khi nhập lại, đọc `data-*` không hardcode tiếng Việt) và class `.is-hidden` / `.is-invalid` / `.field-error` / `.required-mark` trong `static/css/global.css`.
+  - Mở rộng `HtmlSanitizerUtilTest` (4/4), `ArticleAdminServiceTest` (8/8), `AdminArticleControllerTest` (7/7).
+- **Kiểm tra:** Toàn bộ **76/76** test pass (`BUILD SUCCESS`) và người dùng xác nhận chạy thực tế pass.
+
+### 2026-11-29 — [ADMIN] Task 4.7: Bảng điều khiển Tổng quan CMS (`/admin` Dashboard)
+- **Thay đổi thực hiện:**
+  - Tạo `dto/admin/DashboardStatsResponse` (kèm `TopViewedArticleItem`) chứa thống kê tổng số bài viết, số bài theo 3 trạng thái (`PUBLISHED`, `DRAFT`, `HIDDEN`), số bình luận `PENDING`/`APPROVED` và Top 5 bài viết nhiều lượt xem nhất.
+  - Tạo `service/admin/DashboardService` truy vấn thời gian thực (`@Transactional(readOnly = true)`, `DR-01`), tái sử dụng `ArticleRepository.countByStatus`, `CommentRepository.countByStatus` và `ArticleRepository.findTop5ByStatusOrderByViewCountDescPublishedAtDesc`.
+  - Tạo `controller/view/admin/AdminDashboardController` (`GET /admin` -> `admin/dashboard`, `GET /admin/dashboard` -> `redirect:/admin`) và View thô sơ `templates/admin/dashboard.html` (liên kết nhanh tới viết bài mới, lọc bài viết theo trạng thái, duyệt bình luận chờ, bảng Top 5 có nút sửa và xử lý trạng thái rỗng).
+  - Tạo `DashboardServiceTest` (1/1) và `AdminDashboardControllerTest` (3/3).
+- **Kiểm tra:** Toàn bộ **80/80** test pass (`BUILD SUCCESS`) và người dùng xác nhận chạy thực tế pass.
+
+### 2026-11-29 — [ADMIN] Task 5.2: Kiểm duyệt Bình luận trong CMS (`/admin/comments`)
+- **Thay đổi thực hiện:**
+  - Tạo `dto/admin/AdminCommentResponse` (bao gồm `authorEmail`, `clientIp`, `articleId`, `articleTitle`, `articleSlug`) và `service/admin/CommentAdminService` (`getCommentPage` tái sử dụng truy vấn `JOIN FETCH` trong `CommentRepository`, fallback an toàn về tất cả khi `status` lạ, cùng `approveComment`, `hideComment`, `deleteComment` bọc `@Transactional`).
+  - Tạo `controller/view/admin/AdminCommentController` (`GET /admin/comments`, `POST /{id}/approve|hide|delete` theo chuẩn PRG Flash `S119`–`S121`, giữ nguyên bộ lọc `status` & `page`).
+  - Tạo View thô sơ `templates/admin/comment_list.html` kế thừa `admin_layout.html`, dùng 100% `th:text` chống Stored XSS, nút Xóa dùng `data-confirm` qua `main.js`.
+  - Tạo `CommentAdminServiceTest` (2/2) và `AdminCommentControllerTest` (2/2).
+- **Kiểm tra:** Toàn bộ **84/84** test pass (`BUILD SUCCESS`) và người dùng xác nhận chạy thực tế pass.
+
+### 2026-11-29 — [ADMIN] Rà soát Đợt 1 (Task 6.2 phần Core + Admin) & Chuẩn hóa theo SRS
+- **Thay đổi thực hiện:**
+  - Rà soát kiến trúc & bảo mật toàn bộ phần Core + Admin (73 file Java, 13 HTML, 2 JS, `application.properties`, `DATABASE.sql`), xuất báo cáo chi tiết tại `.md/ScanPhase1.md`.
+  - Hoàn thiện xác nhận `data-confirm` cho toàn bộ thao tác tức thì (xóa ảnh/danh mục/thẻ, chuyển trạng thái bài viết, duyệt/ẩn bình luận, cập nhật danh mục/thẻ/bài viết khi sửa, đổi mật khẩu, đăng xuất) và bổ sung guard `event.defaultPrevented` + chống double-submit an toàn (`lockSubmitterTemporarily`, mở khóa qua `pageshow`) trong `static/js/main.js`.
+  - Bổ sung theo đối chiếu SRS: nút **Sao chép đường dẫn** một chạm (`FR-04.05`) trên `templates/admin/media_list.html` + `bindCopyButtons()` trong `main.js`; bắt `AppException` giữ nguyên dữ liệu form + đánh dấu `.is-invalid` đúng trường (`EI-05`) tại `AdminCategoryController` / `category_list.html` và `AdminTagController` / `tag_list.html`.
+  - Bổ sung test trong `AdminMediaControllerTest` (`2/2`), `AdminCategoryControllerTest` (`3/3`), `AdminTagControllerTest` (`2/2`).
+- **Kiểm tra:** Toàn bộ **86/86** test pass (`BUILD SUCCESS`). *(Task `6.2` tiếp tục giữ mở chờ merge nhánh Dev Public để rà soát Đợt 2 trước khi đóng băng cho Frontend).*

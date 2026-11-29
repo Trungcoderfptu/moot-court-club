@@ -172,7 +172,7 @@ Muc tieu: Hoan thien toan bo chuc nang them/sua/xoa cua Quan tri vien de thay do
   - Tao `controller/view/admin/AdminCategoryController.java` va `controller/view/admin/AdminTagController.java` (chuan PRG Flash Message).
   - Tao View tho so: `templates/admin/category_list.html`, `templates/admin/tag_list.html` (ke thua `templates/fragments/admin_layout.html`).
 
-- [ ] **Task 4.2: [OWNER: LEAD] Quan ly Bai viet - Danh sach, Loc, Chuyen trang thai & Xoa (`/admin/articles` - `FR-04.03`)**
+- [x] **Task 4.2: [OWNER: LEAD] Quan ly Bai viet - Danh sach, Loc, Chuyen trang thai & Xoa (`/admin/articles` - `FR-04.03`) [DONE]**
   - Tao Response DTO trong `dto/admin/`: `AdminArticleRowResponse`.
   - Tao `service/admin/ArticleAdminService.java`:
     - Danh sach bai viet phan trang (`Pageable`), loc theo `categoryId`, `status` (`DRAFT`, `PUBLISHED`, `HIDDEN`) va tu khoa.
@@ -181,7 +181,7 @@ Muc tieu: Hoan thien toan bo chuc nang them/sua/xoa cua Quan tri vien de thay do
   - Tao `controller/view/admin/AdminArticleController.java` (phan xem danh sach, doi trang thai, xoa).
   - Tao View tho so: `templates/admin/article_list.html` (ke thua `templates/fragments/admin_layout.html`, bo loc, bang danh sach, nut chuyen trang thai, nut xoa co xac nhan).
 
-- [ ] **Task 4.3: [OWNER: LEAD] Quan ly Bai viet - Tao moi & Chinh sua kem Rich Text Editor (`FR-04.03`, `EI-07`, `QA-08`)**
+- [x] **Task 4.3: [OWNER: LEAD] Quan ly Bai viet - Tao moi & Chinh sua kem Rich Text Editor (`FR-04.03`, `EI-07`, `QA-08`)** [DONE]
   - Tao Request DTO trong `dto/admin/`: `ArticleSaveRequest` (kem annotation Validation tang 1).
   - Bo sung vao `service/admin/ArticleAdminService.java`:
     - `createArticle` va `updateArticle` boc `@Transactional`.
@@ -206,7 +206,7 @@ Muc tieu: Hoan thien toan bo chuc nang them/sua/xoa cua Quan tri vien de thay do
   - Tao `service/admin/ClubSettingsAdminService.java`: cap nhat cac khoa `club_name`, `club_short_intro`, `about_us_html` (bat buoc loc XSS qua `HtmlSanitizerUtil` truoc khi luu), `contact_email`, `contact_facebook`, `contact_address`.
   - Tao `controller/view/admin/AdminSettingsController.java` va View tho so `templates/admin/settings_form.html` (ke thua `templates/fragments/admin_layout.html`).
 
-- [ ] **Task 4.7: [OWNER: LEAD] Bang dieu khien Tong quan CMS (`/admin` Dashboard - `FR-04.02`, `DR-01`)**
+- [x] **Task 4.7: [OWNER: LEAD] Bang dieu khien Tong quan CMS (`/admin` Dashboard - `FR-04.02`, `DR-01`)** [DONE]
   - Tao Response DTO trong `dto/admin/`: `DashboardStatsResponse`.
   - Tao `service/admin/DashboardService.java`: truy van thoi gian thuc tong so bai viet (theo trang thai `PUBLISHED`, `DRAFT`, `HIDDEN`), so binh luan `PENDING`, va Top 5 bai viet `PUBLISHED` co `view_count` cao nhat.
   - Tao `controller/view/admin/AdminDashboardController.java` va View tho so `templates/admin/dashboard.html` (ke thua `templates/fragments/admin_layout.html`).
@@ -224,7 +224,7 @@ Muc tieu: Hoan thien tinh nang binh luan co chong spam va quy trinh kiem duyet k
   - Tao `controller/view/portal/PublicCommentController.java` (endpoint POST gui binh luan kem PRG Flash Message).
   - Cap nhat View tho so `templates/public/article_detail.html`: hien thi danh sach binh luan da duyet (thoat ma HTML chong XSS bang `th:text`, tuyet doi khong dung `th:utext`) va bieu mau gui binh luan (honeypot dung class `.honeypot-field` trong `static/css/global.css`).
 
-- [ ] **Task 5.2: [OWNER: LEAD] Kiem duyet Binh luan trong CMS (`/admin/comments` - `FR-04.06`)**
+- [x] **Task 5.2: [OWNER: LEAD] Kiem duyet Binh luan trong CMS (`/admin/comments` - `FR-04.06`)** [DONE]
   - Tao Response DTO trong `dto/admin/`: `AdminCommentResponse` (co hien thi `author_email` rieng tu cho Admin va tieu de/duong dan bai viet tuong ung).
   - Tao `service/admin/CommentAdminService.java`: danh sach binh luan phan trang (`Pageable`) loc theo trang thai (`PENDING`, `APPROVED`, `HIDDEN`); cac thao tac `approve`, `hide`, `delete`.
   - Tao `controller/view/admin/AdminCommentController.java` va View tho so `templates/admin/comment_list.html` (ke thua `templates/fragments/admin_layout.html`).

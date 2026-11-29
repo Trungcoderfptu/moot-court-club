@@ -8,19 +8,33 @@
     <section aria-label="Biểu mẫu thẻ">
         <h2 th:text="${tagForm.id != null ? 'Chỉnh sửa thẻ' : 'Thêm thẻ mới'}">Thêm thẻ mới</h2>
 
-        <form th:action="@{/admin/tags/save}" th:object="${tagForm}" method="post">
+        <form th:action="@{/admin/tags/save}"
+              th:object="${tagForm}"
+              method="post"
+              th:attr="data-confirm=${tagForm.id != null ? 'Bạn có chắc chắn muốn lưu thay đổi cho thẻ này?' : null}">
             <input type="hidden" th:field="*{id}">
 
             <div>
-                <label for="tag-name">Tên thẻ</label>
-                <input id="tag-name" type="text" th:field="*{name}" required maxlength="100">
-                <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                <label for="tag-name">Tên thẻ <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="tag-name"
+                       type="text"
+                       th:field="*{name}"
+                       th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                       th:aria-invalid="${#fields.hasErrors('name')}"
+                       required
+                       maxlength="100">
+                <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
             </div>
 
             <div>
                 <label for="tag-slug">Đường dẫn (Slug - để trống sẽ tự sinh)</label>
-                <input id="tag-slug" type="text" th:field="*{slug}" maxlength="120">
-                <span th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}"></span>
+                <input id="tag-slug"
+                       type="text"
+                       th:field="*{slug}"
+                       th:classappend="${#fields.hasErrors('slug')} ? 'is-invalid'"
+                       th:aria-invalid="${#fields.hasErrors('slug')}"
+                       maxlength="120">
+                <span class="field-error" th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}"></span>
             </div>
 
             <div>
@@ -50,7 +64,9 @@
                 <td><code th:text="${item.slug}"></code></td>
                 <td>
                     <a th:href="@{/admin/tags(editId=${item.id})}">Sửa</a>
-                    <form th:action="@{/admin/tags/{id}/delete(id=${item.id})}" method="post">
+                    <form th:action="@{/admin/tags/{id}/delete(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn xóa thẻ này? Liên kết thẻ trên các bài viết sẽ bị gỡ bỏ.">
                         <button type="submit">Xóa</button>
                     </form>
                 </td>

@@ -46,4 +46,12 @@ class HtmlSanitizerUtilTest {
         assertEquals("", HtmlSanitizerUtil.sanitize(null));
         assertEquals("", HtmlSanitizerUtil.sanitize("   "));
     }
+
+    @Test
+    void hasVisibleContent_shouldRejectEmptyQuillParagraphsAndAcceptTextOrImage() {
+        assertFalse(HtmlSanitizerUtil.hasVisibleContent("<p><br></p>"));
+        assertFalse(HtmlSanitizerUtil.hasVisibleContent("<p>&nbsp;</p>"));
+        assertTrue(HtmlSanitizerUtil.hasVisibleContent("<p>Nội dung hợp lệ</p>"));
+        assertTrue(HtmlSanitizerUtil.hasVisibleContent("<p><img src=\"/uploads/articles/pic.png\"></p>"));
+    }
 }
