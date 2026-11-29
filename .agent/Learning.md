@@ -145,3 +145,19 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - Placeholder màu đậm làm trang quá tối và đỏ, lấn át bố cục → dùng placeholder nền xám nhạt.
   - Xem thử bằng ảnh thật qua bản sao trong `_refs/` (git bỏ qua), không đổi đường dẫn ảnh trong `home.html`. Ảnh `istockphoto-*` là ảnh trả phí, không dùng.
 - **Kiểm tra:** Playwright ở 375/768/1280: không tràn ngang, chữ ≥ 16px, tương phản chữ đạt, vùng bấm ≥ 44px; chữ dài và trạng thái trống đạt. Bản đầu của trang chủ còn đo ở 320/360/390/430/1024, gồm 0–4 banner nhỏ. Chưa thử trên điện thoại thật. Các trang được liên kết (`about.html`, `article_list.html`...) chưa làm.
+
+### 2026-11-29 — [UI] Pha A: Trang "Về chúng tôi" `ui-prototype/about.html`
+- **Thay đổi thực hiện:**
+  - Tạo `about.html` (header, footer chép từ trang chủ; menu đánh dấu "Về chúng tôi"): tiêu đề, giới thiệu ngắn, thân bài trong `.prose`, khối "Khám phá thêm" gồm 3 card chữ dùng `.grid--featured`.
+  - Tạo `css/components/prose.css` cho HTML do admin soạn, dùng lại cho `article_detail.html`. `main.js` không đổi.
+  - Tạo `NOTES-PHA-B.md` gom các việc cần Lead và Dev Public xử lý (Backend, Trình soạn thảo, Dữ liệu mẫu, Cần thống nhất với Dev Public, Tài liệu và Git); phát hiện mới ghi tiếp vào file này.
+- **Quyết định đã chốt:** cột đọc 34rem ở giữa (khoảng 70 ký tự), chữ và ảnh xen kẽ dọc; canh lề giống Quill: mặc định và đều hai bên thì ảnh nằm trong cột chữ, sát trái; canh giữa thì ảnh rộng tới 48rem; canh phải thì ảnh tối đa 24rem sát phải; ảnh nhỏ không phóng to. Ảnh mẫu trong `about.html` dùng `ql-align-center`.
+- **Chuẩn bị Pha B:**
+  - `.prose` chỉ dựa vào thẻ và class mà `HtmlSanitizerUtil` giữ lại (không có `figure`, `style`, `id`, `data-*`).
+  - Nội dung từ CMS nằm giữa hai chú thích `NOI-DUNG-CMS` trong `about.html`.
+- **Bài học kỹ thuật:**
+  - Bộ lọc bỏ class trên `<img>` → canh lề ảnh phải đọc class của đoạn chứa ảnh.
+  - Đặt `width: 100%` cho ảnh canh đều làm ảnh nhỏ bị phóng to → chỉ dùng `max-width`.
+  - `sub`, `sup` mặc định nhỏ hơn 16px → đặt `1rem`.
+  - Chuỗi dài dùng `overflow-wrap: anywhere`, bảng và `pre` tự cuộn ngang; riêng nội dung toàn `&nbsp;` vẫn bị ngắt giữa từ, phải xử lý ở trình soạn thảo hoặc backend.
+- **Kiểm tra:** Playwright ở 375/768/1280 trên bản chính, ảnh thật, trống và dữ liệu xấu: không tràn ngang, chữ ≥ 16px, tương phản chữ và vùng bấm đạt, dòng dài nhất 68 ký tự. Sau khi đổi canh lề đo lại ở 375 và 1280. Nội dung mẫu mới đối chiếu theo danh sách thẻ trong code, chưa chạy bộ lọc Java. Người dùng xác nhận trang ổn. Chưa thử trên điện thoại thật.
