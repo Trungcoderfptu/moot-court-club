@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-label="Placeholder Article 2">
-  <rect width="800" height="450" fill="#243b55"/>
-  <rect x="40" y="40" width="720" height="370" fill="none" stroke="#c59b27" stroke-width="2"/>
-  <text x="400" y="215" fill="#ffffff" font-family="sans-serif" font-size="28" text-anchor="middle">MOOT COURT CLUB</text>
-  <text x="400" y="255" fill="#c59b27" font-family="sans-serif" font-size="18" text-anchor="middle">Article Placeholder 2 (16:9)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-label="Placeholder">
+  <rect width="800" height="450" fill="#e9ecf2"/>
+  <rect x="352" y="215" width="96" height="9" fill="#12264a"/>
+  <rect x="352" y="232" width="96" height="3" fill="#d4af5a"/>
 </svg>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang chủ | Moot Court Club</title>
+    <meta name="description" content="Câu lạc bộ Phiên tòa Giả định: môi trường học thuật dành cho sinh viên thực hành tranh tụng, nghiên cứu án lệ và phát triển kỹ năng hành nghề luật.">
+    <link rel="icon" href="images/logo-mark.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components/buttons.css">
+    <link rel="stylesheet" href="css/components/badges.css">
+    <link rel="stylesheet" href="css/components/forms.css">
+    <link rel="stylesheet" href="css/components/cards.css">
+    <link rel="stylesheet" href="css/components/hero.css">
+    <link rel="stylesheet" href="css/components/empty-state.css">
+    <link rel="stylesheet" href="css/components/header.css">
+    <link rel="stylesheet" href="css/components/footer.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
+<header class="site-header">
+    <div class="site-header__bar">
+        <div class="container site-header__inner">
+            <div class="site-header__brand">
+                <a class="brand" href="home.html">
+                    <img src="images/logo-mark.svg" alt="" width="40" height="40">
+                    <span class="brand__name">Moot Court Club</span>
+                </a>
+            </div>
+            <button type="button" class="site-header__toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+                <span class="site-header__icon" aria-hidden="true"></span>
+            </button>
+            <div class="site-header__panel" id="site-menu">
+                <nav class="site-nav" aria-label="Điều hướng chính">
+                    <ul>
+                        <li><a href="home.html" aria-current="page">Trang chủ</a></li>
+                        <li><a href="about.html">Về chúng tôi</a></li>
+                        <li><a href="members.html">Ban chủ nhiệm</a></li>
+                        <li><a href="achievements.html">Thành tựu</a></li>
+                        <li><a href="article_list.html">Tin tức</a></li>
+                        <li><a href="contact.html">Liên hệ</a></li>
+                    </ul>
+                </nav>
+                <form class="search-form site-header__search" action="article_list.html" method="get" role="search">
+                    <label class="sr-only" for="header-search-keyword">Tìm kiếm</label>
+                    <input class="field__control" id="header-search-keyword" type="search" name="keyword" placeholder="Tìm bài viết">
+                    <button class="btn btn--secondary" type="submit">Tìm</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main id="main-content">
+    <h1 class="sr-only">Câu lạc bộ Phiên tòa Giả định (Moot Court Club)</h1>
+
+    <!-- ===================== HERO: tối đa 5 banner đang bật ===================== -->
+    <section class="hero" aria-label="Banner nổi bật">
+        <div class="container hero__main on-dark">
+            <div class="hero__media"><img src="images/banner-1.svg" alt="" width="1200" height="450"></div>
+            <div class="hero__body">
+                <h2 class="hero__title">Câu lạc bộ Phiên tòa Giả định</h2>
+                <p class="lead hero__subtitle">Rèn luyện tư duy pháp lý, kỹ năng viết biện hộ và bản lĩnh tranh tụng học thuật.</p>
+                <a class="btn btn--primary" href="about.html">Xem chi tiết</a>
+            </div>
+        </div>
+        <ul class="container hero__more">
+            <li>
+                <article class="card">
+                    <div class="card__media"><img src="images/article-1.svg" alt="" width="800" height="450"></div>
+                    <div class="card__body">
+                        <h2 class="card__title"><a class="card__link" href="article_detail.html">Kỹ năng chuẩn bị hồ sơ tranh tụng Moot Court 2026</a></h2>
+                    </div>
+                </article>
+            </li>
+            <li>
+                <article class="card">
+                    <div class="card__media"><img src="images/article-3.svg" alt="" width="800" height="450"></div>
+                    <div class="card__body">
+                        <h2 class="card__title"><a class="card__link" href="article_detail.html">Phát động Cuộc thi Phiên tòa Giả định Sinh viên mở rộng 2026</a></h2>
+                    </div>
+                </article>
+            </li>
+            <li>
+                <article class="card">
+                    <div class="card__media"><img src="images/achievement-1.svg" alt="" width="800" height="450"></div>
+                    <div class="card__body">
+                        <h2 class="card__title"><a class="card__link" href="achievements.html">Dấu mốc của câu lạc bộ qua các mùa thi</a></h2>
+                    </div>
+                </article>
+            </li>
+            <li>
+                <article class="card">
+                    <div class="card__media"><img src="images/achievement-2.svg" alt="" width="800" height="450"></div>
+                    <div class="card__body">
+                        <h2 class="card__title"><a class="card__link" href="contact.html">Ghé phòng sinh hoạt và gặp Ban chủ nhiệm</a></h2>
+                    </div>
+                </article>
+            </li>
+        </ul>
+    </section>
+
+    <!-- ===================== GIỚI THIỆU NGẮN ===================== -->
+    <section class="section" aria-labelledby="about-title">
+        <div class="container grid grid--12">
+            <div class="col-4">
+                <h2 id="about-title">Về câu lạc bộ</h2>
+            </div>
+            <div class="col-8">
+                <p class="lead">Môi trường học thuật dành cho sinh viên thực hành tranh tụng, nghiên cứu án lệ và phát triển kỹ năng hành nghề luật.</p>
+                <div class="btn-row">
+                    <a class="btn btn--secondary" href="about.html">Tìm hiểu về chúng tôi</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== TIN NỔI BẬT: tối đa 3 bài ===================== -->
+    <section class="section section--alt" aria-labelledby="featured-title">
+        <div class="container">
+            <div class="section-head">
+                <h2 id="featured-title">Tin nổi bật</h2>
+            </div>
+            <div class="grid grid--featured">
+                <article class="card">
+                    <div class="card__media"><img src="images/article-1.svg" alt="" width="800" height="450" loading="lazy"></div>
+                    <div class="card__body">
+                        <span class="badge badge--category">Kỹ năng Tranh tụng</span>
+                        <h3 class="card__title"><a class="card__link" href="article_detail.html">Tổng quan kỹ năng chuẩn bị hồ sơ tranh tụng Moot Court 2026</a></h3>
+                        <p class="card__summary">Hướng dẫn tiếp cận đề thi giả định, bóc tách sự kiện pháp lý và xây dựng lập luận chặt chẽ.</p>
+                        <p class="card__meta meta"><time datetime="2026-11-27">27/11/2026</time> · 128 lượt xem</p>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="card__media"><img src="images/article-2.svg" alt="" width="800" height="450" loading="lazy"></div>
+                    <div class="card__body">
+                        <span class="badge badge--category">Phân tích án lệ &amp; Pháp lý</span>
+                        <h3 class="card__title"><a class="card__link" href="article_detail.html">Bình luận án lệ về trách nhiệm bồi thường thiệt hại ngoài hợp đồng</a></h3>
+                        <p class="card__summary">Phân tích điều kiện phát sinh trách nhiệm bồi thường và mối quan hệ nhân quả qua các án lệ tiêu biểu.</p>
+                        <p class="card__meta meta"><time datetime="2026-11-25">25/11/2026</time> · 95 lượt xem</p>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="card__media"><img src="images/article-3.svg" alt="" width="800" height="450" loading="lazy"></div>
+                    <div class="card__body">
+                        <span class="badge badge--category">Hoạt động Câu lạc bộ</span>
+                        <h3 class="card__title"><a class="card__link" href="article_detail.html">Phát động Cuộc thi Phiên tòa Giả định Sinh viên mở rộng 2026</a></h3>
+                        <p class="card__summary">Sân chơi học thuật thường niên dành cho sinh viên yêu thích nghiên cứu pháp lý và tranh tụng.</p>
+                        <p class="card__meta meta"><time datetime="2026-11-22">22/11/2026</time> · 64 lượt xem</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== TIN MỚI NHẤT: tối đa 6 bài ===================== -->
+    <section class="section" aria-labelledby="latest-title">
+        <div class="container">
+            <div class="section-head">
+                <h2 id="latest-title">Tin mới nhất</h2>
+                <a class="link-more" href="article_list.html"><span class="link-more__label">Xem tất cả tin tức</span><span aria-hidden="true">→</span></a>
+            </div>
+            <div class="grid grid--cards">
+                <article class="card">
+                    <div class="card__media"><img src="images/article-2.svg" alt="" width="800" height="450" loading="lazy"></div>
+                    <div class="card__body">
+                        <span class="badge badge--category">Kỹ năng Tranh tụng</span>
+                        <h3 class="card__title"><a class="card__link" href="article_detail.html">Tập huấn viết bản biện hộ: cấu trúc lập luận theo từng vấn đề pháp lý</a></h3>
+                        <p class="card__summary">Thành viên thực hành chia vụ việc thành từng vấn đề, nêu căn cứ và trả lời lập luận của phía đối phương.</p>
+                        <p class="card__meta meta"><time datetime="2026-11-28">28/11/2026</time> · 41 lượt xem</p>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="card__media"><img src="images/article-3.svg" alt="" width="800" height="450" loading="lazy"></div>
+                    <div class="card__body">
+                        <span class="badge badge--category">Hoạt động Câu lạc bộ</span>
+                        <h3 class="card__title"><a class="card__link" href="article_detail.html">Diễn án nội bộ tháng 11: tranh chấp hợp đồng mua bán hàng hóa</a></h3>
+                        <p class="card__summary">Hai đội đóng vai nguyên đơn và bị đơn, trình bày trước hội đồng gồm thành viên Ban Chuyên môn.</p>
+                        <p class="card__meta meta"><time datetime="2026-11-26">26/11/2026</time> · 57 lượt xem</p>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="card__media"><img src="images/article-1.svg" alt="" width="800" height="450" loading="lazy"></div>
+                    <div class="card__body">
+                        <span class="badge badge--category">Kỹ năng Tranh tụng</span>
+                        <h3 class="card__title"><a class="card__link" href="article_detail.html">Trả lời câu hỏi của Hội đồng xét xử trong phiên tòa giả định</a></h3>
+                        <p class="card__summary">Cách nghe trọn câu hỏi, trả lời thẳng vào trọng tâm rồi quay lại mạch lập luận đã chuẩn bị.</p>
+                        <p class="card__meta meta"><time datetime="2026-11-24">24/11/2026</time> · 73 lượt xem</p>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="card__media"><img src="images/article-3.svg" alt="" width="800" height="450" loading="lazy"></div>
+                    <div class="card__body">
+                        <span class="badge badge--category">Phân tích án lệ &amp; Pháp lý</span>
+                        <h3 class="card__title"><a class="card__link" href="article_detail.html">Tọa đàm: đọc và trích dẫn án lệ trong bài viết học thuật</a></h3>
+                        <p class="card__summary">Trao đổi cách xác định tình huống pháp lý của án lệ và ghi nguồn đúng quy cách.</p>
+                        <p class="card__meta meta"><time datetime="2026-11-20">20/11/2026</time> · 88 lượt xem</p>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="card__media">
+                    </div>
+                    <div class="card__body">
+                        <span class="badge badge--category">Hoạt động Câu lạc bộ</span>
+                        <h3 class="card__title"><a class="card__link" href="article_detail.html">Tuyển thành viên khóa mới: những điều ứng viên cần chuẩn bị</a></h3>
+                        <p class="card__summary">Thông tin về các ban chuyên môn, yêu cầu đầu vào và nội dung buổi phỏng vấn.</p>
+                        <p class="card__meta meta"><time datetime="2026-11-17">17/11/2026</time> · 152 lượt xem</p>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="card__media"><img src="images/article-2.svg" alt="" width="800" height="450" loading="lazy"></div>
+                    <div class="card__body">
+                        <span class="badge badge--category">Phân tích án lệ &amp; Pháp lý</span>
+                        <h3 class="card__title"><a class="card__link" href="article_detail.html">Hướng dẫn tra cứu văn bản quy phạm pháp luật cho người mới bắt đầu</a></h3>
+                        <p class="card__summary">Các bước tìm văn bản còn hiệu lực, đọc phạm vi điều chỉnh và đối chiếu văn bản sửa đổi.</p>
+                        <p class="card__meta meta"><time datetime="2026-11-12">12/11/2026</time> · 110 lượt xem</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer on-dark">
+    <div class="container site-footer__grid">
+        <div class="site-footer__about">
+            <a class="brand" href="home.html">
+                <img src="images/logo-mark.svg" alt="" width="40" height="40">
+                <span class="brand__name">Moot Court Club</span>
+            </a>
+            <p>Môi trường học thuật dành cho sinh viên thực hành tranh tụng, nghiên cứu án lệ và phát triển kỹ năng hành nghề luật.</p>
+        </div>
+        <div class="site-footer__contact">
+            <h2 class="site-footer__title">Liên hệ</h2>
+            <address>
+                <ul>
+                    <li><span class="site-footer__label">Email</span><a href="mailto:contact@mootcourtclub.example">contact@mootcourtclub.example</a></li>
+                    <li><span class="site-footer__label">Facebook</span><a href="contact.html">Moot Court Club</a></li>
+                    <li><span class="site-footer__label">Địa chỉ</span>Phòng sinh hoạt CLB, khu giảng đường, [Tên Trường Đại học]</li>
+                </ul>
+            </address>
+        </div>
+        <nav class="site-footer__nav" aria-label="Điều hướng chân trang">
+            <h2 class="site-footer__title">Khám phá</h2>
+            <ul>
+                <li><a href="about.html">Về chúng tôi</a></li>
+                <li><a href="article_list.html">Tin tức</a></li>
+                <li><a href="contact.html">Liên hệ</a></li>
+            </ul>
+        </nav>
+    </div>
+    <div class="site-footer__legal">
+        <p class="container">Bản quyền thuộc về Câu lạc bộ Phiên tòa Giả định (Moot Court Club), [Tên Trường Đại học].</p>
+    </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

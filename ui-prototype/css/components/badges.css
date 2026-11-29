@@ -16,10 +16,11 @@
     line-height: var(--leading-meta);
 }
 
+/* Nhãn danh mục chỉ để đọc nên dùng màu trung tính; đỏ đô dành cho hành động */
 .badge--category {
-    border-color: var(--red-50);
-    background: var(--red-50);
-    color: var(--red-700);
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--navy-900);
 }
 
 .badge--featured {

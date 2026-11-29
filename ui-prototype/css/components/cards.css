@@ -135,6 +135,29 @@
     }
 }
 
+/* ---------- Lưới tin nổi bật (tối đa 3 bài), dùng cùng .grid ---------- */
+
+@media (min-width: 48em) {
+    .grid--featured {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Tổng số bài lẻ (1 hoặc 3): bài đầu chiếm cả hàng để không card nào đứng lẻ */
+    .grid--featured > :first-child:nth-last-child(odd) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 64em) {
+    .grid--featured {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid--featured > :first-child:nth-last-child(odd) {
+        grid-column: auto;
+    }
+}
+
 /* ---------- Danh sách chữ (tin phụ, thành tựu) ---------- */
 
 .entry-list {

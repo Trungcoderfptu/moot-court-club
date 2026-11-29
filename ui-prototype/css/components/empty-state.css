@@ -1,0 +1,30 @@
+/*
+ * Trạng thái trống: một dòng thông báo khi danh sách không có dữ liệu.
+ * Section chứa .empty-state tự thu gọn đệm, không cần thêm lớp nào khác.
+ *
+ *   <p class="empty-state">...</p>
+ */
+
+.empty-state {
+    max-width: none;
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+    border: var(--border-width) dashed var(--color-border-control);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+
+.section:has(.empty-state) {
+    padding-block: var(--space-6);
+}
+
+.section:has(.empty-state) .section-head {
+    margin-bottom: var(--space-4);
+}
+
+@media (min-width: 64em) {
+    .section:has(.empty-state) {
+        padding-block: var(--space-7);
+    }
+}
