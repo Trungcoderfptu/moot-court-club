@@ -19,6 +19,9 @@ public final class PortalConstants {
     public static final int RELATED_ARTICLE_LIMIT = 4;
     public static final int PUBLIC_COMMENT_PAGE_SIZE = 20;
 
+    // Do dai toi da cua tu khoa tim kiem cong khai
+    public static final int PUBLIC_SEARCH_KEYWORD_MAX_LENGTH = 100;
+
     // Rate-limit binh luan (BR-01: toi da 3 binh luan / 5 phut)
     public static final int COMMENT_RATE_LIMIT_MAX = 3;
     public static final int COMMENT_RATE_LIMIT_WINDOW_MINUTES = 5;

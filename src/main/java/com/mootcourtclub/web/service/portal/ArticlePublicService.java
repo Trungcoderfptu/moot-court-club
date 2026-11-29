@@ -1,6 +1,7 @@
 package com.mootcourtclub.web.service.portal;
 
 import com.mootcourtclub.web.dto.portal.ArticleCardResponse;
+import com.mootcourtclub.web.dto.portal.ArticleDetailResponse;
 import com.mootcourtclub.web.dto.portal.CategoryResponse;
 import com.mootcourtclub.web.dto.portal.PageResponse;
 import com.mootcourtclub.web.dto.portal.TagResponse;
@@ -11,6 +12,7 @@ import com.mootcourtclub.web.entity.Category;
 import com.mootcourtclub.web.entity.Tag;
 import com.mootcourtclub.web.exception.AppException;
 import com.mootcourtclub.web.repository.ArticleRepository;
+import com.mootcourtclub.web.repository.ArticleTagRepository;
 import com.mootcourtclub.web.repository.CategoryRepository;
 import com.mootcourtclub.web.repository.TagRepository;
 import com.mootcourtclub.web.util.PortalConstants;
@@ -28,6 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -41,6 +44,7 @@ import java.util.Optional;
 public class ArticlePublicService {
 
     private final ArticleRepository articleRepository;
+    private final ArticleTagRepository articleTagRepository;
     private final CategoryRepository categoryRepository;
     private final TagRepository tagRepository;
 
@@ -212,6 +216,69 @@ public class ArticlePublicService {
         return toTagResponse(tag);
     }
 
+    /**
+     * Retrieves full article details by slug for published articles.
+     *
+     * @param slug article slug
+     * @return detailed article response
+     * @throws AppException E201 (NOT_FOUND) if article does not exist or is not published
+     */
+    @Transactional(readOnly = true)
+    public ArticleDetailResponse getArticleDetail(String slug) {
+        if (slug == null || slug.trim().isEmpty()) {
+            throw new AppException(PortalConstants.E_PUBLIC_ARTICLE_NOT_FOUND, HttpStatus.NOT_FOUND);
+        }
+
+        Article article = articleRepository.findBySlugAndStatus(slug.trim(), ArticleStatus.PUBLISHED)
+                .orElseThrow(() -> new AppException(PortalConstants.E_PUBLIC_ARTICLE_NOT_FOUND, HttpStatus.NOT_FOUND));
+
+        List<TagResponse> tags = articleTagRepository.findWithTagByArticleId(article.getId())
+                .stream()
+                .map(at -> toTagResponse(at.getTag()))
+                .toList();
+
+        Integer categoryId = (article.getCategory() != null) ? article.getCategory().getId() : null;
+        List<ArticleCardResponse> relatedArticles = (categoryId != null)
+                ? articleRepository.findTop4ByCategoryIdAndStatusAndIdNotOrderByPublishedAtDesc(
+                        categoryId,
+                        ArticleStatus.PUBLISHED,
+                        article.getId()
+                ).stream().map(this::toArticleCardResponse).toList()
+                : Collections.emptyList();
+
+        Category category = article.getCategory();
+
+        return ArticleDetailResponse.builder()
+                .id(article.getId())
+                .title(article.getTitle())
+                .slug(article.getSlug())
+                .summary(article.getSummary() != null ? article.getSummary() : "")
+                .content(article.getContent())
+                .thumbnailUrl(article.getThumbnailUrl())
+                .categoryId(categoryId)
+                .categoryName(category != null ? category.getName() : "")
+                .categorySlug(category != null ? category.getSlug() : "")
+                .publishedAt(article.getPublishedAt())
+                .viewCount(article.getViewCount() != null ? article.getViewCount() : 0)
+                .metaDescription(article.getMetaDescription() != null ? article.getMetaDescription() : "")
+                .tags(tags)
+                .relatedArticles(relatedArticles)
+                .build();
+    }
+
+    /**
+     * Increments the view count of an article by 1.
+     * Must not be readOnly to allow database update.
+     *
+     * @param articleId article ID
+     */
+    @Transactional
+    public void incrementViewCount(Integer articleId) {
+        if (articleId != null) {
+            articleRepository.incrementViewCount(articleId);
+        }
+    }
+
     private Specification<Article> buildPublicFilterSpecification(
             Integer categoryId,
             Integer tagId,
@@ -236,9 +303,9 @@ public class ArticlePublicService {
             }
 
             if (normalizedKeyword != null) {
-                String pattern = "%" + normalizedKeyword + "%";
-                Predicate titleMatch = cb.like(cb.lower(root.get("title")), pattern);
-                Predicate summaryMatch = cb.like(cb.lower(cb.coalesce(root.get("summary"), "")), pattern);
+                String pattern = "%" + escapeLike(normalizedKeyword) + "%";
+                Predicate titleMatch = cb.like(cb.lower(root.get("title")), pattern, '\\');
+                Predicate summaryMatch = cb.like(cb.lower(cb.coalesce(root.get("summary"), "")), pattern, '\\');
                 predicates.add(cb.or(titleMatch, summaryMatch));
             }
 
@@ -246,12 +313,35 @@ public class ArticlePublicService {
         };
     }
 
+    /**
+     * Escapes SQL LIKE wildcard characters ('\', '%', '_') in strict sequential order.
+     * Package-private for unit testing.
+     *
+     * @param input raw search keyword
+     * @return escaped keyword
+     */
+    static String escapeLike(String input) {
+        if (input == null) {
+            return null;
+        }
+        return input
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+    }
+
     private String normalizeKeyword(String keyword) {
         if (keyword == null) {
             return null;
         }
         String trimmed = keyword.trim().toLowerCase(Locale.ROOT);
-        return trimmed.isEmpty() ? null : trimmed;
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        if (trimmed.length() > PortalConstants.PUBLIC_SEARCH_KEYWORD_MAX_LENGTH) {
+            trimmed = trimmed.substring(0, PortalConstants.PUBLIC_SEARCH_KEYWORD_MAX_LENGTH);
+        }
+        return trimmed;
     }
 
     private ArticleCardResponse toArticleCardResponse(Article article) {

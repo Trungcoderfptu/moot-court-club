@@ -3,29 +3,41 @@ package com.mootcourtclub.web.controller.view.portal;
 import com.mootcourtclub.web.config.MessageConfig;
 import com.mootcourtclub.web.config.SecurityConfig;
 import com.mootcourtclub.web.dto.portal.ArticleCardResponse;
+import com.mootcourtclub.web.dto.portal.ArticleDetailResponse;
 import com.mootcourtclub.web.dto.portal.CategoryResponse;
 import com.mootcourtclub.web.dto.portal.ClubInfoResponse;
 import com.mootcourtclub.web.dto.portal.PageResponse;
 import com.mootcourtclub.web.dto.portal.TagResponse;
+import com.mootcourtclub.web.exception.AppException;
+import com.mootcourtclub.web.exception.GlobalViewExceptionHandler;
 import com.mootcourtclub.web.service.portal.ArticlePublicService;
 import com.mootcourtclub.web.service.portal.ClubInfoService;
+import com.mootcourtclub.web.util.CommonConstants;
+import com.mootcourtclub.web.util.PortalConstants;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -35,7 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @WebMvcTest(PublicArticleController.class)
-@Import({SecurityConfig.class, MessageConfig.class, PortalLayoutModelAdvice.class})
+@Import({SecurityConfig.class, MessageConfig.class, PortalLayoutModelAdvice.class, GlobalViewExceptionHandler.class})
 class PublicArticleControllerTest {
 
     @Autowired
@@ -247,5 +259,91 @@ class PublicArticleControllerTest {
                 .andExpect(content().string(containsString("Trang sau")))
                 .andExpect(content().string(containsString("/tin-tuc?page=1")))
                 .andExpect(content().string(containsString("/tin-tuc?page=3")));
+    }
+
+    @Test
+    void articleDetail_firstVisitInSession_shouldIncrementViewCountAndRenderPage() throws Exception {
+        ArticleDetailResponse detail = ArticleDetailResponse.builder()
+                .id(101)
+                .title("Hướng dẫn chuẩn bị hồ sơ Moot Court")
+                .slug("huong-dan-chuan-bi-ho-so-moot-court")
+                .summary("Tóm tắt kỹ năng")
+                .content("<p>Chi tiết bài viết</p>")
+                .thumbnailUrl("/images/placeholders/article-1.svg")
+                .categoryId(1)
+                .categoryName("Kỹ năng Tranh tụng")
+                .categorySlug("ky-nang-tranh-tung")
+                .publishedAt(LocalDateTime.of(2026, 11, 20, 10, 0))
+                .viewCount(210)
+                .metaDescription("Mô tả SEO bài viết")
+                .tags(List.of(tag))
+                .relatedArticles(List.of(articleCard))
+                .build();
+
+        when(articlePublicService.getArticleDetail("huong-dan-chuan-bi-ho-so-moot-court")).thenReturn(detail);
+
+        MockHttpSession session = new MockHttpSession();
+
+        mockMvc.perform(get("/tin-tuc/huong-dan-chuan-bi-ho-so-moot-court").session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("public/article_detail"))
+                .andExpect(model().attributeExists("article", "currentUrl", "ogImage"))
+                .andExpect(model().attribute("ogImage", containsString("http://localhost/images/placeholders/article-1.svg")))
+                .andExpect(content().string(containsString("Hướng dẫn chuẩn bị hồ sơ Moot Court")))
+                .andExpect(content().string(containsString("<p>Chi tiết bài viết</p>")))
+                .andExpect(content().string(containsString("Sao chép liên kết")))
+                .andExpect(content().string(containsString("https://www.facebook.com/sharer/sharer.php")));
+
+        verify(articlePublicService).getArticleDetail("huong-dan-chuan-bi-ho-so-moot-court");
+        verify(articlePublicService).incrementViewCount(101);
+
+        @SuppressWarnings("unchecked")
+        Set<Integer> viewedIds = (Set<Integer>) session.getAttribute(CommonConstants.SESSION_VIEWED_ARTICLES);
+        assertNotNull(viewedIds);
+        assertTrue(viewedIds.contains(101));
+    }
+
+    @Test
+    void articleDetail_subsequentVisitInSameSession_shouldNotIncrementViewCount() throws Exception {
+        ArticleDetailResponse detail = ArticleDetailResponse.builder()
+                .id(101)
+                .title("Hướng dẫn chuẩn bị hồ sơ Moot Court")
+                .slug("huong-dan-chuan-bi-ho-so-moot-court")
+                .summary("Tóm tắt kỹ năng")
+                .content("<p>Chi tiết bài viết</p>")
+                .thumbnailUrl("/images/placeholders/article-1.svg")
+                .categoryId(1)
+                .categoryName("Kỹ năng Tranh tụng")
+                .categorySlug("ky-nang-tranh-tung")
+                .publishedAt(LocalDateTime.of(2026, 11, 20, 10, 0))
+                .viewCount(211)
+                .tags(List.of(tag))
+                .relatedArticles(List.of(articleCard))
+                .build();
+
+        when(articlePublicService.getArticleDetail("huong-dan-chuan-bi-ho-so-moot-court")).thenReturn(detail);
+
+        MockHttpSession session = new MockHttpSession();
+        Set<Integer> existingIds = ConcurrentHashMap.newKeySet();
+        existingIds.add(101);
+        session.setAttribute(CommonConstants.SESSION_VIEWED_ARTICLES, existingIds);
+
+        mockMvc.perform(get("/tin-tuc/huong-dan-chuan-bi-ho-so-moot-court").session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("public/article_detail"));
+
+        verify(articlePublicService).getArticleDetail("huong-dan-chuan-bi-ho-so-moot-court");
+        verify(articlePublicService, never()).incrementViewCount(anyInt());
+    }
+
+    @Test
+    void articleDetail_shouldReturn404_whenSlugNotFoundOrNotPublished() throws Exception {
+        when(articlePublicService.getArticleDetail("bai-khong-ton-tai"))
+                .thenThrow(new AppException(PortalConstants.E_PUBLIC_ARTICLE_NOT_FOUND, HttpStatus.NOT_FOUND));
+
+        mockMvc.perform(get("/tin-tuc/bai-khong-ton-tai"))
+                .andExpect(status().isNotFound())
+                .andExpect(view().name("error/404"))
+                .andExpect(content().string(containsString("Bài viết bạn tìm kiếm không tồn tại hoặc chưa được xuất bản.")));
     }
 }

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>404 - Không tìm thấy trang | Moot Court Club</title>
+</head>
+<body>
+    <h1>404 - Không tìm thấy trang</h1>
+    <p th:text="${errorMessage}">Nội dung yêu cầu không tồn tại.</p>
+    <a th:href="@{/}">Quay về Trang chủ</a>
+</body>
+</html>

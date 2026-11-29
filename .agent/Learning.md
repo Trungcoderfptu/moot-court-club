@@ -227,3 +227,33 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - `PublicArticleControllerTest`: **6/6** test pass.
   - `PublicClubControllerTest`: **5/5** test pass.
   - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **121/121** test pass (`BUILD SUCCESS`).
+
+
+### 2026-11-30 — [PORTAL] Task 3.5: Chi tiết Bài viết, Đếm lượt xem theo Phiên, Thẻ SEO & Chia sẻ
+- **Thay đổi thực hiện:**
+  - Tạo `ArticleDetailResponse.java` trong `com.mootcourtclub.web.dto.portal`:
+    - Đóng gói đầy đủ dữ liệu hiển thị chi tiết: `id`, `title`, `slug`, `summary`, `content`, `thumbnailUrl`, `categoryId`, `categoryName`, `categorySlug`, `publishedAt`, `viewCount`, `metaDescription`, `tags` (`List<TagResponse>`), `relatedArticles` (`List<ArticleCardResponse>`).
+    - Khởi tạo an toàn và chuẩn hóa null: `summary` và `metaDescription` mặc định `""`, `viewCount` mặc định `0`, `tags` và `relatedArticles` mặc định danh sách rỗng.
+  - Cập nhật `ArticlePublicService.java`:
+    - Thêm `getArticleDetail(slug)`: Chỉ lấy bài viết trạng thái `PUBLISHED`, ném `AppException` 404 (`PortalConstants.E_PUBLIC_ARTICLE_NOT_FOUND`) khi slug không tồn tại hoặc rỗng; nạp danh sách Thẻ qua `articleTagRepository.findWithTagByArticleId`; nạp tối đa 4 bài liên quan cùng chuyên mục qua `articleRepository.findTop4ByCategoryIdAndStatusAndIdNotOrderByPublishedAtDesc`.
+    - Thêm `incrementViewCount(articleId)`: Bọc `@Transactional` (không `readOnly`) gọi `articleRepository.incrementViewCount(articleId)`.
+  - Cập nhật `PublicArticleController.java`:
+    - Endpoint `GET /tin-tuc/{slug}`.
+    - Quản lý phiên chống tăng ảo lượt xem: Sử dụng `ConcurrentHashMap.newKeySet()` lưu trong `HttpSession` với khóa `CommonConstants.SESSION_VIEWED_ARTICLES`. Chỉ gọi `articlePublicService.incrementViewCount` khi `set.add(articleId)` trả về `true` (lần đầu xem trong phiên).
+    - Tạo `currentUrl` (từ `request.getRequestURL()`, không query string) phục vụ chia sẻ và sao chép liên kết; xây dựng URL tuyệt đối cho `ogImage` bằng cách ghép origin từ request với đường dẫn ảnh.
+  - Tạo View thô sơ `templates/public/article_detail.html`:
+    - Kế thừa `public_layout.html`, truyền `title`, `metaDescription` (fallback về `summary`), `ogImage`, và vùng nội dung chính.
+    - 0% CSS/JS inline; sử dụng `th:utext` duy nhất cho `article.content` (nội dung đã qua sanitization khi lưu), các trường khác dùng `th:text`.
+    - Breadcrumb điều hướng `Trang chủ > Tin tức > Danh mục > Tiêu đề`.
+    - Định dạng ngày giờ `dd/MM/yyyy HH:mm` qua `#temporals.format`.
+    - Nút chia sẻ Facebook `https://www.facebook.com/sharer/sharer.php(u=${currentUrl})` (`target="_blank" rel="noopener noreferrer"`).
+    - Nút sao chép liên kết `.js-copy-btn` với các thuộc tính `data-*` tương thích `static/js/main.js`.
+    - Hiển thị danh sách thẻ bài viết và tối đa 4 bài viết liên quan cùng chuyên mục.
+  - Tạo View lỗi thô sơ `templates/error/404.html` (thực hiện sớm của Task 6.1): Hiển thị thông báo thân thiện từ `GlobalViewExceptionHandler` và nút quay về Trang chủ khi truy cập bài không tồn tại.
+  - Cập nhật Unit & MockMvc Tests:
+    - `ArticlePublicServiceTest`: Bổ sung 5 test case kiểm tra chi tiết bài viết, ném 404 khi không tồn tại hoặc slug rỗng, tăng lượt xem, và xử lý null an toàn (21/21 pass).
+    - `PublicArticleControllerTest`: `@Import(GlobalViewExceptionHandler.class)`, bổ sung 3 test case kiểm tra tăng view lần đầu trong session, F5 cùng session không tăng view (`never()`), và trả về view `error/404` khi slug không tồn tại (9/9 pass).
+- **Lưu ý kiến trúc & Triển khai:**
+  - `currentUrl`/`ogImage` sau reverse proxy cần Lead bật `server.forward-headers-strategy` khi deploy (trong `application.properties` để Spring nhận diện đúng giao thức HTTPS và Host header từ Nginx/Cloudflare).
+- **Kiểm tra thực tế:**
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **129/129** test pass (`BUILD SUCCESS`).

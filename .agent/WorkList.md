@@ -152,7 +152,7 @@ Muc tieu: Hien thi day du du lieu tu PostgreSQL cho Khach truy cap va kiem chung
   - Tao `controller/view/portal/PublicArticleController.java` xu ly `/tin-tuc`, `/danh-muc/{slug}`, `/the/{slug}` (ho tro query param `keyword` va `page`).
   - Tao View tho so: `templates/public/article_list.html` (ke thua `templates/fragments/public_layout.html`; danh sach danh muc/the co danh dau trang thai dang chon, form tim kiem, danh sach bai viet, thong bao than thien khi rong, thanh phan trang so trang truoc/sau).
 
-- [ ] **Task 3.5: [OWNER: PUBLIC] Chi tiet Bai viet, Dem luot xem theo Phien, The SEO & Chia se (`FR-02.04` - `FR-02.06`, `FR-03.04`)**
+- [x] **Task 3.5: [OWNER: PUBLIC] Chi tiet Bai viet, Dem luot xem theo Phien, The SEO & Chia se (`FR-02.04` - `FR-02.06`, `FR-03.04`) [DONE]**
   - Tao Response DTO trong `dto/portal/`: `ArticleDetailResponse` (chua tieu de, slug, danh muc, ngay dang, luot xem, noi dung HTML, danh sach The, meta description, thumbnail, toi da 4 bai lien quan cung danh muc).
   - Bo sung vao `service/portal/ArticlePublicService.java`: lay chi tiet theo `slug` (nem `AppException` 404 voi `PortalConstants.E_PUBLIC_ARTICLE_NOT_FOUND` -> `messages_portal.properties` neu khong ton tai hoac khong phai `PUBLISHED`) va ham tang `view_count` co kiem tra danh sach ID bai da xem trong `HttpSession` (`CommonConstants.SESSION_VIEWED_ARTICLES`) de chong tang ao khi F5.
   - Bo sung endpoint `/tin-tuc/{slug}` trong `controller/view/portal/PublicArticleController.java`.
