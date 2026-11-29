@@ -14,6 +14,9 @@ Cập nhật lần cuối: 29/11/2026.
 | B4 | Thành viên thiếu ảnh hiện 2 chữ cái đầu của họ và tên (Lê Hoàng Nam là "LN"). Không nên tính chuỗi này trong template. | `members.html` | Dev Public thêm trường `initials` vào `ExecutiveMemberResponse`, tính ở Service (Task 3.1). |
 | B5 | Ảnh thành viên hiển thị khung vuông 1:1; ảnh khác tỉ lệ bị cắt. `bio` không giới hạn độ dài trong CSDL. | `members.html`; form `/admin/members` (Task 4.5) | Ghi hướng dẫn tải ảnh vuông, đầu người ở giữa; giới hạn mô tả khoảng 200 ký tự. |
 
+| B6 | Giao diện có nhãn vàng "Giải nổi bật" nhưng bảng `achievements` không có cột đánh dấu. | `achievements.html`; form `/admin/achievements` (Task 4.5) | Lead thêm cột `is_featured` (thay đổi bổ sung). Chưa có cột thì Pha B không in nhãn. |
+| B7 | `achieved_year` là chuỗi tự do (tối đa 50 ký tự), khó nhóm và sắp xếp "mới nhất trước". | `achievements.html` (Task 3.1) | Service nhóm theo giá trị `achieved_year`, sắp giảm dần; form nên yêu cầu nhập năm 4 chữ số. |
+
 ## 2. Trình soạn thảo
 
 Quill chưa được tích hợp trong repo. E2, E3, E4 và nguyên nhân ở E1 dựa trên hiểu biết về Quill, cần thử lại khi làm Task 4.3 (Lead) và Task 4.6 (Dev Public).

@@ -1,0 +1,89 @@
+/*
+ * Dòng thời gian thành tựu, nhóm theo năm (mới nhất trước).
+ * Từ 1024px cột năm nằm bên trái; ảnh nhỏ 16:9 nằm bên phải mục từ 768px.
+ */
+
+.timeline__year {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block: var(--space-5);
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+.timeline__heading {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.timeline__list {
+    margin: 0;
+    padding: 0 0 0 var(--space-4);
+    border-left: var(--space-1) solid var(--navy-900);
+    list-style: none;
+}
+
+.achievement {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    max-width: none;
+    padding-block: var(--space-4);
+}
+
+.achievement + .achievement {
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+.achievement__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    overflow-wrap: anywhere;
+}
+
+.achievement__body > * {
+    margin: 0;
+}
+
+.achievement__title {
+    font-size: var(--text-lead);
+}
+
+.achievement__media {
+    max-width: 24rem;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+
+.achievement__media > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (min-width: 48em) {
+    .achievement:has(.achievement__media) {
+        grid-template-columns: minmax(0, 1fr) 14rem;
+        align-items: start;
+    }
+
+    .timeline__list {
+        padding-left: var(--space-5);
+    }
+}
+
+@media (min-width: 64em) {
+    .timeline__year {
+        grid-template-columns: 12rem minmax(0, 1fr);
+        gap: var(--space-6);
+        padding-block: var(--space-6);
+    }
+
+    .timeline__heading {
+        padding-top: var(--space-3);
+    }
+}
