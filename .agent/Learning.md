@@ -161,3 +161,17 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - `sub`, `sup` mặc định nhỏ hơn 16px → đặt `1rem`.
   - Chuỗi dài dùng `overflow-wrap: anywhere`, bảng và `pre` tự cuộn ngang; riêng nội dung toàn `&nbsp;` vẫn bị ngắt giữa từ, phải xử lý ở trình soạn thảo hoặc backend.
 - **Kiểm tra:** Playwright ở 375/768/1280 trên bản chính, ảnh thật, trống và dữ liệu xấu: không tràn ngang, chữ ≥ 16px, tương phản chữ và vùng bấm đạt, dòng dài nhất 68 ký tự. Sau khi đổi canh lề đo lại ở 375 và 1280. Nội dung mẫu mới đối chiếu theo danh sách thẻ trong code, chưa chạy bộ lọc Java. Người dùng xác nhận trang ổn. Chưa thử trên điện thoại thật.
+
+### 2026-11-29 — [UI] Pha A: 7 trang public còn lại (chờ người dùng xem)
+- **Thay đổi thực hiện:**
+  - Tạo `members.html`, `achievements.html`, `contact.html`, `article_list.html`, `article_detail.html`, `404.html`, `500.html`.
+  - Component mới trong `css/components/`: `person`, `timeline`, `contact`, `breadcrumb`, `article`, `comments`, `error-page`.
+  - Sửa phần dùng chung: `base.css` (`.page-header`, `.page-body`), `cards.css` (`.grid--related`, xuống dòng chuỗi dài), `badges.css` (chip xuống dòng), `forms.css` (nhóm lọc có nhãn), `header.css` (mục đang chọn nhận mọi giá trị `aria-current`), `main.js` (`initCopyLink`, `initSubmitState`); ảnh `member-*.svg` trung tính.
+- **Quyết định đã chốt:** trang Liên hệ không có form (SRS FR-01.05); nhãn "Giải nổi bật" chờ cột `is_featured`; thành viên thiếu ảnh hiện chữ cái đầu của họ và tên; bản trống và dữ liệu xấu nằm trong `_refs/`, không commit.
+- **Chuẩn bị Pha B:**
+  - Nút sao chép link dùng `data-copy-link`, `data-copy-success`, `data-copy-error` (thay cho `data-toast-message` ghi ở mục design system), cần phần tử `.toast` và HTTPS.
+  - Form bình luận dùng `authorName`, `authorEmail`, `content`, honeypot `website`; chờ Dev Public xác nhận. Các điểm khác xem `ui-prototype/NOTES-PHA-B.md`.
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Tiêu đề và chip không có khoảng trắng làm card vỡ khung → `overflow-wrap: anywhere` kèm `min-width: 0` ở card, `li` và chip.
+  - Email bị ngắt chữ cuối khi chia 3 cột hẹp → chỉ chia 3 cột từ `75em` và dùng cỡ chữ thân bài.
+- **Kiểm tra:** Playwright ở 375/768/1280 cho từng trang và bản phụ, rồi hồi quy 15 trang: không tràn ngang, chữ ≥ 16px, tương phản chữ và vùng bấm đạt, `aria-current` đúng mục, không lỗi console; 41 đường dẫn nội bộ đều mở được. Đã thử sao chép link (thành công, thất bại), trạng thái đang gửi, honeypot, menu điện thoại. Nội dung bài mẫu đối chiếu danh sách thẻ trong code, chưa chạy bộ lọc Java. Chưa thử trên điện thoại thật.
