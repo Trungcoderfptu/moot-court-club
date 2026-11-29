@@ -17,6 +17,9 @@ Cập nhật lần cuối: 29/11/2026.
 | B6 | Giao diện có nhãn vàng "Giải nổi bật" nhưng bảng `achievements` không có cột đánh dấu. | `achievements.html`; form `/admin/achievements` (Task 4.5) | Lead thêm cột `is_featured` (thay đổi bổ sung). Chưa có cột thì Pha B không in nhãn. |
 | B7 | `achieved_year` là chuỗi tự do (tối đa 50 ký tự), khó nhóm và sắp xếp "mới nhất trước". | `achievements.html` (Task 3.1) | Service nhóm theo giá trị `achieved_year`, sắp giảm dần; form nên yêu cầu nhập năm 4 chữ số. |
 
+| B8 | SRS FR-01.05 yêu cầu "các liên kết mạng xã hội khác", nhưng `club_settings` chỉ có `contact_facebook`. | `contact.html`, footer | Nếu CLB có kênh khác, Lead thêm khóa cấu hình và ô nhập ở `/admin/settings`; chưa có thì chỉ hiện Facebook. |
+| B9 | Trang liên hệ không có form gửi tin nhắn (theo SRS FR-01.05). Thiếu một thông tin nào thì không in thẻ tương ứng. | `contact.html` (Task 3.2) | Dev Public đặt `th:if` cho từng thẻ; thiếu cả ba thì in `.empty-state`. |
+
 ## 2. Trình soạn thảo
 
 Quill chưa được tích hợp trong repo. E2, E3, E4 và nguyên nhân ở E1 dựa trên hiểu biết về Quill, cần thử lại khi làm Task 4.3 (Lead) và Task 4.6 (Dev Public).

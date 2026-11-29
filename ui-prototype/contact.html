@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liên hệ | Moot Court Club</title>
+    <meta name="description" content="Email, Fanpage Facebook và địa chỉ phòng sinh hoạt của Câu lạc bộ Phiên tòa Giả định.">
+    <link rel="icon" href="images/logo-mark.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components/buttons.css">
+    <link rel="stylesheet" href="css/components/forms.css">
+    <link rel="stylesheet" href="css/components/badges.css">
+    <link rel="stylesheet" href="css/components/empty-state.css">
+    <link rel="stylesheet" href="css/components/contact.css">
+    <link rel="stylesheet" href="css/components/header.css">
+    <link rel="stylesheet" href="css/components/footer.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
+<header class="site-header">
+    <div class="site-header__bar">
+        <div class="container site-header__inner">
+            <div class="site-header__brand">
+                <a class="brand" href="home.html">
+                    <img src="images/logo-mark.svg" alt="" width="40" height="40">
+                    <span class="brand__name">Moot Court Club</span>
+                </a>
+            </div>
+            <button type="button" class="site-header__toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+                <span class="site-header__icon" aria-hidden="true"></span>
+            </button>
+            <div class="site-header__panel" id="site-menu">
+                <nav class="site-nav" aria-label="Điều hướng chính">
+                    <ul>
+                        <li><a href="home.html">Trang chủ</a></li>
+                        <li><a href="about.html">Về chúng tôi</a></li>
+                        <li><a href="members.html">Ban chủ nhiệm</a></li>
+                        <li><a href="achievements.html">Thành tựu</a></li>
+                        <li><a href="article_list.html">Tin tức</a></li>
+                        <li><a href="contact.html" aria-current="page">Liên hệ</a></li>
+                    </ul>
+                </nav>
+                <form class="search-form site-header__search" action="article_list.html" method="get" role="search">
+                    <label class="sr-only" for="header-search-keyword">Tìm kiếm</label>
+                    <input class="field__control" id="header-search-keyword" type="search" name="keyword" placeholder="Tìm bài viết">
+                    <button class="btn btn--secondary" type="submit">Tìm</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main id="main-content">
+    <div class="container page-header">
+        <h1 class="page-title">Liên hệ</h1>
+        <p class="lead">Gửi email, nhắn Fanpage hoặc ghé phòng sinh hoạt để trao đổi trực tiếp với câu lạc bộ.</p>
+    </div>
+
+    <div class="container page-body">
+        <!-- VUNG:ds bắt đầu -->
+        <ul class="contact-list">
+            <li>
+                <article class="contact-card">
+                    <h2 class="contact-card__title">Email</h2>
+                    <p class="contact-card__note">Dùng cho thư mời, đề nghị hợp tác và câu hỏi về tuyển thành viên.</p>
+                    <a class="contact-card__link" href="mailto:contact@mootcourtclub.example">contact@mootcourtclub.example</a>
+                </article>
+            </li>
+            <li>
+                <article class="contact-card">
+                    <h2 class="contact-card__title">Fanpage Facebook</h2>
+                    <p class="contact-card__note">Xem lịch sinh hoạt, thông báo cuộc thi và nhắn tin cho câu lạc bộ.</p>
+                    <a class="contact-card__link" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Mở Fanpage trong tab mới</a>
+                </article>
+            </li>
+            <li>
+                <article class="contact-card">
+                    <h2 class="contact-card__title">Phòng sinh hoạt</h2>
+                    <p class="contact-card__note">Mời bạn ghé trong giờ sinh hoạt của câu lạc bộ.</p>
+                    <p class="contact-card__value">Phòng sinh hoạt CLB, khu giảng đường, [Tên Trường Đại học]</p>
+                </article>
+            </li>
+        </ul>
+
+        <section class="contact-social" aria-labelledby="social-title">
+            <h2 id="social-title">Mạng xã hội</h2>
+            <ul class="chip-list">
+                <li><a class="chip" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook (tab mới)</a></li>
+            </ul>
+        </section>
+        <!-- VUNG:ds kết thúc -->
+    </div>
+</main>
+
+<footer class="site-footer on-dark">
+    <div class="container site-footer__grid">
+        <div class="site-footer__about">
+            <a class="brand" href="home.html">
+                <img src="images/logo-mark.svg" alt="" width="40" height="40">
+                <span class="brand__name">Moot Court Club</span>
+            </a>
+            <p>Môi trường học thuật dành cho sinh viên thực hành tranh tụng, nghiên cứu án lệ và phát triển kỹ năng hành nghề luật.</p>
+        </div>
+        <div class="site-footer__contact">
+            <h2 class="site-footer__title">Liên hệ</h2>
+            <address>
+                <ul>
+                    <li><span class="site-footer__label">Email</span><a href="mailto:contact@mootcourtclub.example">contact@mootcourtclub.example</a></li>
+                    <li><span class="site-footer__label">Facebook</span><a href="contact.html">Moot Court Club</a></li>
+                    <li><span class="site-footer__label">Địa chỉ</span>Phòng sinh hoạt CLB, khu giảng đường, [Tên Trường Đại học]</li>
+                </ul>
+            </address>
+        </div>
+        <nav class="site-footer__nav" aria-label="Điều hướng chân trang">
+            <h2 class="site-footer__title">Khám phá</h2>
+            <ul>
+                <li><a href="about.html">Về chúng tôi</a></li>
+                <li><a href="article_list.html">Tin tức</a></li>
+                <li><a href="contact.html">Liên hệ</a></li>
+            </ul>
+        </nav>
+    </div>
+    <div class="site-footer__legal">
+        <p class="container">Bản quyền thuộc về Câu lạc bộ Phiên tòa Giả định (Moot Court Club), [Tên Trường Đại học].</p>
+    </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
