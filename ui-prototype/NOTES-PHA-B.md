@@ -4,6 +4,21 @@ Gom các vấn đề Dev Frontend phát hiện khi dựng giao diện tĩnh (Pha
 
 Cập nhật lần cuối: 29/11/2026.
 
+## Tóm tắt cho Lead
+
+Mười mục cần quyết định sớm, xếp theo ưu tiên (mục trên cần trước). Mã trong ngoặc trỏ tới dòng chi tiết ở các bảng bên dưới.
+
+1. **Dữ liệu cho trang public** (Dev Public, trước Task 3.1–3.2): chốt trường của card, `initials`, biến `activeMenu` và `clubInfo`. (P5, B4, P9, P10)
+2. **Trình soạn thảo Quill** (Lead, trước Task 4.3): chốt phiên bản, cách lấy HTML và thanh công cụ, nếu không danh sách chấm có thể thành danh sách số (chưa thử thực tế). (E1–E3)
+3. **Phân trang và lọc** (Dev Public, trước Task 3.3–3.4): chốt tên trường `PageResponse`, cách ghép lọc trên URL và giữ tham số khi chuyển trang. (P7, P11)
+4. **Tác giả bài viết** (Lead, trước Task 3.5): SRS 3.2.2 có nhắc, FR-02.04 không có; giao diện đang không hiện. (P19)
+5. **Form bình luận** (Dev Public, trước Task 5.1): xác nhận tên trường `authorName`, `authorEmail`, `content` và honeypot `website`. (P13)
+6. **Giải nổi bật** (Lead, trước Task 4.5): duyệt thêm cột `is_featured` hay bỏ nhãn. (B6)
+7. **Giới hạn banner** (Lead và Dev Public, trước Task 4.4): tiêu đề khoảng 40 ký tự, phụ đề khoảng 130, ảnh 16:9. (B1, B2)
+8. **Trang lỗi** (Dev Public, trước Task 6.1): header và footer tĩnh không truy vấn CSDL, đường dẫn tài nguyên tính từ gốc. (P20, P21)
+9. **Quy tắc nhóm** (Lead, trước Pha B): ghi quyết định 29/11 vào `Rule.md` và `TeamPlan.md`; mục 3.3 vẫn ghi chỉ thêm thẻ bọc và `class`. (L2)
+10. **File dùng chung** (Lead và Dev Public, trước khi sửa `header.html`, `footer.html`): chốt ai sửa trước và thứ tự merge. (P8)
+
 ## 1. Backend
 
 | # | Vấn đề | Trang liên quan | Đề xuất |
@@ -13,10 +28,8 @@ Cập nhật lần cuối: 29/11/2026.
 | B3 | Bảng `banners` không có trường nhãn nút. Giao diện viết cố định "Xem chi tiết" và chỉ hiện nút khi có `target_url`. | `home.html` | Giữ như hiện tại. Nếu muốn nhãn riêng thì Lead duyệt thêm cột mới. |
 | B4 | Thành viên thiếu ảnh hiện 2 chữ cái đầu của họ và tên (Lê Hoàng Nam là "LN"). Không nên tính chuỗi này trong template. | `members.html` | Dev Public thêm trường `initials` vào `ExecutiveMemberResponse`, tính ở Service (Task 3.1). |
 | B5 | Ảnh thành viên hiển thị khung vuông 1:1; ảnh khác tỉ lệ bị cắt. `bio` không giới hạn độ dài trong CSDL. | `members.html`; form `/admin/members` (Task 4.5) | Ghi hướng dẫn tải ảnh vuông, đầu người ở giữa; giới hạn mô tả khoảng 200 ký tự. |
-
 | B6 | Giao diện có nhãn vàng "Giải nổi bật" nhưng bảng `achievements` không có cột đánh dấu. | `achievements.html`; form `/admin/achievements` (Task 4.5) | Lead thêm cột `is_featured` (thay đổi bổ sung). Chưa có cột thì Pha B không in nhãn. |
 | B7 | `achieved_year` là chuỗi tự do (tối đa 50 ký tự), khó nhóm và sắp xếp "mới nhất trước". | `achievements.html` (Task 3.1) | Service nhóm theo giá trị `achieved_year`, sắp giảm dần; form nên yêu cầu nhập năm 4 chữ số. |
-
 | B8 | SRS FR-01.05 yêu cầu "các liên kết mạng xã hội khác", nhưng `club_settings` chỉ có `contact_facebook`. | `contact.html`, footer | Nếu CLB có kênh khác, Lead thêm khóa cấu hình và ô nhập ở `/admin/settings`; chưa có thì chỉ hiện Facebook. |
 | B9 | Trang liên hệ không có form gửi tin nhắn (theo SRS FR-01.05). Thiếu một thông tin nào thì không in thẻ tương ứng. | `contact.html` (Task 3.2) | Dev Public đặt `th:if` cho từng thẻ; thiếu cả ba thì in `.empty-state`. |
 
@@ -59,10 +72,8 @@ File `DATABASE/DATABASE.sql` và ảnh mẫu trong `src/` (Lead).
 | P8 | `header.html` và `footer.html` cả hai người đều sửa. Pha B thêm thẻ bọc, nút menu, icon, logo (Lead đã duyệt). | mọi trang public | Báo trước khi sửa và chốt thứ tự merge. |
 | P9 | Menu cần `aria-current="page"` đúng trang. | mọi trang public | Thống nhất một biến (ví dụ `activeMenu`) do controller hoặc advice đưa vào model. |
 | P10 | Footer cần thông tin CLB động. | footer mọi trang public | Chốt tên biến do `PortalLayoutModelAdvice` (Task 3.2) đưa vào, ví dụ `clubInfo`. |
-
 | P11 | Bộ lọc có đường dẫn riêng (`/danh-muc/{slug}`, `/the/{slug}`, `?keyword=`), trong khi Service hỗ trợ lọc kết hợp. | `article_list.html` (Task 3.3, 3.4) | Chốt cách ghép lọc trên URL; link phân trang phải giữ nguyên `keyword`, danh mục, thẻ. |
 | P12 | Khi đang lọc, trang hiện một câu tóm tắt ("Kết quả cho từ khóa …"); không có kết quả thì hiện thông báo kèm link về `/tin-tuc` (FR-02.03). | `article_list.html` | Controller đưa `keyword`, tên danh mục, tên thẻ vào model; in bằng `th:text`. |
-
 | P13 | Tên trường của form bình luận chưa chốt vì `CommentCreateRequest` chưa có. Giao diện dùng `authorName`, `authorEmail`, `content`; honeypot tên `website`. | `article_detail.html` (Task 5.1) | Dev Public dùng đúng các tên này hoặc báo tên khác trước Pha B. Honeypot có giá trị thì từ chối (`E205`). |
 | P14 | Nội dung bình luận giữ xuống dòng bằng CSS `white-space: pre-line`. | `article_detail.html` | In bằng `th:text` ngay trong thẻ `.comment__content`, không chèn xuống dòng hay thụt lề thừa trong template. |
 | P15 | Thông báo `S201`, `E204` hiển thị ở vùng flash trong header; lỗi từng trường nằm trong form. | `article_detail.html` | Dùng flash PRG có sẵn; lỗi trường in `<span class="field__error">` ngay sau ô nhập, form cần giữ lại dữ liệu đã nhập. |
@@ -70,9 +81,7 @@ File `DATABASE/DATABASE.sql` và ảnh mẫu trong `src/` (Lead).
 | P17 | Link chia sẻ Facebook và `og:image` cần địa chỉ tuyệt đối của bài viết. | `article_detail.html` (Task 3.5) | Controller đưa URL đầy đủ của bài và ảnh vào model. |
 | P18 | Không có bài liên quan, không có thẻ hoặc không có ảnh bìa. | `article_detail.html` | Dùng `th:if` để ẩn cả khối "Bài liên quan", khối "Thẻ" và `.article-cover`. |
 | P19 | SRS mục 3.2.2 nhắc hiển thị tác giả, nhưng FR-02.04 và `ArticleDetailResponse` (Task 3.5) không có. Giao diện đang không hiện tác giả. | `article_detail.html` | Lead chốt; nếu hiện thì thêm trường tên tác giả vào DTO. |
-
 | P20 | Trang lỗi hiện ở mọi đường dẫn, kể cả đường dẫn nhiều cấp, nên CSS, JS, ảnh và link phải là đường dẫn từ gốc. | `error/404.html`, `error/500.html` (Task 6.1) | Dùng `th:href="@{/...}"`, `th:src="@{/...}"`, `th:action="@{/tin-tuc}"`. |
-
 | P21 | Trang 500 đang có footer với thông tin CLB. Nếu footer lấy dữ liệu từ CSDL và lỗi do CSDL, trang lỗi cũng hỏng theo. | `error/500.html` (Task 6.1) | Trang 500 dùng header và footer tĩnh, không gọi `PortalLayoutModelAdvice` hay truy vấn nào; không in chi tiết lỗi (QA-11). |
 
 ## 5. Tài liệu và Git (Lead)
