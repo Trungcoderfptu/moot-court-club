@@ -123,7 +123,7 @@ Muc tieu: Khoa chat khu vuc `/admin/**` theo chuan bao mat SRS va xay dung tang 
 
 Muc tieu: Hien thi day du du lieu tu PostgreSQL cho Khach truy cap va kiem chung toan bo chuc nang doc, loc, tim kiem, phan trang, SEO.
 
-- [ ] **Task 3.1: [OWNER: PUBLIC] DTO & Service cho Trang chu va Thong tin Gioi thieu CLB (`FR-01.01` - `FR-01.05`)**
+- [x] **Task 3.1: [OWNER: PUBLIC] DTO & Service cho Trang chu va Thong tin Gioi thieu CLB (`FR-01.01` - `FR-01.05`) [DONE]**
   - Tao Response DTO trong `dto/portal/`: `BannerResponse`, `ExecutiveMemberResponse`, `AchievementResponse`, `ClubInfoResponse`, `ArticleCardResponse`.
   - Tao `service/portal/ClubInfoService.java`:
     - Lay toi da 5 banner `is_active = true` sap xep theo `display_order` (dung `PortalConstants.HOME_BANNER_LIMIT`).

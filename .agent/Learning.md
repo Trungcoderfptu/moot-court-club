@@ -143,3 +143,23 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - Bổ sung theo đối chiếu SRS: nút **Sao chép đường dẫn** một chạm (`FR-04.05`) trên `templates/admin/media_list.html` + `bindCopyButtons()` trong `main.js`; bắt `AppException` giữ nguyên dữ liệu form + đánh dấu `.is-invalid` đúng trường (`EI-05`) tại `AdminCategoryController` / `category_list.html` và `AdminTagController` / `tag_list.html`.
   - Bổ sung test trong `AdminMediaControllerTest` (`2/2`), `AdminCategoryControllerTest` (`3/3`), `AdminTagControllerTest` (`2/2`).
 - **Kiểm tra:** Toàn bộ **86/86** test pass (`BUILD SUCCESS`). *(Task `6.2` tiếp tục giữ mở chờ merge nhánh Dev Public để rà soát Đợt 2 trước khi đóng băng cho Frontend).*
+
+
+### 2026-11-29 — [PORTAL] Task 3.1: DTO & Service cho Trang chủ và Thông tin Giới thiệu CLB
+- **Thay đổi thực hiện:**
+  - Bổ sung 6 hằng số `KEY_CLUB_*` (`club_name`, `club_short_intro`, `about_us_html`, `contact_email`, `contact_facebook`, `contact_address`) và danh sách bất biến `ALL_CLUB_SETTING_KEYS` vào `src/main/java/com/mootcourtclub/web/util/PortalConstants.java`.
+  - Tạo 5 Response DTO trong `com.mootcourtclub.web.dto.portal`:
+    - `BannerResponse`: `id`, `title`, `subtitle`, `imageUrl`, `targetUrl`.
+    - `ExecutiveMemberResponse`: `id`, `fullName`, `roleTitle`, `term`, `avatarUrl`, `bio`.
+    - `AchievementResponse`: `id`, `title`, `achievedYear`, `description`, `imageUrl`.
+    - `ClubInfoResponse`: 6 trường thông tin CLB đóng gói từ `club_settings`.
+    - `ArticleCardResponse`: DTO dạng thẻ phục vụ lưới bài viết (`id`, `title`, `slug`, `summary`, `thumbnailUrl`, `categoryName`, `categorySlug`, `publishedAt`, `viewCount`).
+    - Tất cả DTO tuân thủ chuẩn Lombok (`@Getter`, `@Setter`, `@NoArgsConstructor`, `@AllArgsConstructor`, `@Builder`), hoàn toàn loại bỏ các trường nội bộ/quản trị (`displayOrder`, `isActive`, `isFeatured`).
+  - Tạo `service/portal/ClubInfoService.java`:
+    - Đánh dấu `@Service`, `@RequiredArgsConstructor`, `@Transactional(readOnly = true)`.
+    - Tuân thủ nghiêm ngặt nguyên tắc Đơn trách nhiệm (SRP), chỉ phụ trách 4 nhóm dữ liệu giới thiệu CLB (không inject `ArticleRepository`).
+    - Cung cấp đúng 4 phương thức public: `getActiveBanners()` (tối đa 5 banner active từ repository), `getActiveMembers()` (thành viên BCN active theo display_order), `getAchievements()` (toàn bộ thành tựu mới nhất trước, có Javadoc lưu ý so sánh chuỗi `achievedYear`), `getClubInfo()` (gom 6 khóa qua vòng lặp an toàn `Objects.requireNonNullElse(settings.get(key), "")`, bảo toàn HTML và fallback chuỗi rỗng khi thiếu/null).
+  - Tạo bộ Unit Test cô lập `src/test/java/com/mootcourtclub/web/service/portal/ClubInfoServiceTest.java` (8/8 test case phủ 4 phương thức, kiểm tra chi tiết giá trị từng trường và thứ tự trả về).
+- **Kiểm tra thực tế:**
+  - `ClubInfoServiceTest`: **8/8** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **94/94** test pass (`BUILD SUCCESS`).
