@@ -298,8 +298,33 @@ Task 5.1 – Bình luận
 - [ ] Điền trường honeypot bằng DevTools rồi gửi: báo lỗi E205.
 Task 3.x – Cổng tin tức
 - [ ] F5 nhiều lần trên trang bài viết: lượt xem không tăng; cửa sổ ẩn danh: tăng thêm 1.
-- [ ] /tin-tuc?page=abc: xem trang trả về (liên quan Task 6.1).
+- [x] /tin-tuc?page=abc: xem trang trả về (liên quan Task 6.1 - đề xuất Lead bắt TypeMismatch trả 400).
 - [ ] Tìm với từ khóa "_": ra "Không tìm thấy bài viết nào phù hợp".
 Khi deploy
 - [ ] Nhắc Lead bật server.forward-headers-strategy (IP thật cho rate-limit, URL chia sẻ, og:image).
+
+
+### 2026-11-30 — [PORTAL] Task 6.1: Trang báo lỗi thân thiện 404 & 500 (HTML thô sơ - QA-11)
+- **Thay đổi thực hiện:**
+  - Cập nhật `src/main/resources/templates/error/404.html` và tạo mới `src/main/resources/templates/error/500.html`:
+    - Thiết kế dưới dạng **HTML độc lập (Standalone)**: Tự chứa thẻ `<head>`, thẻ meta viewport, liên kết `<link rel="stylesheet" th:href="@{/css/global.css}">`, thẻ ngữ nghĩa `<main>`, `<h1>`, `<p>`, `<a>`. Không kế thừa layout fragment (`public_layout.html`) nhằm triệt tiêu 100% rủi ro lỗi lặp lồng nhau (cascading failure) khi header/footer bị thiếu dữ liệu lúc sập hệ thống hoặc thiếu context.
+    - Xử lý **null-safe tuyệt đối 100%** khi request đi qua `BasicErrorController` của Spring Boot (ví dụ truy cập `/url-khong-ton-tai` ngoài Controller):
+      - Mã trạng thái: Dùng toán tử Elvis `${(statusCode ?: (status ?: 404)) + ' - Không tìm thấy trang'}` và `${(statusCode ?: (status ?: 500)) + ' - Lỗi máy chủ nội bộ'}`.
+      - Nội dung thông báo: `${errorMessage ?: 'Nội dung yêu cầu không tồn tại hoặc đã được di chuyển.'}` và `${errorMessage ?: 'Hệ thống đang gặp sự cố tạm thời. Vui lòng thử lại sau.'}`.
+      - Tuyệt đối không phụ thuộc vào `clubInfo` (tránh `NullPointerException` khi `PortalLayoutModelAdvice` không được kích hoạt ngoài Controller portal).
+    - Điều hướng thân thiện: `404.html` có liên kết quay về Trang chủ (`/`); `500.html` có đồng thời 2 liên kết quay về Trang chủ (`/`) và *"Liên hệ Ban quản trị"* (`/lien-he`).
+  - Cập nhật & Bổ sung Unit / MockMvc Tests (3 test case mới, nâng tổng số test lên 151):
+    - `FragmentTemplateTest.java`: Thêm 2 test case `error404_shouldRenderWithVariablesAndFallbackSafely` và `error500_shouldRenderWithVariablesAndFallbackSafely`, kiểm thử render thuần cả 2 nhánh (khi có model attributes và khi context hoàn toàn rỗng).
+    - `PublicArticleControllerTest.java`: Thêm test case `articleList_whenDatabaseErrorOccurs_shouldReturn500View` giả lập ngoại lệ CSDL `DataAccessResourceFailureException` để xác nhận `GlobalViewExceptionHandler` bắt lỗi và trả về view `error/500` kèm status 500.
+- **Kết quả rà soát cấu hình `application.properties` & DevTools:**
+  - `server.error.whitelabel.enabled=false`: Đang có hiệu lực 100% (DevTools không can thiệp).
+  - `server.error.include-stacktrace=never` và `server.error.include-message=never`: Đang có hiệu lực 100%. Mặc dù `spring-boot-devtools` có thuộc tính mặc định `ALWAYS`, nhưng do `application.properties` đã khai báo tường minh nên nó có độ ưu tiên cao hơn và ghi đè hoàn toàn giá trị của DevTools (Property Source Precedence).
+- **Đề xuất gửi Lead:**
+  - Đối với URL có tham số sai kiểu như `/tin-tuc?page=abc`, hiện tại Spring ném `MethodArgumentTypeMismatchException` rơi vào `@ExceptionHandler(Exception.class)` của `GlobalViewExceptionHandler` và trả về mã 500. Đề xuất Lead bổ sung `@ExceptionHandler(MethodArgumentTypeMismatchException.class)` trong `GlobalViewExceptionHandler` để chuyển hướng hoặc trả về HTTP status 400 Bad Request (hoặc 404 thân thiện) thay vì 500.
+  - Tùy chọn: Lead có thể cân nhắc thêm `spring.devtools.add-properties=false` vào `application.properties` nếu muốn tắt hoàn toàn các property ngầm của DevTools.
+- **Kiểm tra thực tế:**
+  - `FragmentTemplateTest`: **6/6** test pass.
+  - `PublicArticleControllerTest`: **10/10** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **151/151** test pass (`BUILD SUCCESS`).
+
 

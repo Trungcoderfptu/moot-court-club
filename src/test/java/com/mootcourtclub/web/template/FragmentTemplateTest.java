@@ -137,4 +137,44 @@ class FragmentTemplateTest {
         assertTrue(headerHtml.contains("role=\"search\""));
         assertTrue(footerHtml.contains("Moot Court Club"));
     }
+
+    @Test
+    void error404_shouldRenderWithVariablesAndFallbackSafely() {
+        WebContext ctx = newWebContext();
+        ctx.setVariable("statusCode", 404);
+        ctx.setVariable("errorMessage", "Nội dung yêu cầu không tìm thấy");
+
+        String htmlWithVars = templateEngine.process("error/404", ctx);
+        assertTrue(htmlWithVars.contains("404 - Không tìm thấy trang"));
+        assertTrue(htmlWithVars.contains("Nội dung yêu cầu không tìm thấy"));
+        assertTrue(htmlWithVars.contains("/css/global.css"));
+        assertTrue(htmlWithVars.contains("Quay về Trang chủ"));
+
+        // Fallback an toàn khi context rỗng (ví dụ BasicErrorController)
+        String htmlEmpty = templateEngine.process("error/404", newWebContext());
+        assertTrue(htmlEmpty.contains("404 - Không tìm thấy trang"));
+        assertTrue(htmlEmpty.contains("Nội dung yêu cầu không tồn tại hoặc đã được di chuyển."));
+        assertTrue(htmlEmpty.contains("Quay về Trang chủ"));
+    }
+
+    @Test
+    void error500_shouldRenderWithVariablesAndFallbackSafely() {
+        WebContext ctx = newWebContext();
+        ctx.setVariable("statusCode", 500);
+        ctx.setVariable("errorMessage", "Sự cố máy chủ không mong muốn");
+
+        String htmlWithVars = templateEngine.process("error/500", ctx);
+        assertTrue(htmlWithVars.contains("500 - Lỗi máy chủ nội bộ"));
+        assertTrue(htmlWithVars.contains("Sự cố máy chủ không mong muốn"));
+        assertTrue(htmlWithVars.contains("/css/global.css"));
+        assertTrue(htmlWithVars.contains("Quay về Trang chủ"));
+        assertTrue(htmlWithVars.contains("/lien-he"));
+
+        // Fallback an toàn khi context rỗng
+        String htmlEmpty = templateEngine.process("error/500", newWebContext());
+        assertTrue(htmlEmpty.contains("500 - Lỗi máy chủ nội bộ"));
+        assertTrue(htmlEmpty.contains("Hệ thống đang gặp sự cố tạm thời. Vui lòng thử lại sau."));
+        assertTrue(htmlEmpty.contains("Quay về Trang chủ"));
+        assertTrue(htmlEmpty.contains("/lien-he"));
+    }
 }

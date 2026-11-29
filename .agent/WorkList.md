@@ -236,7 +236,7 @@ Muc tieu: Hoan thien tinh nang binh luan co chong spam va quy trinh kiem duyet k
 
 Muc tieu: Dam bao toan bo he thong chay dung 100% nghiep vu va tuan thu tuyet doi `Rule.md` truoc khi chuyen sang lam dep giao dien.
 
-- [ ] **Task 6.1: [OWNER: PUBLIC] Trang bao loi than thien 404 & 500 (HTML tho so - `QA-11`)**
+- [x] **Task 6.1: [OWNER: PUBLIC] Trang bao loi than thien 404 & 500 (HTML tho so - `QA-11`) [DONE]**
   - Tao `templates/error/404.html` va `templates/error/500.html` bang Tieng Viet kem lien ket quay ve Trang chu `/` (khop view name `error/404`, `error/500` trong `exception/GlobalViewExceptionHandler.java`).
   - Xac nhan `application.properties` da tat hien thi stack trace/whitelabel error page de khong lo thong tin ky thuat ra trinh duyet.
 

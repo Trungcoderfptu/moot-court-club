@@ -352,4 +352,17 @@ class PublicArticleControllerTest {
                 .andExpect(view().name("error/404"))
                 .andExpect(content().string(containsString("Bài viết bạn tìm kiếm không tồn tại hoặc chưa được xuất bản.")));
     }
+
+    @Test
+    void articleList_whenDatabaseErrorOccurs_shouldReturn500View() throws Exception {
+        when(articlePublicService.getArticlePage(isNull(), isNull(), isNull(), eq(0), anyInt()))
+                .thenThrow(new org.springframework.dao.DataAccessResourceFailureException("Simulated DB connection error"));
+
+        mockMvc.perform(get("/tin-tuc"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(view().name("error/500"))
+                .andExpect(content().string(containsString("500 - Lỗi máy chủ nội bộ")))
+                .andExpect(content().string(containsString("Quay về Trang chủ")))
+                .andExpect(content().string(containsString("/lien-he")));
+    }
 }
