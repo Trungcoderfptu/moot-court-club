@@ -163,3 +163,21 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
 - **Kiểm tra thực tế:**
   - `ClubInfoServiceTest`: **8/8** test pass.
   - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **94/94** test pass (`BUILD SUCCESS`).
+
+
+### 2026-11-29 — [PORTAL] Task 3.2: Controller & View thô sơ cho Trang chủ và 4 trang Giới thiệu
+- **Thay đổi thực hiện:**
+  - Tạo `PortalLayoutModelAdvice.java` (`@ControllerAdvice(basePackages = "com.mootcourtclub.web.controller.view.portal")`) dùng `ObjectProvider<ClubInfoService>` để nạp `@ModelAttribute("clubInfo")` cho toàn bộ View public, tự động cô lập tránh làm ảnh hưởng các test slice của admin.
+  - Tạo `PublicClubController.java` (`@Controller`, `@RequiredArgsConstructor`) điều phối 5 route public:
+    - `GET /` -> `public/home` (truyền `banners`, giới thiệu ngắn, placeholder tin tức chờ Task 3.3).
+    - `GET /ve-chung-toi` -> `public/about` (sử dụng `clubInfo.aboutUsHtml`).
+    - `GET /ban-chu-nhiem` -> `public/members` (truyền `members` ban chủ nhiệm).
+    - `GET /thanh-tuu` -> `public/achievements` (truyền `achievements` thành tựu).
+    - `GET /lien-he` -> `public/contact` (hiển thị email `mailto:`, Fanpage Facebook, địa chỉ CLB; 100% không có form gửi tin).
+  - Không import bất kỳ `Entity` hay `Repository` nào trong Controller; không hardcode tiếng Việt trong mã Java; tiêu đề trang `pageTitle` được định nghĩa trực tiếp trên từng file HTML qua cú pháp kế thừa fragment `layout('...', ...)`.
+  - Tạo 5 template HTML thô sơ trong `src/main/resources/templates/public/` (`home.html`, `about.html`, `members.html`, `achievements.html`, `contact.html`) kế thừa `public_layout.html`. Đảm bảo 0% CSS/JS inline; sử dụng `th:if="${!#strings.isEmpty(...)}"` cho email, facebook, địa chỉ và banner subtitle/targetUrl; dùng `th:utext` duy nhất cho `aboutUsHtml`; các trường còn lại dùng `th:text`.
+  - Tạo bộ kiểm thử MockMvc `PublicClubControllerTest.java` (5/5 test case phủ đủ 5 route, dùng Jsoup selector kiểm tra vùng nội dung `/lien-he` tuyệt đối không chứa form).
+- **Kiểm tra thực tế:**
+  - `PublicClubControllerTest`: **5/5** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **99/99** test pass (`BUILD SUCCESS`).
+  - Kiểm thử toàn diện kể cả kiểm thử tích hợp DB thực tế (`MootCourtClubApplicationTests.contextLoads`): **100/100** test pass.

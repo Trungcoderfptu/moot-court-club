@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/public_layout :: layout('Trang chủ', ${!#strings.isEmpty(clubInfo?.clubShortIntro) ? clubInfo.clubShortIntro : ''}, null, ~{::section})}">
+<body>
+<section>
+    <header>
+        <h1>Trang chủ</h1>
+    </header>
+
+    <section aria-label="Banner trang chủ">
+        <h2>Tiêu điểm hoạt động</h2>
+        <p th:if="${#lists.isEmpty(banners)}">Hiện chưa có banner hiển thị.</p>
+        <ul th:unless="${#lists.isEmpty(banners)}">
+            <li th:each="banner : ${banners}">
+                <img th:if="${!#strings.isEmpty(banner.imageUrl)}" th:src="${banner.imageUrl}" th:alt="${banner.title}">
+                <h3 th:text="${banner.title}">Tiêu đề banner</h3>
+                <p th:if="${!#strings.isEmpty(banner.subtitle)}" th:text="${banner.subtitle}">Phụ đề banner</p>
+                <a th:if="${!#strings.isEmpty(banner.targetUrl)}" th:href="${banner.targetUrl}">Xem chi tiết</a>
+            </li>
+        </ul>
+    </section>
+
+    <section aria-label="Giới thiệu câu lạc bộ">
+        <h2>Giới thiệu Câu lạc bộ</h2>
+        <p th:if="${!#strings.isEmpty(clubInfo?.clubShortIntro)}" th:text="${clubInfo.clubShortIntro}">Đoạn giới thiệu ngắn về câu lạc bộ.</p>
+        <p th:if="${#strings.isEmpty(clubInfo?.clubShortIntro)}">Thông tin giới thiệu câu lạc bộ đang được cập nhật.</p>
+        <a th:href="@{/ve-chung-toi}">Tìm hiểu thêm về chúng tôi</a>
+    </section>
+
+    <section aria-label="Tin tức nổi bật">
+        <h2>Tin tức nổi bật</h2>
+        <p>Khu vực tin tức nổi bật sẽ được kết nối dữ liệu ở Task 3.3.</p>
+    </section>
+
+    <section aria-label="Tin tức mới nhất">
+        <h2>Tin tức mới nhất</h2>
+        <p>Khu vực tin tức mới nhất sẽ được kết nối dữ liệu ở Task 3.3.</p>
+        <a th:href="@{/tin-tuc}">Xem tất cả tin tức</a>
+    </section>
+</section>
+</body>
+</html>

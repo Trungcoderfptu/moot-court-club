@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/public_layout :: layout('Ban chủ nhiệm', null, null, ~{::section})}">
+<body>
+<section>
+    <nav aria-label="Breadcrumb">
+        <ol>
+            <li><a th:href="@{/}">Trang chủ</a></li>
+            <li aria-current="page">Ban chủ nhiệm</li>
+        </ol>
+    </nav>
+
+    <header>
+        <h1>Ban chủ nhiệm</h1>
+        <p>Đội ngũ điều hành và ban chuyên môn của câu lạc bộ.</p>
+    </header>
+
+    <p th:if="${#lists.isEmpty(members)}">Hiện chưa có thông tin thành viên ban chủ nhiệm.</p>
+    <ul th:unless="${#lists.isEmpty(members)}">
+        <li th:each="member : ${members}">
+            <img th:if="${!#strings.isEmpty(member.avatarUrl)}" th:src="${member.avatarUrl}" th:alt="${member.fullName}">
+            <h2 th:text="${member.fullName}">Họ và tên</h2>
+            <p th:text="${member.roleTitle}">Chức vụ</p>
+            <p th:text="${'Nhiệm kỳ: ' + member.term}">Nhiệm kỳ</p>
+            <p th:if="${!#strings.isEmpty(member.bio)}" th:text="${member.bio}">Tiểu sử</p>
+        </li>
+    </ul>
+</section>
+</body>
+</html>

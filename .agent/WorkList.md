@@ -131,7 +131,7 @@ Muc tieu: Hien thi day du du lieu tu PostgreSQL cho Khach truy cap va kiem chung
     - Lay danh sach Thanh tuu sap xep moi nhat truoc.
     - Doc va gom nhom cac khoa tu `ClubSetting` (`club_name`, `club_short_intro`, `about_us_html`, `contact_email`, `contact_facebook`, `contact_address`).
 
-- [ ] **Task 3.2: [OWNER: PUBLIC] Controller & View tho so cho Trang chu va 4 trang Gioi thieu (`FR-01.01` - `FR-01.05`)**
+- [x] **Task 3.2: [OWNER: PUBLIC] Controller & View tho so cho Trang chu va 4 trang Gioi thieu (`FR-01.01` - `FR-01.05`) [DONE]**
   - Tao `controller/view/portal/PublicClubController.java`: xu ly `/`, `/ve-chung-toi`, `/ban-chu-nhiem`, `/thanh-tuu`, `/lien-he` (tuyet doi khong import Entity/Repository).
   - Tao `controller/view/portal/PortalLayoutModelAdvice.java` (`@ControllerAdvice(basePackages = "com.mootcourtclub.web.controller.view.portal")`) de tu dong do thong tin CLB vao `templates/fragments/header.html` va `footer.html`.
   - Tao cac View HTML tho so trong `templates/public/` (ke thua `templates/fragments/public_layout.html`):
