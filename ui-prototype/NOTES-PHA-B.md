@@ -63,6 +63,14 @@ File `DATABASE/DATABASE.sql` và ảnh mẫu trong `src/` (Lead).
 | P11 | Bộ lọc có đường dẫn riêng (`/danh-muc/{slug}`, `/the/{slug}`, `?keyword=`), trong khi Service hỗ trợ lọc kết hợp. | `article_list.html` (Task 3.3, 3.4) | Chốt cách ghép lọc trên URL; link phân trang phải giữ nguyên `keyword`, danh mục, thẻ. |
 | P12 | Khi đang lọc, trang hiện một câu tóm tắt ("Kết quả cho từ khóa …"); không có kết quả thì hiện thông báo kèm link về `/tin-tuc` (FR-02.03). | `article_list.html` | Controller đưa `keyword`, tên danh mục, tên thẻ vào model; in bằng `th:text`. |
 
+| P13 | Tên trường của form bình luận chưa chốt vì `CommentCreateRequest` chưa có. Giao diện dùng `authorName`, `authorEmail`, `content`; honeypot tên `website`. | `article_detail.html` (Task 5.1) | Dev Public dùng đúng các tên này hoặc báo tên khác trước Pha B. Honeypot có giá trị thì từ chối (`E205`). |
+| P14 | Nội dung bình luận giữ xuống dòng bằng CSS `white-space: pre-line`. | `article_detail.html` | In bằng `th:text` ngay trong thẻ `.comment__content`, không chèn xuống dòng hay thụt lề thừa trong template. |
+| P15 | Thông báo `S201`, `E204` hiển thị ở vùng flash trong header; lỗi từng trường nằm trong form. | `article_detail.html` | Dùng flash PRG có sẵn; lỗi trường in `<span class="field__error">` ngay sau ô nhập, form cần giữ lại dữ liệu đã nhập. |
+| P16 | Nút sao chép link dùng `data-copy-link`, `data-copy-success`, `data-copy-error` (không dùng `data-toast-message`); trang cần phần tử `.toast`. Trình duyệt chỉ cho sao chép trên HTTPS hoặc localhost. | `article_detail.html` | Thêm ba thuộc tính và `.toast` vào template; triển khai thật phải dùng HTTPS (Task 7.5). |
+| P17 | Link chia sẻ Facebook và `og:image` cần địa chỉ tuyệt đối của bài viết. | `article_detail.html` (Task 3.5) | Controller đưa URL đầy đủ của bài và ảnh vào model. |
+| P18 | Không có bài liên quan, không có thẻ hoặc không có ảnh bìa. | `article_detail.html` | Dùng `th:if` để ẩn cả khối "Bài liên quan", khối "Thẻ" và `.article-cover`. |
+| P19 | SRS mục 3.2.2 nhắc hiển thị tác giả, nhưng FR-02.04 và `ArticleDetailResponse` (Task 3.5) không có. Giao diện đang không hiện tác giả. | `article_detail.html` | Lead chốt; nếu hiện thì thêm trường tên tác giả vào DTO. |
+
 ## 5. Tài liệu và Git (Lead)
 
 | # | Vấn đề | Trang liên quan | Đề xuất |

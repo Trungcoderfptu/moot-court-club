@@ -197,7 +197,8 @@ html:has(.site-header.is-open) {
     background: var(--color-action-soft);
 }
 
-.site-nav a[aria-current="page"] {
+/* "page": đúng trang; "true": đang ở trang con của mục này */
+.site-nav a[aria-current] {
     border-left-color: var(--color-action);
     color: var(--color-action);
     font-weight: var(--weight-semibold);
@@ -273,7 +274,7 @@ html:has(.site-header.is-open) {
         white-space: nowrap;
     }
 
-    .site-nav a[aria-current="page"] {
+    .site-nav a[aria-current] {
         border-bottom-color: var(--color-action);
     }
 

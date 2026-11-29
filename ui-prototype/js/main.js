@@ -2,6 +2,7 @@
 (function () {
     var DESKTOP_QUERY = "(min-width: 75em)";
     var DEFAULT_TOAST_DURATION = 5000;
+    var appToast = null;
 
     function initMainApp() {
         if (window.__appInitialized) {
@@ -12,6 +13,8 @@
         initNavToggle();
         initModal();
         initToast();
+        initCopyLink();
+        initSubmitState();
     }
 
     /* ---------- Menu dien thoai ---------- */
@@ -141,13 +144,13 @@
         if (!element) {
             return;
         }
-        var toast = {
+        appToast = {
             element: element,
             message: element.querySelector(".toast__message"),
             duration: Number(element.getAttribute("data-toast-duration")) || DEFAULT_TOAST_DURATION,
             timer: null
         };
-        bindToastEvents(toast);
+        bindToastEvents(appToast);
     }
 
     function bindToastEvents(toast) {
@@ -191,6 +194,71 @@
         window.clearTimeout(toast.timer);
         toast.element.classList.remove("is-open");
         toast.message.textContent = "";
+    }
+
+    /* ---------- Sao chep lien ket: thong bao lay tu data-copy-success va data-copy-error ---------- */
+
+    function initCopyLink() {
+        document.addEventListener("click", function (event) {
+            var button = event.target.closest("[data-copy-link]");
+            if (button) {
+                copyPageLink(button);
+            }
+        });
+    }
+
+    function copyPageLink(button) {
+        writeClipboard(window.location.href).then(function () {
+            notify(button.getAttribute("data-copy-success"));
+        }, function () {
+            notify(button.getAttribute("data-copy-error"));
+        });
+    }
+
+    /* Trinh duyet khong cho dung clipboard (vi du trang HTTP) thi tra ve loi */
+    function writeClipboard(text) {
+        if (!navigator.clipboard) {
+            return Promise.reject(new Error("clipboard unavailable"));
+        }
+        return navigator.clipboard.writeText(text);
+    }
+
+    function notify(text) {
+        if (appToast && text) {
+            showToast(appToast, text);
+        }
+    }
+
+    /* ---------- Trang thai dang gui cho form co data-submit-state ---------- */
+
+    function initSubmitState() {
+        document.addEventListener("submit", function (event) {
+            if (!event.defaultPrevented && event.target.matches("form[data-submit-state]")) {
+                setSubmitting(event.target.querySelector("[data-loading-text]"));
+            }
+        });
+        /* Quay lai bang nut Back thi trinh duyet giu nguyen trang, can mo khoa nut */
+        window.addEventListener("pageshow", restoreSubmitButtons);
+    }
+
+    function setSubmitting(button) {
+        if (!button) {
+            return;
+        }
+        button.setAttribute("data-idle-text", button.textContent);
+        button.textContent = button.getAttribute("data-loading-text");
+        button.setAttribute("aria-busy", "true");
+        button.disabled = true;
+    }
+
+    function restoreSubmitButtons() {
+        var buttons = document.querySelectorAll("[data-idle-text]");
+        Array.prototype.forEach.call(buttons, function (button) {
+            button.textContent = button.getAttribute("data-idle-text");
+            button.removeAttribute("data-idle-text");
+            button.removeAttribute("aria-busy");
+            button.disabled = false;
+        });
     }
 
     if (document.readyState === "loading") {

@@ -160,6 +160,31 @@
     }
 }
 
+/* ---------- Bài liên quan (tối đa 4), dùng cùng .grid ---------- */
+
+/* 1 cột; từ 768px 2 cột (số lẻ thì bài cuối giãn hàng); từ 1024px 4 cột */
+.grid--related {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.grid--related > * {
+    flex: 1 1 100%;
+    min-width: 0;
+}
+
+@media (min-width: 48em) {
+    .grid--related > * {
+        flex: 1 1 calc((100% - var(--grid-gap)) / 2);
+    }
+}
+
+@media (min-width: 64em) {
+    .grid--related > * {
+        flex: 0 0 calc((100% - 3 * var(--grid-gap)) / 4);
+    }
+}
+
 /* ---------- Danh sách chữ (tin phụ, thành tựu) ---------- */
 
 .entry-list {

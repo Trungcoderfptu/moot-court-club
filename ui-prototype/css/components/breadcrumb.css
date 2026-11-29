@@ -1,0 +1,49 @@
+/* Đường dẫn điều hướng. Nằm cùng mép với cột đọc của .prose-page. */
+
+.breadcrumb {
+    max-width: var(--prose-text, none);
+    margin: 0 auto var(--space-4);
+}
+
+.breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.breadcrumb li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    max-width: 100%;
+    line-height: var(--leading-meta);
+    overflow-wrap: anywhere;
+}
+
+.breadcrumb li:not(:last-child)::after {
+    content: "/";
+    content: "/" / "";
+    color: var(--color-text-muted);
+}
+
+.breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+}
+
+/* Trang hiện tại chỉ là chữ, tối đa 2 dòng để tiêu đề dài không đẩy nội dung xuống */
+.breadcrumb [aria-current="page"] {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-text-muted);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
