@@ -73,6 +73,8 @@ File `DATABASE/DATABASE.sql` và ảnh mẫu trong `src/` (Lead).
 
 | P20 | Trang lỗi hiện ở mọi đường dẫn, kể cả đường dẫn nhiều cấp, nên CSS, JS, ảnh và link phải là đường dẫn từ gốc. | `error/404.html`, `error/500.html` (Task 6.1) | Dùng `th:href="@{/...}"`, `th:src="@{/...}"`, `th:action="@{/tin-tuc}"`. |
 
+| P21 | Trang 500 đang có footer với thông tin CLB. Nếu footer lấy dữ liệu từ CSDL và lỗi do CSDL, trang lỗi cũng hỏng theo. | `error/500.html` (Task 6.1) | Trang 500 dùng header và footer tĩnh, không gọi `PortalLayoutModelAdvice` hay truy vấn nào; không in chi tiết lỗi (QA-11). |
+
 ## 5. Tài liệu và Git (Lead)
 
 | # | Vấn đề | Trang liên quan | Đề xuất |
