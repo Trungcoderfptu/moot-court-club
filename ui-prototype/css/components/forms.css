@@ -146,6 +146,39 @@ textarea.field__control {
     margin-bottom: 0;
 }
 
+/* Nhóm chip lọc có nhãn (danh mục, thẻ) */
+.filter-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+}
+
+.filter-group > * {
+    margin: 0;
+}
+
+.filter-group__label {
+    color: var(--color-heading);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-meta);
+}
+
+/* Khoảng cách quanh kết quả lọc */
+.filter-bar ~ .result-summary,
+.filter-bar ~ .result-grid,
+.filter-bar ~ .empty-state {
+    margin-top: var(--space-6);
+}
+
+.result-summary {
+    overflow-wrap: anywhere;
+}
+
+.result-pagination {
+    margin-top: var(--space-6);
+    margin-bottom: 0;
+}
+
 @media (min-width: 48em) {
     .filter-bar {
         padding: var(--space-5);

@@ -58,6 +58,7 @@
 }
 
 .chip-list > li {
+    min-width: 0;
     max-width: 100%;
 }
 
@@ -75,6 +76,7 @@
     font-weight: var(--weight-medium);
     line-height: var(--leading-meta);
     text-decoration: none;
+    overflow-wrap: anywhere;
 }
 
 .chip:active {

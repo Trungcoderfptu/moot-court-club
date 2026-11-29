@@ -60,6 +60,9 @@ File `DATABASE/DATABASE.sql` và ảnh mẫu trong `src/` (Lead).
 | P9 | Menu cần `aria-current="page"` đúng trang. | mọi trang public | Thống nhất một biến (ví dụ `activeMenu`) do controller hoặc advice đưa vào model. |
 | P10 | Footer cần thông tin CLB động. | footer mọi trang public | Chốt tên biến do `PortalLayoutModelAdvice` (Task 3.2) đưa vào, ví dụ `clubInfo`. |
 
+| P11 | Bộ lọc có đường dẫn riêng (`/danh-muc/{slug}`, `/the/{slug}`, `?keyword=`), trong khi Service hỗ trợ lọc kết hợp. | `article_list.html` (Task 3.3, 3.4) | Chốt cách ghép lọc trên URL; link phân trang phải giữ nguyên `keyword`, danh mục, thẻ. |
+| P12 | Khi đang lọc, trang hiện một câu tóm tắt ("Kết quả cho từ khóa …"); không có kết quả thì hiện thông báo kèm link về `/tin-tuc` (FR-02.03). | `article_list.html` | Controller đưa `keyword`, tên danh mục, tên thẻ vào model; in bằng `th:text`. |
+
 ## 5. Tài liệu và Git (Lead)
 
 | # | Vấn đề | Trang liên quan | Đề xuất |
