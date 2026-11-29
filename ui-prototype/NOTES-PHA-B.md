@@ -71,6 +71,8 @@ File `DATABASE/DATABASE.sql` và ảnh mẫu trong `src/` (Lead).
 | P18 | Không có bài liên quan, không có thẻ hoặc không có ảnh bìa. | `article_detail.html` | Dùng `th:if` để ẩn cả khối "Bài liên quan", khối "Thẻ" và `.article-cover`. |
 | P19 | SRS mục 3.2.2 nhắc hiển thị tác giả, nhưng FR-02.04 và `ArticleDetailResponse` (Task 3.5) không có. Giao diện đang không hiện tác giả. | `article_detail.html` | Lead chốt; nếu hiện thì thêm trường tên tác giả vào DTO. |
 
+| P20 | Trang lỗi hiện ở mọi đường dẫn, kể cả đường dẫn nhiều cấp, nên CSS, JS, ảnh và link phải là đường dẫn từ gốc. | `error/404.html`, `error/500.html` (Task 6.1) | Dùng `th:href="@{/...}"`, `th:src="@{/...}"`, `th:action="@{/tin-tuc}"`. |
+
 ## 5. Tài liệu và Git (Lead)
 
 | # | Vấn đề | Trang liên quan | Đề xuất |
