@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin_layout :: layout('Quản lý Ban chủ nhiệm', ~{::section})}">
+<body>
+<section>
+    <h1>Quản lý Ban chủ nhiệm</h1>
+
+    <div>
+        <a th:href="@{/admin/members/create}">Thêm thành viên mới</a>
+    </div>
+
+    <section aria-label="Danh sách thành viên Ban chủ nhiệm">
+        <h2>Danh sách thành viên</h2>
+        <p th:if="${#lists.isEmpty(members)}">Chưa có thành viên nào.</p>
+
+        <table th:if="${!#lists.isEmpty(members)}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Ảnh</th>
+                <th>Họ và tên</th>
+                <th>Chức danh / Vai trò</th>
+                <th>Nhiệm kỳ</th>
+                <th>Tiểu sử</th>
+                <th>Thứ tự</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${members}">
+                <td th:text="${item.id}"></td>
+                <td>
+                    <img th:if="${!#strings.isEmpty(item.avatarUrl)}"
+                         th:src="${item.avatarUrl}"
+                         th:alt="${item.fullName}"
+                         width="60">
+                    <span th:if="${#strings.isEmpty(item.avatarUrl)}">Chưa có ảnh</span>
+                </td>
+                <td><strong th:text="${item.fullName}"></strong></td>
+                <td th:text="${item.roleTitle}"></td>
+                <td th:text="${item.term}"></td>
+                <td th:text="${!#strings.isEmpty(item.bio) ? #strings.abbreviate(item.bio, 100) : '-'}"></td>
+                <td th:text="${item.displayOrder}"></td>
+                <td>
+                    <span th:text="${item.isActive ? 'Đang hoạt động' : 'Tạm ẩn'}"></span>
+                    <form th:action="@{/admin/members/{id}/toggle-status(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn thay đổi trạng thái của thành viên này?">
+                        <button type="submit" th:text="${item.isActive ? 'Tắt' : 'Bật'}">Tắt</button>
+                    </form>
+                </td>
+                <td>
+                    <a th:href="@{/admin/members/{id}/edit(id=${item.id})}">Sửa</a>
+                    <form th:action="@{/admin/members/{id}/delete(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn xóa thành viên này?">
+                        <button type="submit">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</body>
+</html>
