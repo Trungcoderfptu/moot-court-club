@@ -248,7 +248,14 @@
 
         <section aria-label="Tải nhanh ảnh mới">
             <h3>Tải nhanh ảnh mới</h3>
-            <input id="modal-media-file" type="file" accept=".jpg,.jpeg,.png,.webp">
+            <input id="modal-media-file"
+                   type="file"
+                   accept=".jpg,.jpeg,.png,.webp"
+                   aria-describedby="modal-media-status"
+                   data-max-size-bytes="5242880"
+                   data-msg-no-file="Vui lòng chọn một tệp ảnh để tải lên."
+                   data-msg-too-large="Dung lượng tệp hình ảnh không được vượt quá 5MB."
+                   data-msg-invalid-type="Chỉ chấp nhận tệp hình ảnh hợp lệ định dạng JPG, JPEG, PNG hoặc WEBP.">
             <button type="button" id="modal-media-upload-btn">Tải lên và sử dụng</button>
         </section>
 

@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.FlashMap;
 import org.springframework.web.servlet.FlashMapManager;
@@ -77,13 +78,16 @@ public class GlobalViewExceptionHandler {
         return renderErrorView(response, model, HttpStatus.BAD_REQUEST, resolvedMessage, VIEW_ERROR_500);
     }
 
-    @ExceptionHandler(NoResourceFoundException.class)
-    public String handleNotFound(
-            NoResourceFoundException ex,
+    @ExceptionHandler({NoResourceFoundException.class, MethodArgumentTypeMismatchException.class})
+    public String handleNotFoundOrTypeMismatch(
+            Exception ex,
             HttpServletRequest request,
             HttpServletResponse response,
             Model model
     ) {
+        if (ex instanceof MethodArgumentTypeMismatchException) {
+            log.warn("View invalid path/query argument at {}: {}", request.getRequestURI(), ex.getMessage());
+        }
         String resolvedMessage = resolveMessage(CommonConstants.E_RESOURCE_NOT_FOUND);
         return renderErrorView(response, model, HttpStatus.NOT_FOUND, resolvedMessage, VIEW_ERROR_404);
     }

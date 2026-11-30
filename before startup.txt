@@ -1,0 +1,529 @@
+================================================================================
+MOOT COURT CLUB WEBSITE & CMS — TÀI LIỆU TRƯỚC KHI KHỞI CHẠY (BEFORE STARTUP)
+================================================================================
+Dự án     : Moot Court Club Website & CMS
+Công nghệ : Java 17, Spring Boot 4.1.3, Thymeleaf, PostgreSQL 15+, Maven Wrapper
+Tài liệu  : Hướng dẫn Cài đặt DB, Deploy VPS, Upload ảnh, Sử dụng Web & Test Case
+
+================================================================================
+MỤC 1. HƯỚNG DẪN CÀI ĐẶT & KẾT NỐI CƠ SỞ DỮ LIỆU
+================================================================================
+
+1.1. Yêu cầu môi trường
+-----------------------
+- JDK 17 (thiết lập biến môi trường JAVA_HOME trỏ tới thư mục JDK 17).
+- PostgreSQL 15 trở lên (cài cục bộ trên máy/VPS hoặc dùng dịch vụ Cloud như Neon, Supabase).
+- Không cần cài Maven thủ công: dùng sẵn Maven Wrapper đi kèm mã nguồn
+  (mvnw.cmd trên Windows, ./mvnw trên Linux/macOS).
+
+1.2. Khởi tạo cấu trúc bảng và dữ liệu mẫu (DATABASE/DATABASE.sql)
+------------------------------------------------------------------
+- Lưu ý rất quan trọng:
+  Trong src/main/resources/application.properties đang cấu hình:
+      spring.jpa.hibernate.ddl-auto=validate
+  Nghĩa là ứng dụng KHÔNG tự tạo bảng khi khởi động. Bạn BẮT BUỘC phải chạy file
+  DATABASE/DATABASE.sql vào cơ sở dữ liệu TRƯỚC khi khởi chạy ứng dụng lần đầu.
+  Nếu thiếu bảng hoặc sai cột, ứng dụng sẽ dừng ngay lúc khởi động để đảm bảo an toàn dữ liệu.
+
+- Tệp DATABASE/DATABASE.sql tạo 11 bảng (`admin_users`, `categories`, `tags`, `articles`,
+  `article_tags`, `comments`, `media_files`, `banners`, `executive_members`, `achievements`,
+  `club_settings`) kèm dữ liệu mẫu. File KHÔNG chứa lệnh CREATE DATABASE hay \c nên chạy
+  được trực tiếp trên mọi SQL Editor.
+
+- Cách A — PostgreSQL cục bộ (Local):
+  1) Tạo database trống (ví dụ tên club_website_db):
+       psql -U postgres -c "CREATE DATABASE club_website_db;"
+  2) Nạp schema và dữ liệu mẫu:
+       psql -h localhost -p 5432 -U postgres -d club_website_db -v ON_ERROR_STOP=1 -f DATABASE/DATABASE.sql
+
+- Cách B — PostgreSQL Cloud (Neon / Supabase):
+  1) Tạo database/project mới trên Neon hoặc Supabase.
+  2) Mở SQL Editor trên trình duyệt, copy toàn bộ nội dung file DATABASE/DATABASE.sql
+     dán vào và nhấn Run/Execute.
+
+1.3. Cấu hình kết nối Cơ sở dữ liệu trong ứng dụng
+--------------------------------------------------
+Trong src/main/resources/application.properties, ứng dụng đọc thông tin theo thứ tự ưu tiên:
+  1) File src/main/resources/application-local.properties (nạp tự động qua
+     spring.config.import=optional:classpath:application-local.properties — dùng khi dev local).
+  2) Các biến môi trường hệ thống (khuyên dùng khi deploy VPS / Production):
+     - SPRING_DATASOURCE_URL      (mặc định: jdbc:postgresql://localhost:5432/club_website_db)
+     - SPRING_DATASOURCE_USERNAME (mặc định: postgres)
+     - SPRING_DATASOURCE_PASSWORD (mặc định: rỗng)
+
+Hướng dẫn thiết lập khi chạy Local:
+  1) Sao chép file mẫu:
+       Windows (PowerShell):
+         Copy-Item src/main/resources/application-local.properties.example src/main/resources/application-local.properties
+       Linux / macOS:
+         cp src/main/resources/application-local.properties.example src/main/resources/application-local.properties
+  2) Mở src/main/resources/application-local.properties và điền thông tin thật
+     (KHÔNG bao giờ commit file này lên Git — file đã nằm trong .gitignore):
+     - Ví dụ Local PostgreSQL:
+         spring.datasource.url=jdbc:postgresql://localhost:5432/club_website_db
+         spring.datasource.username=postgres
+         spring.datasource.password=MAT_KHAU_POSTGRES_CUA_BAN
+     - Ví dụ Neon PostgreSQL (dùng pooler endpoint kèm sslmode=require):
+         spring.datasource.url=jdbc:postgresql://<your-neon-pooler-host>/neondb?sslmode=require
+         spring.datasource.username=neondb_owner
+         spring.datasource.password=MAT_KHAU_NEON_CUA_BAN
+
+1.4. Khởi chạy lần đầu & Tài khoản Quản trị mặc định
+----------------------------------------------------
+- Khởi chạy trên Local:
+    Windows: .\mvnw.cmd spring-boot:run
+    Linux  : ./mvnw spring-boot:run
+- Mặc định web chạy tại: http://localhost:8080
+- Tài khoản quản trị khởi tạo sẵn từ DATABASE/DATABASE.sql:
+    Tên đăng nhập : admin
+    Email         : admin@mootcourtclub.edu.vn
+    Mật khẩu      : admin
+- Lưu ý cơ chế mật khẩu lần đầu:
+  DATABASE.sql lưu chuỗi thô 'admin'. Ngay lần khởi động đầu tiên, DataInitializer.java
+  sẽ tự động phát hiện và mã hóa chuỗi này sang chuẩn BCrypt (cost 10) rồi lưu lại vào
+  bảng admin_users.
+- KHUYẾN CÁO BẢO MẬT: Sau khi đăng nhập lần đầu tại /admin/login, hãy truy cập ngay
+  /admin/change-password để đổi mật khẩu mặc định 'admin' sang mật khẩu mạnh.
+
+
+================================================================================
+MỤC 2. HƯỚNG DẪN DEPLOY BẰNG VPS RIÊNG (LINUX UBUNTU/DEBIAN)
+================================================================================
+
+Kiến trúc khuyến nghị trên VPS:
+  [Internet HTTPS :443] ---> [Nginx Reverse Proxy] ---> [Spring Boot JAR 127.0.0.1:8080]
+                                                                 |
+                                                                 v
+                                                   [PostgreSQL 15+ (Local VPS hoặc Neon)]
+
+2.1. Chuẩn bị môi trường trên VPS
+---------------------------------
+1) Cài đặt Java 17, Nginx và Certbot (HTTPS):
+     sudo apt update
+     sudo apt install -y openjdk-17-jre-headless nginx certbot python3-certbot-nginx
+
+2) (Nếu cài PostgreSQL ngay trên VPS thay vì dùng Neon/Cloud DB):
+     sudo apt install -y postgresql postgresql-contrib
+     sudo -u postgres psql -c "CREATE USER mootcourt WITH PASSWORD 'MAT_KHAU_DB_MANH';"
+     sudo -u postgres psql -c "CREATE DATABASE club_website_db OWNER mootcourt;"
+   Sau đó nạp file schema:
+     PGPASSWORD='MAT_KHAU_DB_MANH' psql -h localhost -U mootcourt -d club_website_db -v ON_ERROR_STOP=1 -f DATABASE/DATABASE.sql
+
+3) Tạo user hệ điều hành riêng để chạy ứng dụng (không chạy bằng root):
+     sudo useradd --system --create-home --shell /usr/sbin/nologin mootcourt
+     sudo mkdir -p /opt/moot-court-club /etc/moot-court-club /var/lib/moot-court-club/uploads
+     sudo chown -R mootcourt:mootcourt /opt/moot-court-club /var/lib/moot-court-club
+
+2.2. Đóng gói file JAR & Tải lên VPS
+------------------------------------
+Trên máy phát triển (hoặc CI/CD):
+- Nếu máy build không chạy PostgreSQL test local, đóng gói bỏ qua MootCourtClubApplicationTests:
+    Windows: .\mvnw.cmd -B clean package "-Dtest=!MootCourtClubApplicationTests"
+    Linux  : ./mvnw -B clean package "-Dtest=!MootCourtClubApplicationTests"
+  (Hoặc chạy `-DskipTests` nếu đã test pass đầy đủ trước khi đóng gói).
+- Lưu ý: Đảm bảo KHÔNG tồn tại file src/main/resources/application-local.properties chứa
+  mật khẩu dev khi đóng gói JAR production, hoặc cấu hình biến môi trường trên VPS ghi đè toàn bộ.
+- Tải file JAR vừa build lên VPS:
+    scp target/moot-court-club-0.0.1-SNAPSHOT.jar root@<IP_VPS>:/opt/moot-court-club/app.jar
+  Trên VPS, phân quyền lại:
+    sudo chown mootcourt:mootcourt /opt/moot-court-club/app.jar
+
+2.3. Tạo file biến môi trường Production (/etc/moot-court-club/app.env)
+-----------------------------------------------------------------------
+Tạo file /etc/moot-court-club/app.env với quyền chỉ đọc cho user mootcourt:
+    sudo nano /etc/moot-court-club/app.env
+
+Nội dung mẫu (chọn chế độ lưu ảnh local hoặc cloudinary tùy Mục 3):
+    # --- Kết nối Database ---
+    SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/club_website_db
+    SPRING_DATASOURCE_USERNAME=mootcourt
+    SPRING_DATASOURCE_PASSWORD=MAT_KHAU_DB_MANH
+
+    # --- Lắng nghe nội bộ (chỉ nhận kết nối từ Nginx) ---
+    SERVER_ADDRESS=127.0.0.1
+    SERVER_PORT=8080
+
+    # --- BẮT BUỘC khi chạy sau Nginx HTTPS Reverse Proxy ---
+    # Giúp đọc đúng IP thật cho rate-limit bình luận và sinh đúng URL https:// cho thẻ SEO/OG
+    SERVER_FORWARD_HEADERS_STRATEGY=native
+    # Bảo vệ cookie JSESSIONID chỉ gửi qua HTTPS
+    SERVER_SERVLET_SESSION_COOKIE_SECURE=true
+
+    # --- Lưu trữ ảnh (chọn 'local' hoặc 'cloudinary') ---
+    APP_STORAGE_TYPE=local
+    APP_STORAGE_LOCAL_DIR=/var/lib/moot-court-club/uploads
+
+    # --- Điền thêm 3 dòng dưới NẾU APP_STORAGE_TYPE=cloudinary ---
+    # APP_CLOUDINARY_CLOUD_NAME=your_cloud_name
+    # APP_CLOUDINARY_API_KEY=your_api_key
+    # APP_CLOUDINARY_API_SECRET=your_api_secret
+
+Khóa quyền đọc file mật khẩu:
+    sudo chown root:mootcourt /etc/moot-court-club/app.env
+    sudo chmod 640 /etc/moot-court-club/app.env
+
+2.4. Tạo Systemd Service tự khởi động cùng VPS
+----------------------------------------------
+Tạo file /etc/systemd/system/moot-court-club.service:
+    [Unit]
+    Description=Moot Court Club Spring Boot Application
+    After=network.target postgresql.service
+
+    [Service]
+    User=mootcourt
+    Group=mootcourt
+    WorkingDirectory=/opt/moot-court-club
+    EnvironmentFile=/etc/moot-court-club/app.env
+    ExecStart=/usr/bin/java -Xms256m -Xmx512m -jar /opt/moot-court-club/app.jar
+    SuccessExitStatus=143
+    Restart=always
+    RestartSec=10
+    StandardOutput=journal
+    StandardError=journal
+
+    [Install]
+    WantedBy=multi-user.target
+
+Kích hoạt dịch vụ:
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now moot-court-club
+    sudo systemctl status moot-court-club
+    sudo journalctl -u moot-court-club -n 100 --no-pager
+
+2.5. Cấu hình Nginx Reverse Proxy & Cấp chứng chỉ SSL (HTTPS)
+-------------------------------------------------------------
+Tạo file /etc/nginx/sites-available/moot-court-club:
+    server {
+        listen 80;
+        server_name yourdomain.com www.yourdomain.com;
+
+        # QUAN TRỌNG: Nâng giới hạn body Nginx khớp với giới hạn vùng đệm Spring (20MB)
+        client_max_body_size 20M;
+
+        location / {
+            proxy_pass http://127.0.0.1:8080;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_read_timeout 60s;
+        }
+    }
+
+Kích hoạt cấu hình & cấp SSL Let's Encrypt:
+    sudo ln -s /etc/nginx/sites-available/moot-court-club /etc/nginx/sites-enabled/
+    sudo nginx -t
+    sudo systemctl reload nginx
+    sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
+
+2.6. Checklist Firewall & Sao lưu trên VPS
+------------------------------------------
+- Bật UFW chỉ mở SSH (22) và Web (80, 443); KHÔNG mở cổng 8080 và 5432 ra ngoài:
+    sudo ufw allow OpenSSH
+    sudo ufw allow 'Nginx Full'
+    sudo ufw enable
+- Lập lịch cron sao lưu định kỳ cơ sở dữ liệu (pg_dump) và thư mục ảnh
+  /var/lib/moot-court-club/uploads (nếu dùng APP_STORAGE_TYPE=local).
+- Lưu ý nếu test bằng HTTP thuần (chưa có domain/HTTPS): tạm thời đặt
+  SERVER_SERVLET_SESSION_COOKIE_SECURE=false, nếu để true thì trình duyệt sẽ không giữ
+  cookie đăng nhập trên HTTP và không thể vào được /admin.
+
+
+================================================================================
+MỤC 3. CÁC LƯU Ý VỀ VPS / THIẾT LẬP ĐỂ UPLOAD ẢNH
+================================================================================
+
+3.1. Quy chuẩn & Bảo mật Upload ảnh trong hệ thống (áp dụng cho cả Local & Cloudinary)
+-------------------------------------------------------------------------------------
+- Dung lượng tối đa: 5MB / tệp (MAX_IMAGE_SIZE_BYTES = 5MB; tầng server nới
+  max-request-size = 20MB và max-swallow-size = 20MB để bắt lỗi E009 thay vì ngắt TCP,
+  cộng thêm lớp chặn 5MB trực tiếp ở JavaScript phía trình duyệt).
+- Định dạng cho phép: Chỉ JPG, JPEG, PNG, WEBP.
+- Kiểm tra 4 lớp (QA-10):
+  1) Kiểm tra tệp không rỗng và <= 5MB.
+  2) Kiểm tra đuôi tệp (.jpg, .jpeg, .png, .webp) và chặn đường dẫn độc hại (.., /, \).
+  3) Kiểm tra MIME Type (image/jpeg, image/png, image/webp).
+  4) Đọc 12 byte đầu (Magic Bytes) để chống file giả mạo đổi đuôi (ví dụ .exe/.php đổi thành .png).
+- Chống Path Traversal & Trùng tên:
+  Tên tệp gốc không dùng để lưu; hệ thống sinh tên mới dạng <UUID>.<ext> và kiểm tra
+  subFolder chỉ gồm ký tự [a-z0-9_-] (mặc định 'articles' khi upload từ CMS, 'general' nếu rỗng).
+
+3.2. Lưu ý khi dùng chế độ Lưu trữ Cục bộ trên VPS (APP_STORAGE_TYPE=local)
+---------------------------------------------------------------------------
+1) Trỏ đường dẫn ra thư mục bền vững ngoài thư mục code:
+   - Mặc định ứng dụng dùng ${user.home}/moot-court-uploads.
+   - Trên VPS bắt buộc gán APP_STORAGE_LOCAL_DIR=/var/lib/moot-court-club/uploads
+     (KHÔNG dùng /tmp hoặc thư mục bên trong target/ vì sẽ mất ảnh khi reboot hoặc deploy lại).
+2) Quyền ghi thư mục trên Linux:
+   - User chạy Java (ví dụ mootcourt) phải có quyền đọc/ghi/tạo thư mục con trong
+     APP_STORAGE_LOCAL_DIR. Nếu thiếu quyền, hàm khởi tạo LocalFileStorageService hoặc lúc
+     upload sẽ báo lỗi hệ thống DE002 ("Không thể lưu hoặc xóa tệp hình ảnh...").
+3) Cấu hình đường dẫn phục vụ ảnh (/uploads/**):
+   - WebMvcConfig tự ánh xạ URL /uploads/** tới thư mục APP_STORAGE_LOCAL_DIR kèm Cache 30 ngày.
+   - SecurityConfig đã cho phép mọi người xem /uploads/** không cần đăng nhập.
+   - Không cấu hình Nginx chặn các đường dẫn /uploads/**.
+4) Bắt buộc chỉnh client_max_body_size trong Nginx:
+   - Nginx mặc định giới hạn 1MB. Nên đặt client_max_body_size 20M; (khớp max-request-size
+     & max-swallow-size của Spring/Tomcat) để ảnh <= 5MB tải lên mượt mà và ảnh vượt
+     ngưỡng 5MB–20MB vẫn nhận được thông báo lỗi E009 thay vì bị 413/ngắt kết nối.
+5) Sao lưu đồng bộ:
+   - Trong DB (bảng media_files, articles, banners...), ảnh local lưu đường dẫn tương đối
+     dạng /uploads/articles/<uuid>.png. Nếu chuyển VPS mới, nhớ copy toàn bộ thư mục
+     /var/lib/moot-court-club/uploads sang VPS mới.
+
+3.3. Lưu ý khi dùng Cloudinary (APP_STORAGE_TYPE=cloudinary) — Khuyên dùng nếu có thể
+------------------------------------------------------------------------------------
+1) Cần khai báo ĐỦ cả 3 biến môi trường:
+   - APP_CLOUDINARY_CLOUD_NAME
+   - APP_CLOUDINARY_API_KEY
+   - APP_CLOUDINARY_API_SECRET
+   Nếu đặt APP_STORAGE_TYPE=cloudinary mà để trống 1 trong 3 biến, CloudinaryConfig sẽ
+   báo lỗi DE002 và không khởi động được ứng dụng.
+2) VPS chỉ cần kết nối HTTPS outbound tới api.cloudinary.com và res.cloudinary.com.
+3) Ảnh được lưu trên Cloudinary tại thư mục gốc moot-court-club/<subFolder>, trả về URL
+   HTTPS an toàn (https://res.cloudinary.com/...). Không tốn dung lượng ổ đĩa VPS và không
+   bị mất ảnh khi thay đổi/tạo lại container hoặc VPS.
+4) Lưu ý khi chuyển đổi qua lại giữa Local và Cloudinary:
+   - Không tự động đồng bộ ảnh cũ giữa ổ cứng VPS và Cloudinary.
+   - Khi xóa ảnh trên CMS, LocalFileStorageService chỉ xóa file bắt đầu bằng /uploads/, còn
+     CloudinaryStorageService chỉ xóa URL bắt đầu bằng https://res.cloudinary.com/; dữ liệu DB
+     vẫn được xóa sạch bình thường.
+
+
+================================================================================
+MỤC 4. HƯỚNG DẪN SỬ DỤNG CƠ BẢN WEB (TỪ PUBLIC ĐẾN ADMIN)
+================================================================================
+
+4.1. Khu vực Công khai (Public Portal — dành cho Khách truy cập)
+----------------------------------------------------------------
+- Trang chủ (/):
+  Xem banner trình chiếu (tối đa 5 banner đang bật), bài viết nổi bật (tối đa 3),
+  bài viết mới nhất (tối đa 6) và giới thiệu ngắn về CLB.
+- Trang Giới thiệu (/ve-chung-toi):
+  Xem nội dung giới thiệu chi tiết về CLB (do Admin biên tập trong Cài đặt CLB).
+- Trang Ban chủ nhiệm (/ban-chu-nhiem):
+  Xem danh sách thành viên Ban chủ nhiệm đang hoạt động kèm chức danh, nhiệm kỳ, ảnh & tiểu sử.
+- Trang Thành tựu (/thanh-tuu):
+  Xem danh sách các giải thưởng, cột mốc nổi bật của CLB theo thứ tự thời gian/hiển thị.
+- Trang Liên hệ (/lien-he):
+  Xem email liên hệ, trang Facebook và địa chỉ sinh hoạt của CLB.
+- Trang Tin tức & Tìm kiếm (/tin-tuc):
+  + Xem toàn bộ bài viết đã xuất bản (9 bài/trang).
+  + Tìm kiếm theo từ khóa (?keyword=..., tối đa 100 ký tự).
+  + Lọc nhanh theo Danh mục (/danh-muc/{slug}) hoặc theo Thẻ (/the/{slug}).
+- Trang Chi tiết bài viết & Bình luận (/tin-tuc/{slug}):
+  + Đọc nội dung bài viết, xem các thẻ gắn kèm và danh sách tối đa 4 bài viết liên quan.
+  + Lượt xem bài viết tự động tăng (tối đa 1 lượt / bài / phiên trình duyệt).
+  + Đọc các bình luận đã được Admin duyệt (20 bình luận/trang).
+  + Gửi bình luận mới (POST /tin-tuc/{slug}/binh-luan):
+    - Họ và tên: bắt buộc, 2–80 ký tự.
+    - Email: tùy chọn, tối đa 100 ký tự (chỉ Admin xem trong CMS, KHÔNG hiển thị công khai).
+    - Nội dung: bắt buộc, 5–1000 ký tự (văn bản thuần).
+    - Bình luận mới mặc định ở trạng thái Chờ duyệt (PENDING) và áp dụng giới hạn chống
+      spam tối đa 3 bình luận / 5 phút / địa chỉ IP.
+
+4.2. Khu vực Quản trị CMS (/admin — chỉ dành cho Quản trị viên)
+----------------------------------------------------------------
+1) Đăng nhập & Quản lý mật khẩu:
+   - Truy cập /admin/login, đăng nhập bằng tên đăng nhập hoặc email + mật khẩu.
+   - Hệ thống tự hết phiên sau 30 phút không thao tác.
+   - Đổi mật khẩu tại /admin/change-password: yêu cầu mật khẩu cũ đúng; mật khẩu mới
+     dài 8–72 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số.
+   - Đăng xuất bằng nút Đăng xuất (POST /admin/logout, có hộp thoại xác nhận).
+
+2) Bảng điều khiển Tổng quan (/admin hoặc /admin/dashboard):
+   - Theo dõi số lượng bài viết theo trạng thái (Đã xuất bản, Bản nháp, Đã ẩn),
+     số bình luận Chờ duyệt & Đã duyệt, và Top 5 bài viết nhiều lượt xem nhất.
+
+3) Quản lý Danh mục (/admin/categories) & Thẻ (/admin/tags):
+   - Thêm mới hoặc chọn Sửa ngay trên cùng trang.
+   - Slug có thể để trống để hệ thống tự tạo không dấu từ tên, hoặc tự nhập (chặn trùng slug).
+   - Danh mục hỗ trợ sắp xếp thứ tự hiển thị (displayOrder >= 0).
+   - Quy tắc bảo toàn dữ liệu (BR-02): Không thể xóa Danh mục đang còn chứa bài viết;
+     cần chuyển bài viết sang danh mục khác trước khi xóa.
+
+4) Quản lý Thư viện ảnh (/admin/media):
+   - Tải ảnh lên (JPG/JPEG/PNG/WEBP, <= 5MB).
+   - Xem lưới ảnh phân trang (12 ảnh/trang), bấm nút Sao chép đường dẫn để dán vào bài viết,
+     banner, thành viên, thành tựu; hoặc Xóa ảnh (xóa cả bản ghi DB và tệp ảnh).
+
+5) Quản lý Bài viết (/admin/articles):
+   - Tìm kiếm theo từ khóa, lọc theo Danh mục & Trạng thái, phân trang (10 bài/trang).
+   - Tạo bài mới (/admin/articles/create) & Chỉnh sửa (/admin/articles/{id}/edit):
+     + Nhập Tiêu đề (<= 255), Slug (tùy chọn, tự sinh nếu để trống), Mô tả ngắn (<= 500),
+       Nội dung soạn thảo Rich Text Quill, chọn Danh mục (bắt buộc), gắn nhiều Thẻ,
+       chọn/upload ảnh đại diện nhanh qua Modal Thư viện ảnh.
+     + Tích chọn "Tin nổi bật" (isFeatured), nhập Mô tả SEO (<= 300) và chọn Trạng thái
+       (DRAFT / PUBLISHED / HIDDEN).
+   - Ngoài trang danh sách có thể chuyển đổi trạng thái nhanh hoặc Xóa bài viết (có xác nhận).
+
+6) Kiểm duyệt Bình luận (/admin/comments):
+   - Mặc định/bộ lọc cho phép xem Chờ duyệt (PENDING), Đã duyệt (APPROVED), Đã ẩn (HIDDEN).
+   - Xem được Email và IP của người gửi để phát hiện spam.
+   - Bấm Duyệt (hiện ra trang công khai), Ẩn, hoặc Xóa vĩnh viễn (giữ nguyên bộ lọc).
+
+7) Quản lý Thông tin CLB (4 mục):
+   - Banner Trang chủ (/admin/banners): Thêm/Sửa/Bật-Tắt hiển thị/Xóa banner kèm xem trước ảnh.
+   - Ban chủ nhiệm (/admin/members): Thêm/Sửa/Bật-Tắt hiển thị/Xóa thành viên kèm ảnh đại diện.
+   - Thành tựu CLB (/admin/achievements): Thêm/Sửa/Xóa giải thưởng/cột mốc lịch sử.
+   - Cài đặt chung CLB (/admin/settings): Cập nhật Tên CLB, Giới thiệu ngắn, Nội dung trang
+     "Về chúng tôi" (Rich Text Editor), Email liên hệ, Facebook và Địa chỉ.
+
+
+================================================================================
+MỤC 5. CÁC TEST CASE CHO TẤT CẢ CÁC CHỨC NĂNG [DEV ONLY]
+================================================================================
+
+Lưu ý dành cho Developer khi chạy bộ Unit/MockMvc Test tự động trong source:
+- Có kết nối PostgreSQL theo src/test/resources/application-test.properties:
+    .\mvnw.cmd -B test
+- Chạy nhanh offline (loại trừ MootCourtClubApplicationTests.contextLoads cần PostgreSQL):
+    .\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"
+  (Hiện tại toàn bộ 39 lớp / 225 test case đạt pass 100%).
+
+Dưới đây là ma trận Test Case kiểm thử chức năng đầy đủ (Manual / QA / E2E):
+
+[A] XÁC THỰC, PHÂN QUYỀN & BẢO MẬT ADMIN (/admin/**, /api/admin/**)
+-------------------------------------------------------------------
+- TC-AUTH-01: Truy cập /admin, /admin/articles, /api/admin/media khi chưa đăng nhập.
+  -> Mong đợi: Route view tự chuyển hướng tới /admin/login; route /api/admin/** trả HTTP 401
+     JSON mã E012.
+- TC-AUTH-02: Đăng nhập sai mật khẩu hoặc tài khoản không tồn tại tại /admin/login.
+  -> Mong đợi: Quay lại /admin/login?error=true, hiện thông báo lỗi E101.
+- TC-AUTH-03: Đăng nhập bằng tài khoản admin có is_active = FALSE.
+  -> Mong đợi: Từ chối đăng nhập, không vào được CMS.
+- TC-AUTH-04: Đăng nhập thành công bằng username ('admin') hoặc email ('admin@mootcourtclub.edu.vn').
+  -> Mong đợi: Chuyển vào /admin (Dashboard); DataInitializer đã băm password trong DB sang BCrypt.
+- TC-AUTH-05: Đổi mật khẩu tại /admin/change-password:
+  + Nhập sai mật khẩu hiện tại -> Lỗi E103.
+  + Mật khẩu mới < 8 ký tự hoặc thiếu chữ hoa/thường/số -> Lỗi validation / E119.
+  + Xác nhận mật khẩu không khớp -> Lỗi E104.
+  + Mật khẩu mới trùng mật khẩu cũ -> Lỗi E105.
+  + Hợp lệ -> Thông báo S101, mật khẩu cũ không còn đăng nhập được, mật khẩu mới đăng nhập được.
+- TC-AUTH-06: Gửi POST tới /admin/** hoặc /api/admin/** thiếu CSRF token -> Bị chặn HTTP 403.
+- TC-AUTH-07: Nhấn Đăng xuất -> Hộp thoại xác nhận xuất hiện; xác nhận sẽ POST /admin/logout,
+  hủy session và về /admin/login?logout=true (S100).
+
+[B] TRANG CÔNG KHAI CLB (PublicClubController)
+----------------------------------------------
+- TC-CLUB-01: Truy cập Trang chủ (/).
+  -> Mong đợi: Chỉ hiện banner có is_active = TRUE (tối đa 5 banner) theo displayOrder;
+     tối đa 3 bài nổi bật; tối đa 6 bài mới nhất (đều phải là PUBLISHED).
+- TC-CLUB-02: Truy cập /ve-chung-toi.
+  -> Mong đợi: Nội dung aboutUsHtml hiển thị đúng định dạng HTML; nếu Admin từng chèn thẻ
+     <script>...</script> thì script đã bị HtmlSanitizerUtil loại bỏ, không thực thi XSS.
+- TC-CLUB-03: Truy cập /ban-chu-nhiem.
+  -> Mong đợi: Chỉ hiện thành viên is_active = TRUE theo displayOrder tăng dần; thành viên
+     bị tắt hiển thị KHÔNG xuất hiện.
+- TC-CLUB-04: Truy cập /thanh-tuu -> Hiển thị danh sách thành tựu đúng displayOrder.
+- TC-CLUB-05: Truy cập /lien-he -> Hiển thị đúng email, link Facebook, địa chỉ từ club_settings.
+
+[C] TIN TỨC, TÌM KIẾM, CHI TIẾT & LỖI URL (PublicArticleController)
+-------------------------------------------------------------------
+- TC-ART-PUB-01: Truy cập /tin-tuc -> Chỉ hiển thị bài PUBLISHED (tối đa 9 bài/trang);
+  các bài DRAFT hoặc HIDDEN tuyệt đối không xuất hiện.
+- TC-ART-PUB-02: Tìm kiếm trên /tin-tuc?keyword=Moot và thử ký tự đặc biệt (% hoặc _).
+  -> Mong đợi: Trả kết quả khớp đúng, không bị lỗi SQL hay khớp bừa bãi do escapeLike.
+- TC-ART-PUB-03: Lọc theo Danh mục (/danh-muc/{slug}) và Thẻ (/the/{slug}):
+  + Slug hợp lệ -> Hiện đúng tiêu đề danh mục hoặc "Thẻ: <Tên thẻ>" (qua messages_portal).
+  + Slug không tồn tại -> Trả HTTP 404 kèm trang error/404.html thân thiện.
+- TC-ART-PUB-04: Truy cập /tin-tuc/{slug}:
+  + Bài PUBLISHED -> Trả 200, hiển thị nội dung HTML sạch, bài liên quan (<= 4), thẻ meta SEO/OG.
+  + Bài DRAFT hoặc HIDDEN hoặc slug không tồn tại -> Trả HTTP 404 (E201).
+- TC-ART-PUB-05: Kiểm tra bộ đếm lượt xem (viewCount):
+  + Tải lại trang /tin-tuc/{slug} nhiều lần trong cùng phiên trình duyệt -> viewCount chỉ tăng 1 lần.
+  + Mở trình duyệt ẩn danh mới (session mới) và truy cập lại -> viewCount tăng thêm 1.
+- TC-ART-PUB-06: Gọi URL sai kiểu dữ liệu (ví dụ /tin-tuc?page=abc hoặc /tin-tuc/slug?commentPage=xyz).
+  -> Mong đợi: Trả HTTP 404 với giao diện error/404.html, KHÔNG trả lỗi 500 hay lộ stack trace.
+
+[D] BÌNH LUẬN CÔNG KHAI & CHỐNG SPAM (PublicCommentController)
+--------------------------------------------------------------
+- TC-CMT-PUB-01: Gửi bình luận hợp lệ trên /tin-tuc/{slug}.
+  -> Mong đợi: Redirect về #comments, hiện thông báo thành công S201; bình luận lưu DB ở trạng
+     thái PENDING nên CHƯA hiện ra trang công khai ngay.
+- TC-CMT-PUB-02: Kiểm tra bảo mật thông tin & XSS trên danh sách bình luận đã duyệt:
+  + Không lộ authorEmail hoặc clientIp ra HTML công khai.
+  + Bình luận chứa <script>alert(1)</script> được hiển thị dưới dạng văn bản thuần (th:text).
+- TC-CMT-PUB-03: Validation lỗi tầng 1 trên form bình luận:
+  + Để trống họ tên, tên 1 ký tự, email sai định dạng, hoặc nội dung < 5 ký tự.
+  -> Mong đợi: Redirect về #comment-form, giữ lại dữ liệu đã nhập trong các ô (trừ honeypot),
+     ô lỗi có class .is-invalid + aria-invalid="true" và dòng <small class="field-error">
+     hiển thị thông báo tiếng Việt ngay dưới từng trường lỗi.
+- TC-CMT-PUB-04: Điền giá trị vào ô ẩn honeypot (comment-honeypot) và submit.
+  -> Mong đợi: Hệ thống từ chối spam, báo lỗi E205, không lưu bình luận vào DB.
+- TC-CMT-PUB-05: Gửi bình luận liên tiếp từ cùng 1 IP:
+  + Lần 1, 2, 3 trong vòng 5 phút -> Thành công (S201).
+  + Lần 4 trong cùng cửa sổ 5 phút -> Bị chặn rate-limit, hiện lỗi E204.
+
+[E] BẢNG ĐIỀU KHIỂN ADMIN (/admin)
+----------------------------------
+- TC-DASH-01: Tạo mới bài viết ở từng trạng thái (DRAFT, PUBLISHED, HIDDEN) và thêm bình luận
+  PENDING/APPROVED -> Truy cập /admin kiểm tra các thẻ đếm và Top 5 bài nhiều lượt xem khớp DB.
+
+[F] QUẢN LÝ DANH MỤC & THẺ (/admin/categories, /admin/tags)
+-----------------------------------------------------------
+- TC-CAT-01: Tạo danh mục mới để trống slug -> Hệ thống tự chuyển tên có dấu thành slug không dấu.
+- TC-CAT-02: Tạo/Sửa danh mục dùng slug đã tồn tại -> Giữ nguyên form đang nhập và báo lỗi E107.
+- TC-CAT-03: Xóa danh mục không có bài viết -> Xóa thành công (S105, có hộp thoại confirm).
+- TC-CAT-04: Xóa danh mục đang chứa bài viết (BR-02) -> Bị chặn, giữ nguyên dữ liệu và báo E108.
+- TC-TAG-01: Tạo/Sửa thẻ thành công (S106), báo lỗi khi trùng slug (E110), xóa thẻ đang gắn vào
+  bài viết -> Thành công (S107), bài viết không bị lỗi.
+
+[G] QUẢN LÝ THƯ VIỆN ẢNH (/admin/media & /api/admin/media)
+----------------------------------------------------------
+- TC-MED-01: Upload ảnh hợp lệ (.jpg, .png, .webp <= 5MB) qua web và qua API /api/admin/media/upload.
+  -> Mong đợi: Tạo tệp tên UUID trên local-dir (hoặc Cloudinary), lưu DB bảng media_files,
+     hiển thị được ảnh khi mở URL trả về; kiểm tra phân trang 12 ảnh/trang.
+- TC-MED-02: Upload file rỗng -> Từ chối E008.
+- TC-MED-03: Upload ảnh > 5MB -> Từ chối E009.
+- TC-MED-04: Đổi tên file .txt hoặc .exe thành fake.png rồi upload -> Magic Bytes không khớp PNG,
+  bị từ chối mã E010.
+- TC-MED-05: Gửi subFolder chứa "../etc" hoặc ký tự đặc biệt tới /api/admin/media/upload -> Chặn E011.
+- TC-MED-06: Gọi GET /api/admin/media?page=abc -> Trả HTTP 400 JSON với mã lỗi E001 (không trả 500).
+- TC-MED-07: Nhấn nút Copy URL -> Sao chép đúng đường dẫn vào clipboard; nhấn Xóa ảnh -> Hộp thoại
+  confirm, xác nhận sẽ xóa bản ghi DB và tệp vật lý (S103).
+
+[H] QUẢN LÝ BÀI VIẾT (/admin/articles)
+--------------------------------------
+- TC-ART-ADM-01: Tạo bài viết với trình soạn thảo Quill (chèn tiêu đề, đoạn văn, ảnh từ Modal
+  Thư viện ảnh, chọn danh mục, gắn nhiều thẻ, trạng thái PUBLISHED).
+  -> Mong đợi: Lưu thành công (S108), tự động gán publishedAt, hiển thị ngay ở /tin-tuc.
+- TC-ART-ADM-02: Nhúng <script> hoặc onclick=... vào HTML nội dung bài viết và lưu -> Kiểm tra DB
+  đã được HtmlSanitizerUtil lọc bỏ hoàn toàn mã độc.
+- TC-ART-ADM-03: Tạo/Sửa bài bị thiếu Tiêu đề hoặc Nội dung hoặc trùng Slug -> Giữ lại toàn bộ
+  dữ liệu người dùng đang nhập trong form (kể cả nội dung Quill, danh mục, thẻ) và báo lỗi rõ.
+- TC-ART-ADM-04: Tìm kiếm keyword, lọc theo danh mục & trạng thái ngoài /admin/articles -> Kết quả
+  và phân trang khớp chính xác.
+- TC-ART-ADM-05: Chuyển trạng thái nhanh ngoài bảng (DRAFT -> PUBLISHED -> HIDDEN) có xác nhận
+  data-confirm -> Cập nhật thành công (S110) và phản ánh ngay ra trang công khai.
+- TC-ART-ADM-06: Xóa bài viết có xác nhận -> Xóa bài, liên kết article_tags và comment thuộc bài (S111).
+
+[I] KIỂM DUYỆT BÌNH LUẬN (/admin/comments)
+------------------------------------------
+- TC-CMT-ADM-01: Mở /admin/comments -> Xem danh sách theo trạng thái (PENDING/APPROVED/HIDDEN),
+  hiển thị rõ Email và IP người gửi.
+- TC-CMT-ADM-02: Duyệt bình luận PENDING -> Thông báo S119, giữ bộ lọc hiện tại, bình luận hiển
+  thị ngay dưới bài viết ngoài công khai.
+- TC-CMT-ADM-03: Ẩn bình luận APPROVED -> Thông báo S120, bình luận biến mất khỏi trang công khai.
+- TC-CMT-ADM-04: Xóa vĩnh viễn bình luận -> Hộp thoại xác nhận, xóa khỏi DB (S121).
+
+[J] QUẢN LÝ BANNER, BAN CHỦ NHIỆM, THÀNH TỰU & CÀI ĐẶT CLB
+----------------------------------------------------------
+- TC-CLB-ADM-01: Banner (/admin/banners): Tạo/Sửa kèm preview ảnh realtime, Bật/Tắt toggle-status
+  có confirm, Xóa banner có confirm; kiểm tra chống trùng khởi tạo JS trên trang form.
+- TC-CLB-ADM-02: Ban chủ nhiệm (/admin/members): Tạo/Sửa/Bật-Tắt hiển thị/Xóa, kiểm tra validate
+  tên, chức danh, nhiệm kỳ, displayOrder >= 0.
+- TC-CLB-ADM-03: Thành tựu (/admin/achievements): Tạo/Sửa/Xóa giải thưởng & năm đạt giải.
+- TC-CLB-ADM-04: Cài đặt CLB (/admin/settings): Cập nhật tên CLB, email (kiểm tra định dạng email),
+  link Facebook (chặn URL không an toàn như javascript:... bằng E005), aboutUsHtml (lọc XSS),
+  kiểm tra dữ liệu thay đổi ngay trên Footer, /ve-chung-toi và /lien-he.
+
+[K] TRANG LỖI HỆ THỐNG (Error Handling)
+---------------------------------------
+- TC-ERR-01: Truy cập đường dẫn không tồn tại (/khong-ton-tai-123) -> Trả HTTP 404 với
+  templates/error/404.html bằng Tiếng Việt, có nút về Trang chủ, không lộ thông tin kỹ thuật.
+- TC-ERR-02: Mô phỏng lỗi nội bộ hoặc lỗi kết nối DB -> Trả HTTP 500 với templates/error/500.html
+  bằng Tiếng Việt, server.error.include-stacktrace=never & include-message=never không lộ
+  stack trace ra trình duyệt.
+================================================================================

@@ -240,7 +240,7 @@ Muc tieu: Dam bao toan bo he thong chay dung 100% nghiep vu va tuan thu tuyet do
   - Tao `templates/error/404.html` va `templates/error/500.html` bang Tieng Viet kem lien ket quay ve Trang chu `/` (khop view name `error/404`, `error/500` trong `exception/GlobalViewExceptionHandler.java`).
   - Xac nhan `application.properties` da tat hien thi stack trace/whitelabel error page de khong lo thong tin ky thuat ra trinh duyet.
 
-- [ ] **Task 6.2: [OWNER: LEAD] Ra soat toan dien Kien truc & Bao mat (Code Audit - `QA-06` - `QA-12`)** *(Moc dong bang HTML tho de Frontend bat dau Pha B)*
+- [x] **Task 6.2: [OWNER: LEAD] Ra soat toan dien Kien truc & Bao mat (Code Audit - `QA-06` - `QA-12`) [DONE]** *(Moc dong bang HTML tho de Frontend bat dau Pha B)*
   - Quet toan bo package `controller/`: dam bao 0 import `entity.*` hoac `repository.*`, 0 `PrintWriter`.
   - Quet toan bo `src/main/java/`: dam bao 0 `System.out.println`, 0 bien mutable `static` ngoai `util/`, 0 cau truy van noi chuoi SQL.
   - Kiem thu cheo tat ca luong nghiep vu tren giao dien tho so va bo sung Unit/MockMvc Test cho cac diem trong yeu (Validation 2 tang, quy tac `BR-02` chan xoa danh muc co bai viet, rate-limit binh luan 3 lan/5 phut, chan Path Traversal, phan quyen `/admin/**`).

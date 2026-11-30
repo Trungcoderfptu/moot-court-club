@@ -29,6 +29,10 @@ public final class PortalConstants {
     // Ma thanh cong Portal (S201 - S299)
     public static final String S_COMMENT_SUBMITTED = "S201";
 
+    // Khoa tieu de giao dien Portal trong messages_portal.properties
+    public static final String MSG_ARTICLE_LIST_TITLE = "portal.article.list.title";
+    public static final String MSG_ARTICLE_TAG_TITLE = "portal.article.tag.title";
+
     // Ma loi Portal (E201 - E299)
     public static final String E_PUBLIC_ARTICLE_NOT_FOUND = "E201";
     public static final String E_PUBLIC_CATEGORY_NOT_FOUND = "E202";

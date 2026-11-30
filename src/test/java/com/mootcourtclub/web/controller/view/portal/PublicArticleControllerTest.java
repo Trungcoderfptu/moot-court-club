@@ -365,4 +365,39 @@ class PublicArticleControllerTest {
                 .andExpect(content().string(containsString("Quay về Trang chủ")))
                 .andExpect(content().string(containsString("/lien-he")));
     }
+
+    @Test
+    void articleList_whenInvalidPageType_shouldReturn404InsteadOf500() throws Exception {
+        mockMvc.perform(get("/tin-tuc").param("page", "abc"))
+                .andExpect(status().isNotFound())
+                .andExpect(view().name("error/404"))
+                .andExpect(content().string(containsString("404 - Không tìm thấy trang")));
+    }
+
+    @Test
+    void articleDetail_whenCommentFieldErrorsFlashed_shouldRenderFieldErrorsAndInvalidClass() throws Exception {
+        ArticleDetailResponse detail = ArticleDetailResponse.builder()
+                .id(101)
+                .title("Hướng dẫn chuẩn bị hồ sơ Moot Court")
+                .slug("huong-dan-chuan-bi-ho-so-moot-court")
+                .content("<p>Nội dung bài viết</p>")
+                .categoryId(1)
+                .categoryName("Kỹ năng Tranh tụng")
+                .categorySlug("ky-nang-tranh-tung")
+                .viewCount(5)
+                .build();
+        when(articlePublicService.getArticleDetail("huong-dan-chuan-bi-ho-so-moot-court")).thenReturn(detail);
+
+        mockMvc.perform(get("/tin-tuc/huong-dan-chuan-bi-ho-so-moot-court")
+                        .flashAttr(CommonConstants.FLASH_ERROR_MESSAGE, "Vui lòng nhập họ và tên.")
+                        .flashAttr("commentFieldErrors", java.util.Map.of(
+                                "authorName", "Vui lòng nhập họ và tên.",
+                                "content", "Nội dung bình luận phải từ 5 đến 1000 ký tự."
+                        )))
+                .andExpect(status().isOk())
+                .andExpect(view().name("public/article_detail"))
+                .andExpect(content().string(containsString("class=\"is-invalid\"")))
+                .andExpect(content().string(containsString("comment-author-name-error")))
+                .andExpect(content().string(containsString("comment-content-error")));
+    }
 }

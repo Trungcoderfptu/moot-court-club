@@ -8,10 +8,25 @@
     <section aria-label="Tải ảnh mới">
         <h2>Tải hình ảnh lên</h2>
         <p>Chấp nhận định dạng JPG, JPEG, PNG, WEBP. Dung lượng tối đa 5MB.</p>
-        <form th:action="@{/admin/media/upload}" method="post" enctype="multipart/form-data">
+        <form id="media-upload-form"
+              class="js-image-upload-form"
+              th:action="@{/admin/media/upload}"
+              method="post"
+              enctype="multipart/form-data"
+              novalidate>
             <div>
                 <label for="media-file-input">Chọn tệp ảnh</label>
-                <input id="media-file-input" type="file" name="file" accept=".jpg,.jpeg,.png,.webp" required>
+                <input id="media-file-input"
+                       type="file"
+                       name="file"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       aria-describedby="media-file-error"
+                       data-max-size-bytes="5242880"
+                       data-msg-no-file="Vui lòng chọn một tệp hình ảnh để tải lên."
+                       data-msg-too-large="Dung lượng tệp hình ảnh không được vượt quá 5MB."
+                       data-msg-invalid-type="Chỉ chấp nhận tệp hình ảnh hợp lệ định dạng JPG, JPEG, PNG hoặc WEBP."
+                       required>
+                <small id="media-file-error" class="field-error is-hidden" role="alert"></small>
             </div>
             <div>
                 <button type="submit">Tải lên</button>

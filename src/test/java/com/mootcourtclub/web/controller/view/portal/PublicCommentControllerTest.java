@@ -68,6 +68,20 @@ class PublicCommentControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/tin-tuc/huong-dan-moot#comment-form"))
                 .andExpect(flash().attributeExists(CommonConstants.FLASH_ERROR_MESSAGE))
+                .andExpect(flash().attributeExists("commentFieldErrors"))
+                .andExpect(flash().attribute("commentFieldErrors",
+                        org.hamcrest.Matchers.allOf(
+                                org.hamcrest.Matchers.hasKey("authorName"),
+                                org.hamcrest.Matchers.hasKey("authorEmail"),
+                                org.hamcrest.Matchers.hasKey("content")
+                        )))
+                .andExpect(flash().attribute(CommonConstants.FLASH_ERROR_MESSAGE,
+                        org.hamcrest.Matchers.anyOf(
+                                containsString("Vui lòng nhập họ và tên."),
+                                containsString("Họ và tên phải từ 2 đến 80 ký tự."),
+                                containsString("Địa chỉ email không đúng định dạng."),
+                                containsString("Nội dung bình luận phải từ 5 đến 1000 ký tự.")
+                        )))
                 .andExpect(flash().attributeExists("commentForm"));
 
         verify(commentPublicService, never()).submitComment(anyString(), any(), anyString());

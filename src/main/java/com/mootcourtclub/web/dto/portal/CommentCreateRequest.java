@@ -19,16 +19,16 @@ import lombok.Setter;
 @Builder
 public class CommentCreateRequest {
 
-    @NotBlank
-    @Size(min = 2, max = 80)
+    @NotBlank(message = "Vui lòng nhập họ và tên.")
+    @Size(min = 2, max = 80, message = "Họ và tên phải từ 2 đến 80 ký tự.")
     private String authorName;
 
-    @Size(max = 100)
-    @Email
+    @Size(max = 100, message = "Email tối đa 100 ký tự.")
+    @Email(message = "Địa chỉ email không đúng định dạng.")
     private String authorEmail;
 
-    @NotBlank
-    @Size(min = 5, max = 1000)
+    @NotBlank(message = "Vui lòng nhập nội dung bình luận.")
+    @Size(min = 5, max = 1000, message = "Nội dung bình luận phải từ 5 đến 1000 ký tự.")
     private String content;
 
     private String honeypot;

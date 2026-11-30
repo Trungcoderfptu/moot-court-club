@@ -447,3 +447,39 @@ Khi deploy
   - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **222/222** test pass (`BUILD SUCCESS`).
 
 
+### 2026-11-30 — [LEAD] Task 6.2: Rà soát Đợt 2 Toàn hệ thống & Đóng băng HTML thô cho Giai đoạn 7
+- **Thay đổi thực hiện:**
+  - Thực hiện kiểm toán kiến trúc, bảo mật và quy chuẩn `Rule.md` trên toàn bộ mã nguồn hợp nhất (`107` file Java gồm `16` controller, `29` template HTML, `6` file JS): 0 vi phạm phân tầng Controller, 0 `System.out`/nối chuỗi SQL, 0 mutable `static` ngoài `util/`, 0 CSS/JS inline, 0 chuỗi tiếng Việt hardcode trong Java và `.js`, 100% nút thao tác tức thì/xóa/sửa Admin đều có `data-confirm`.
+  - Xử lý triệt để `MethodArgumentTypeMismatchException` trong `GlobalViewExceptionHandler` (trả HTTP `404` + view `error/404` cho URL sai kiểu như `/tin-tuc?page=abc` thay vì `500`) và `GlobalApiExceptionHandler` (trả JSON `400` với `E001`).
+  - Xử lý dứt điểm 3 cảnh báo cuối cùng:
+    1. Chuyển 2 chuỗi tiêu đề tiếng Việt trong `PublicArticleController` (`portal.article.list.title`, `portal.article.tag.title`) sang `PortalConstants` và `messages_portal.properties`, nạp qua `MessageSource`.
+    2. Bổ sung cờ chống khởi tạo trùng (`window.__bannerFormInitialized`, `window.__memberFormInitialized`, `window.__achievementFormInitialized`) cho `admin-banner-form.js`, `admin-member-form.js`, `admin-achievement-form.js`.
+    3. Bổ sung thông báo lỗi Tiếng Việt tường minh trên `CommentCreateRequest`, truyền lỗi từng trường `commentFieldErrors` (`Map<String, String>`) qua FlashAttribute trong `PublicCommentController`, và gắn `.is-invalid`, `th:aria-invalid`, `<small class="field-error">` cho `authorName`, `authorEmail`, `content` trên `templates/public/article_detail.html` (sẵn sàng cho Task `7.3`).
+  - Bổ sung test trong `PublicArticleControllerTest` (`12/12`), `AdminMediaApiControllerTest` (`6/6`), `PublicCommentControllerTest` (`5/5`); xuất báo cáo kiểm toán đầy đủ tại `.md/ScanPhase2.md` và chốt `[DONE]` Task `6.2`.
+- **Kiểm tra thực tế:**
+  - Toàn bộ **39 lớp test (`225/225` test case)** chạy sạch với `clean test -Dtest=!MootCourtClubApplicationTests` pass 100% (`BUILD SUCCESS`).
+  - Chính thức đóng băng HTML thô để Dev Frontend triển khai Giai đoạn 7 (Pha B).
+
+
+### 2026-11-30 — [LEAD] Khắc phục lỗi Connection Reset khi upload ảnh lớn (9–10MB+) & Thiết lập Bảo vệ 2 tầng + Tài liệu `before startup.txt`
+- **Vấn đề / Nguyên nhân phát hiện:**
+  - Khi tải ảnh > `5MB` một chút (`5.x MB` – `7MB`), Spring kịp ném `MaxUploadSizeExceededException` và trả lỗi `E009` bình thường. Nhưng khi tải ảnh `9MB`–`10MB+`, trình duyệt treo vài giây rồi gặp `ERR_CONNECTION_RESET`.
+  - Nguyên nhân gốc: Tomcat nhúng có ngưỡng mặc định `server.tomcat.max-swallow-size = 2MB` và `application.properties` trước đó đặt `spring.servlet.multipart.max-request-size=10MB`. Khi file vượt `5MB` và Spring dừng xử lý để trả response lỗi sớm, phần byte trình duyệt còn đang đẩy dở vượt quá `2MB` nên Tomcat chủ động cắt ngang socket TCP (`RST`) trước khi trình duyệt kịp nhận phản hồi `E009`. Đồng thời cả 2 form upload (`media_list.html` và Modal ở `article_form.html`) chưa kiểm tra dung lượng ở trình duyệt, và Quill Editor có thể nhận ảnh kéo-thả/dán dạng `data:image/` Base64 làm phình payload form.
+- **Thay đổi thực hiện:**
+  - **Tầng 1 (Client-side):**
+    - `static/js/main.js`: Thêm tiện ích dùng chung `window.MootCourtClient` (`validateImageInput`, `applyFileValidationFeedback`, `hardenQuillAgainstRawImages`), tự động gắn cho `form.js-image-upload-form` kiểm tra file rỗng, `> 5MB` (`data-max-size-bytes="5242880"`), đuôi & MIME (`.jpg`, `.jpeg`, `.png`, `.webp`) ngay ở sự kiện `change` và `submit` (đọc thông báo từ `data-msg-*`, 0 chuỗi tiếng Việt hardcode trong JS).
+    - `templates/admin/media_list.html`: Gắn `class="js-image-upload-form"`, thuộc tính `data-*` và `<small id="media-file-error" class="field-error is-hidden">`.
+    - `templates/admin/article_form.html` & `static/js/admin-article-form.js`: Áp dụng cùng bộ `data-*` cho `#modal-media-file` và chặn ngay trong `handleQuickUpload()` + `change` trước khi gọi `fetch("/api/admin/media/upload")`.
+    - `static/js/admin-article-form.js` & `static/js/admin-settings-form.js`: Kích hoạt `hardenQuillAgainstRawImages(quill)` chặn kéo-thả file ảnh thô và loại bỏ `<img src="data:...">` khi dán vào Quill Editor.
+  - **Tầng 2 (Server-side):**
+    - `src/main/resources/application.properties`: Giữ nguyên `spring.servlet.multipart.max-file-size=5MB`, nới `spring.servlet.multipart.max-request-size=20MB` và bổ sung `server.tomcat.max-swallow-size=20MB` để các request `5MB`–`20MB` lọt qua client vẫn được Tomcat nuốt trọn stream và `GlobalViewExceptionHandler` / `GlobalApiExceptionHandler` trả về thông báo `E009` tử tế thay vì ngắt kết nối.
+  - **Vận hành & Tài liệu:**
+    - Đưa `repomix-output.*` vào `.gitignore` và gỡ theo dõi `repomix-output.xml` khỏi Git index (`git rm --cached`).
+    - Soạn tài liệu `before startup.txt` gồm 5 mục (Cài đặt & kết nối DB, Deploy VPS Nginx/Systemd/HTTPS, Lưu ý VPS & upload ảnh với `client_max_body_size 20M;`, Hướng dẫn sử dụng Public/Admin, Ma trận Test Case `[DEV ONLY]`).
+- **Kiểm tra thực tế:**
+  - Bổ sung test `MaxUploadSizeExceededException` (`E009`) và kiểm tra `data-max-size-bytes="5242880"` trong `AdminMediaControllerTest` (`3/3`) và `AdminMediaApiControllerTest` (`7/7`).
+  - Quét toàn bộ `static/js/*.js`: **0** ký tự non-ASCII / tiếng Việt hardcode.
+  - Chạy sạch toàn bộ suite `.\mvnw.cmd -B clean test "-Dtest=!MootCourtClubApplicationTests"`: **39 lớp / 227/227 test case pass 100%** (`BUILD SUCCESS`).
+
+
+

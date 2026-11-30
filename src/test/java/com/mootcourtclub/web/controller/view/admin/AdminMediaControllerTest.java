@@ -15,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -73,10 +74,31 @@ class AdminMediaControllerTest {
         mockMvc.perform(get("/admin/media").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/media_list"))
+                .andExpect(content().string(containsString("js-image-upload-form")))
+                .andExpect(content().string(containsString("data-max-size-bytes=\"5242880\"")))
                 .andExpect(content().string(containsString("/uploads/media/local.png")))
                 .andExpect(content().string(containsString("js-copy-btn")))
                 .andExpect(content().string(containsString("data-copy-text=\"/uploads/media/local.png\"")))
                 .andExpect(content().string(containsString("https://res.cloudinary.com/demo/image/upload/v1/cloud.jpg")));
+    }
+
+    @Test
+    void uploadMedia_whenMaxUploadSizeExceeded_shouldRedirectWithE009Error() throws Exception {
+        MockMultipartFile largeFile = new MockMultipartFile("file", "large.png", "image/png", new byte[]{1, 2, 3});
+        when(mediaService.uploadMedia(any(), eq("media"), eq("admin")))
+                .thenThrow(new MaxUploadSizeExceededException(CommonConstants.MAX_IMAGE_SIZE_BYTES));
+
+        mockMvc.perform(multipart("/admin/media/upload")
+                        .file(largeFile)
+                        .header("Referer", "http://localhost/admin/media")
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/media"))
+                .andExpect(flash().attribute(
+                        CommonConstants.FLASH_ERROR_MESSAGE,
+                        "Dung lượng tệp hình ảnh không được vượt quá 5MB."
+                ));
     }
 
     @Test

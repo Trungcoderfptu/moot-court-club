@@ -14,6 +14,7 @@ import com.mootcourtclub.web.util.PortalConstants;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -31,12 +33,13 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequiredArgsConstructor
 public class PublicArticleController {
 
+    private static final Locale DEFAULT_LOCALE = Locale.forLanguageTag("vi-VN");
     private static final String VIEW_ARTICLE_LIST = "public/article_list";
     private static final String VIEW_ARTICLE_DETAIL = "public/article_detail";
-    private static final String DEFAULT_PAGE_TITLE = "Tin tức & Hoạt động";
 
     private final ArticlePublicService articlePublicService;
     private final CommentPublicService commentPublicService;
+    private final MessageSource messageSource;
 
     /**
      * Displays paginated articles list with optional search keyword.
@@ -68,7 +71,7 @@ public class PublicArticleController {
         model.addAttribute("currentTag", null);
         model.addAttribute("keyword", keyword);
         model.addAttribute("baseUrl", "/tin-tuc");
-        model.addAttribute("pageTitle", DEFAULT_PAGE_TITLE);
+        model.addAttribute("pageTitle", resolveMessage(PortalConstants.MSG_ARTICLE_LIST_TITLE));
 
         return VIEW_ARTICLE_LIST;
     }
@@ -145,7 +148,7 @@ public class PublicArticleController {
         model.addAttribute("currentTag", tag);
         model.addAttribute("keyword", keyword);
         model.addAttribute("baseUrl", "/the/" + slug);
-        model.addAttribute("pageTitle", "Thẻ: " + tag.getName());
+        model.addAttribute("pageTitle", resolveMessage(PortalConstants.MSG_ARTICLE_TAG_TITLE, tag.getName()));
 
         return VIEW_ARTICLE_LIST;
     }
@@ -225,5 +228,9 @@ public class PublicArticleController {
             return origin + trimmed;
         }
         return origin + "/" + trimmed;
+    }
+
+    private String resolveMessage(String code, Object... args) {
+        return messageSource.getMessage(code, args, code, DEFAULT_LOCALE);
     }
 }

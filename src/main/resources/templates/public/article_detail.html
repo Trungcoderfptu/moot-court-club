@@ -82,19 +82,63 @@
     <section id="comments" aria-label="Bình luận bài viết">
         <h2>Bình luận</h2>
 
+        <div th:if="${SUCCESS_MESSAGE != null}" role="status">
+            <p th:text="${SUCCESS_MESSAGE}"></p>
+        </div>
+        <div th:if="${ERROR_MESSAGE != null}" class="form-error-summary" role="alert">
+            <p th:text="${ERROR_MESSAGE}"></p>
+        </div>
+
         <!-- Biểu mẫu gửi bình luận -->
         <form id="comment-form" th:action="@{/tin-tuc/{slug}/binh-luan(slug=${article.slug})}" method="post" th:object="${commentForm}">
             <div>
                 <label for="comment-author-name">Họ và tên <span class="required-mark">*</span></label>
-                <input id="comment-author-name" type="text" th:field="*{authorName}" required minlength="2" maxlength="80">
+                <input id="comment-author-name"
+                       type="text"
+                       th:field="*{authorName}"
+                       th:classappend="${commentFieldErrors != null and commentFieldErrors.containsKey('authorName')} ? 'is-invalid'"
+                       th:aria-invalid="${commentFieldErrors != null and commentFieldErrors.containsKey('authorName')}"
+                       aria-describedby="comment-author-name-error"
+                       required
+                       minlength="2"
+                       maxlength="80">
+                <small id="comment-author-name-error"
+                       class="field-error"
+                       role="alert"
+                       th:if="${commentFieldErrors != null and commentFieldErrors.containsKey('authorName')}"
+                       th:text="${commentFieldErrors.get('authorName')}"></small>
             </div>
             <div>
                 <label for="comment-author-email">Email (tùy chọn, không hiển thị công khai)</label>
-                <input id="comment-author-email" type="email" th:field="*{authorEmail}" maxlength="100">
+                <input id="comment-author-email"
+                       type="email"
+                       th:field="*{authorEmail}"
+                       th:classappend="${commentFieldErrors != null and commentFieldErrors.containsKey('authorEmail')} ? 'is-invalid'"
+                       th:aria-invalid="${commentFieldErrors != null and commentFieldErrors.containsKey('authorEmail')}"
+                       aria-describedby="comment-author-email-error"
+                       maxlength="100">
+                <small id="comment-author-email-error"
+                       class="field-error"
+                       role="alert"
+                       th:if="${commentFieldErrors != null and commentFieldErrors.containsKey('authorEmail')}"
+                       th:text="${commentFieldErrors.get('authorEmail')}"></small>
             </div>
             <div>
                 <label for="comment-content">Nội dung bình luận <span class="required-mark">*</span></label>
-                <textarea id="comment-content" th:field="*{content}" rows="4" required minlength="5" maxlength="1000"></textarea>
+                <textarea id="comment-content"
+                          th:field="*{content}"
+                          th:classappend="${commentFieldErrors != null and commentFieldErrors.containsKey('content')} ? 'is-invalid'"
+                          th:aria-invalid="${commentFieldErrors != null and commentFieldErrors.containsKey('content')}"
+                          aria-describedby="comment-content-error"
+                          rows="4"
+                          required
+                          minlength="5"
+                          maxlength="1000"></textarea>
+                <small id="comment-content-error"
+                       class="field-error"
+                       role="alert"
+                       th:if="${commentFieldErrors != null and commentFieldErrors.containsKey('content')}"
+                       th:text="${commentFieldErrors.get('content')}"></small>
             </div>
             <!-- Trường honeypot ẩn chống bot -->
             <div class="honeypot-field" aria-hidden="true">

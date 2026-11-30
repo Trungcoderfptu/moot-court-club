@@ -30,6 +30,10 @@
             }
         });
 
+        if (window.MootCourtClient && typeof window.MootCourtClient.hardenQuillAgainstRawImages === "function") {
+            window.MootCourtClient.hardenQuillAgainstRawImages(quill);
+        }
+
         if (contentInput.value && contentInput.value.trim().length > 0) {
             quill.clipboard.dangerouslyPasteHTML(contentInput.value);
         }

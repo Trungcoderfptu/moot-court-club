@@ -64,6 +64,10 @@
             }
         });
 
+        if (window.MootCourtClient && typeof window.MootCourtClient.hardenQuillAgainstRawImages === "function") {
+            window.MootCourtClient.hardenQuillAgainstRawImages(quill);
+        }
+
         if (contentInput.value && contentInput.value.trim().length > 0) {
             quill.clipboard.dangerouslyPasteHTML(contentInput.value);
         }
@@ -277,10 +281,46 @@
         var fileInput = document.getElementById("modal-media-file");
         var uploadBtn = document.getElementById("modal-media-upload-btn");
 
-        function setModalStatus(text) {
-            if (statusEl) {
-                statusEl.textContent = text || "";
+        function setModalStatus(text, isError) {
+            if (!statusEl) {
+                return;
             }
+            statusEl.textContent = text || "";
+            if (isError) {
+                statusEl.classList.add("field-error");
+            } else {
+                statusEl.classList.remove("field-error");
+            }
+        }
+
+        function setModalFileInvalidState(isInvalid, message) {
+            if (fileInput) {
+                if (isInvalid) {
+                    fileInput.classList.add("is-invalid");
+                    fileInput.setAttribute("aria-invalid", "true");
+                } else {
+                    fileInput.classList.remove("is-invalid");
+                    fileInput.setAttribute("aria-invalid", "false");
+                }
+            }
+            if (isInvalid) {
+                setModalStatus(message || (dialog ? dialog.getAttribute("data-msg-upload-error") : ""), true);
+            } else {
+                setModalStatus(message || "", false);
+            }
+        }
+
+        function validateModalFileInput() {
+            if (!fileInput) {
+                return { valid: false, message: dialog ? dialog.getAttribute("data-msg-no-file") : "" };
+            }
+            if (window.MootCourtClient && typeof window.MootCourtClient.validateImageInput === "function") {
+                return window.MootCourtClient.validateImageInput(fileInput);
+            }
+            if (!fileInput.files || fileInput.files.length === 0) {
+                return { valid: false, message: dialog ? dialog.getAttribute("data-msg-no-file") : "" };
+            }
+            return { valid: true, message: "" };
         }
 
         function openMediaPicker(target) {
@@ -289,6 +329,7 @@
             }
             currentTarget = target || "thumbnail";
             currentPage = 0;
+            setModalFileInvalidState(false, "");
             if (typeof dialog.showModal === "function") {
                 dialog.showModal();
             } else {
@@ -380,7 +421,7 @@
                 })
                 .then(renderMediaGrid)
                 .catch(function () {
-                    setModalStatus(dialog.getAttribute("data-msg-load-error") || "");
+                    setModalStatus(dialog.getAttribute("data-msg-load-error") || "", true);
                 });
         }
 
@@ -388,10 +429,13 @@
             if (!dialog || !fileInput) {
                 return;
             }
-            if (!fileInput.files || fileInput.files.length === 0) {
-                setModalStatus(dialog.getAttribute("data-msg-no-file") || "");
+            var validation = validateModalFileInput();
+            if (!validation.valid) {
+                setModalFileInvalidState(true, validation.message);
+                fileInput.focus();
                 return;
             }
+            setModalFileInvalidState(false, "");
 
             var uploadUrl = dialog.getAttribute("data-api-upload-url");
             var subFolder = dialog.getAttribute("data-subfolder") || "articles";
@@ -399,7 +443,7 @@
             formData.append("file", fileInput.files[0]);
             formData.append("subFolder", subFolder);
 
-            setModalStatus(dialog.getAttribute("data-msg-uploading") || "");
+            setModalStatus(dialog.getAttribute("data-msg-uploading") || "", false);
             if (uploadBtn) {
                 uploadBtn.disabled = true;
             }
@@ -425,18 +469,30 @@
                 })
                 .then(function (created) {
                     fileInput.value = "";
+                    setModalFileInvalidState(false, "");
                     applySelectedMedia(created.filePath);
                     loadMediaPage(0);
                     closeMediaPicker();
                 })
                 .catch(function (err) {
-                    setModalStatus(err && err.message ? err.message : (dialog.getAttribute("data-msg-upload-error") || ""));
+                    setModalFileInvalidState(true, err && err.message ? err.message : (dialog.getAttribute("data-msg-upload-error") || ""));
                 })
                 .finally(function () {
                     if (uploadBtn) {
                         uploadBtn.disabled = false;
                     }
                 });
+        }
+
+        if (fileInput) {
+            fileInput.addEventListener("change", function () {
+                if (!fileInput.files || fileInput.files.length === 0) {
+                    setModalFileInvalidState(false, "");
+                    return;
+                }
+                var validation = validateModalFileInput();
+                setModalFileInvalidState(!validation.valid, validation.message);
+            });
         }
 
         if (openForThumbBtn) {

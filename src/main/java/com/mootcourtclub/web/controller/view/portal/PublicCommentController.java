@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
  * Controller for public guest comments on articles.
  */
@@ -54,7 +57,8 @@ public class PublicCommentController {
 
         if (bindingResult.hasErrors()) {
             String errorMsg = resolveFirstErrorMessage(bindingResult);
-            preserveFormAndError(redirectAttributes, form, errorMsg);
+            Map<String, String> fieldErrors = extractFieldErrors(bindingResult);
+            preserveFormAndError(redirectAttributes, form, errorMsg, fieldErrors);
             return REDIRECT_ARTICLE_COMMENT_FORM;
         }
 
@@ -76,13 +80,21 @@ public class PublicCommentController {
                     ex.getMessage(),
                     LocaleContextHolder.getLocale()
             );
-            preserveFormAndError(redirectAttributes, form, errorMsg);
+            preserveFormAndError(redirectAttributes, form, errorMsg, null);
             return REDIRECT_ARTICLE_COMMENT_FORM;
         }
     }
 
-    private void preserveFormAndError(RedirectAttributes redirectAttributes, CommentCreateRequest form, String errorMsg) {
+    private void preserveFormAndError(
+            RedirectAttributes redirectAttributes,
+            CommentCreateRequest form,
+            String errorMsg,
+            Map<String, String> fieldErrors
+    ) {
         redirectAttributes.addFlashAttribute(CommonConstants.FLASH_ERROR_MESSAGE, errorMsg);
+        if (fieldErrors != null && !fieldErrors.isEmpty()) {
+            redirectAttributes.addFlashAttribute("commentFieldErrors", fieldErrors);
+        }
         CommentCreateRequest safeForm = CommentCreateRequest.builder()
                 .authorName(form.getAuthorName())
                 .authorEmail(form.getAuthorEmail())
@@ -90,6 +102,17 @@ public class PublicCommentController {
                 .honeypot(null)
                 .build();
         redirectAttributes.addFlashAttribute("commentForm", safeForm);
+    }
+
+    private Map<String, String> extractFieldErrors(BindingResult bindingResult) {
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        for (FieldError fieldError : bindingResult.getFieldErrors()) {
+            fieldErrors.putIfAbsent(
+                    fieldError.getField(),
+                    messageSource.getMessage(fieldError, LocaleContextHolder.getLocale())
+            );
+        }
+        return fieldErrors;
     }
 
     private String resolveFirstErrorMessage(BindingResult bindingResult) {
