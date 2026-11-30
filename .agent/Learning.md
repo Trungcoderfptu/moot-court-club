@@ -143,3 +143,188 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - Bổ sung theo đối chiếu SRS: nút **Sao chép đường dẫn** một chạm (`FR-04.05`) trên `templates/admin/media_list.html` + `bindCopyButtons()` trong `main.js`; bắt `AppException` giữ nguyên dữ liệu form + đánh dấu `.is-invalid` đúng trường (`EI-05`) tại `AdminCategoryController` / `category_list.html` và `AdminTagController` / `tag_list.html`.
   - Bổ sung test trong `AdminMediaControllerTest` (`2/2`), `AdminCategoryControllerTest` (`3/3`), `AdminTagControllerTest` (`2/2`).
 - **Kiểm tra:** Toàn bộ **86/86** test pass (`BUILD SUCCESS`). *(Task `6.2` tiếp tục giữ mở chờ merge nhánh Dev Public để rà soát Đợt 2 trước khi đóng băng cho Frontend).*
+
+
+### 2026-11-29 — [PORTAL] Task 3.1: DTO & Service cho Trang chủ và Thông tin Giới thiệu CLB
+- **Thay đổi thực hiện:**
+  - Bổ sung 6 hằng số `KEY_CLUB_*` (`club_name`, `club_short_intro`, `about_us_html`, `contact_email`, `contact_facebook`, `contact_address`) và danh sách bất biến `ALL_CLUB_SETTING_KEYS` vào `src/main/java/com/mootcourtclub/web/util/PortalConstants.java`.
+  - Tạo 5 Response DTO trong `com.mootcourtclub.web.dto.portal`:
+    - `BannerResponse`: `id`, `title`, `subtitle`, `imageUrl`, `targetUrl`.
+    - `ExecutiveMemberResponse`: `id`, `fullName`, `roleTitle`, `term`, `avatarUrl`, `bio`.
+    - `AchievementResponse`: `id`, `title`, `achievedYear`, `description`, `imageUrl`.
+    - `ClubInfoResponse`: 6 trường thông tin CLB đóng gói từ `club_settings`.
+    - `ArticleCardResponse`: DTO dạng thẻ phục vụ lưới bài viết (`id`, `title`, `slug`, `summary`, `thumbnailUrl`, `categoryName`, `categorySlug`, `publishedAt`, `viewCount`).
+    - Tất cả DTO tuân thủ chuẩn Lombok (`@Getter`, `@Setter`, `@NoArgsConstructor`, `@AllArgsConstructor`, `@Builder`), hoàn toàn loại bỏ các trường nội bộ/quản trị (`displayOrder`, `isActive`, `isFeatured`).
+  - Tạo `service/portal/ClubInfoService.java`:
+    - Đánh dấu `@Service`, `@RequiredArgsConstructor`, `@Transactional(readOnly = true)`.
+    - Tuân thủ nghiêm ngặt nguyên tắc Đơn trách nhiệm (SRP), chỉ phụ trách 4 nhóm dữ liệu giới thiệu CLB (không inject `ArticleRepository`).
+    - Cung cấp đúng 4 phương thức public: `getActiveBanners()` (tối đa 5 banner active từ repository), `getActiveMembers()` (thành viên BCN active theo display_order), `getAchievements()` (toàn bộ thành tựu mới nhất trước, có Javadoc lưu ý so sánh chuỗi `achievedYear`), `getClubInfo()` (gom 6 khóa qua vòng lặp an toàn `Objects.requireNonNullElse(settings.get(key), "")`, bảo toàn HTML và fallback chuỗi rỗng khi thiếu/null).
+  - Tạo bộ Unit Test cô lập `src/test/java/com/mootcourtclub/web/service/portal/ClubInfoServiceTest.java` (8/8 test case phủ 4 phương thức, kiểm tra chi tiết giá trị từng trường và thứ tự trả về).
+- **Kiểm tra thực tế:**
+  - `ClubInfoServiceTest`: **8/8** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **94/94** test pass (`BUILD SUCCESS`).
+
+
+### 2026-11-29 — [PORTAL] Task 3.2: Controller & View thô sơ cho Trang chủ và 4 trang Giới thiệu
+- **Thay đổi thực hiện:**
+  - Tạo `PortalLayoutModelAdvice.java` (`@ControllerAdvice(basePackages = "com.mootcourtclub.web.controller.view.portal")`) dùng `ObjectProvider<ClubInfoService>` để nạp `@ModelAttribute("clubInfo")` cho toàn bộ View public, tự động cô lập tránh làm ảnh hưởng các test slice của admin.
+  - Tạo `PublicClubController.java` (`@Controller`, `@RequiredArgsConstructor`) điều phối 5 route public:
+    - `GET /` -> `public/home` (truyền `banners`, giới thiệu ngắn, placeholder tin tức chờ Task 3.3).
+    - `GET /ve-chung-toi` -> `public/about` (sử dụng `clubInfo.aboutUsHtml`).
+    - `GET /ban-chu-nhiem` -> `public/members` (truyền `members` ban chủ nhiệm).
+    - `GET /thanh-tuu` -> `public/achievements` (truyền `achievements` thành tựu).
+    - `GET /lien-he` -> `public/contact` (hiển thị email `mailto:`, Fanpage Facebook, địa chỉ CLB; 100% không có form gửi tin).
+  - Không import bất kỳ `Entity` hay `Repository` nào trong Controller; không hardcode tiếng Việt trong mã Java; tiêu đề trang `pageTitle` được định nghĩa trực tiếp trên từng file HTML qua cú pháp kế thừa fragment `layout('...', ...)`.
+  - Tạo 5 template HTML thô sơ trong `src/main/resources/templates/public/` (`home.html`, `about.html`, `members.html`, `achievements.html`, `contact.html`) kế thừa `public_layout.html`. Đảm bảo 0% CSS/JS inline; sử dụng `th:if="${!#strings.isEmpty(...)}"` cho email, facebook, địa chỉ và banner subtitle/targetUrl; dùng `th:utext` duy nhất cho `aboutUsHtml`; các trường còn lại dùng `th:text`.
+  - Tạo bộ kiểm thử MockMvc `PublicClubControllerTest.java` (5/5 test case phủ đủ 5 route, dùng Jsoup selector kiểm tra vùng nội dung `/lien-he` tuyệt đối không chứa form).
+- **Kiểm tra thực tế:**
+  - `PublicClubControllerTest`: **5/5** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **99/99** test pass (`BUILD SUCCESS`).
+  - Kiểm thử toàn diện kể cả kiểm thử tích hợp DB thực tế (`MootCourtClubApplicationTests.contextLoads`): **100/100** test pass.
+
+
+### 2026-11-29 — [PORTAL] Task 3.3: DTO & Service cho Cổng Tin tức — Danh sách, Lọc, Tìm kiếm & Phân trang
+- **Thay đổi thực hiện:**
+  - Tạo 3 DTO trong `com.mootcourtclub.web.dto.portal`:
+    - `CategoryResponse`: `id`, `name`, `slug`, `description`.
+    - `TagResponse`: `id`, `name`, `slug`.
+    - `PageResponse<T>`: DTO generic phân trang công khai (`content`, `page` 0-based, `size`, `totalElements`, `totalPages`, `hasNext`, `hasPrevious`, `isFirst`, `isLast`, factory `from(Page<T>)`, `from(Page<E>, mapper)`, `empty(page, size)` và bổ sung getter `getCurrentPage()` trả về `page + 1` thân thiện với Thymeleaf).
+  - Tạo `ArticlePublicService.java` trong `com.mootcourtclub.web.service.portal`:
+    - `@Service`, `@RequiredArgsConstructor`, `@Transactional(readOnly = true)`.
+    - `getArticlePage(categorySlug, tagSlug, keyword, page, size)`: Phân trang CSDL bằng `Pageable` (kích thước mặc định `PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE = 9`), sắp xếp cố định `publishedAt DESC, id DESC`. Ràng buộc chặt chẽ trạng thái `PUBLISHED`.
+    - Lọc kết hợp linh hoạt: Kiểm tra tồn tại qua `findBySlug` cho cả danh mục và thẻ (nếu không tồn tại trả về `PageResponse.empty` tức thì). Lọc thẻ thực hiện qua JPA Criteria `Subquery` trên `ArticleTag` tránh Cartesian product và N+1. Tìm kiếm từ khóa không phân biệt hoa thường trên `title` và `summary`.
+    - `getFeaturedArticles(limit)` & `getFeaturedArticles()`: Lấy tin nổi bật `PUBLISHED` (mặc định tối đa 3 bài theo `PortalConstants.HOME_FEATURED_ARTICLE_LIMIT`).
+    - `getLatestArticles(limit)` & `getLatestArticles()`: Lấy tin mới nhất `PUBLISHED` (mặc định tối đa 6 bài theo `PortalConstants.HOME_LATEST_ARTICLE_LIMIT`).
+    - `getActiveCategories()`: Lấy toàn bộ danh mục sắp xếp `displayOrder ASC, name ASC`.
+    - `getAllTags()`: Lấy toàn bộ thẻ sắp xếp `name ASC`.
+    - `getCategoryBySlug(slug)` & `getTagBySlug(slug)`: Tra cứu theo slug, ném `AppException` 404 (`E_PUBLIC_CATEGORY_NOT_FOUND` / `E_PUBLIC_TAG_NOT_FOUND`) khi không tìm thấy hoặc slug rỗng, sẵn sàng phục vụ các route chuyên biệt ở Task 3.4.
+  - Tạo bộ Unit Test cô lập `src/test/java/com/mootcourtclub/web/service/portal/ArticlePublicServiceTest.java` (16/16 test case phủ 100% các nhánh: lọc hợp lệ, slug không tồn tại trả về empty, chuẩn hóa page âm / size 0, tin nổi bật, tin mới nhất, danh mục, thẻ, và ngoại lệ 404).
+- **Kiểm tra thực tế:**
+  - `ArticlePublicServiceTest`: **16/16** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **115/115** test pass (`BUILD SUCCESS`).
+
+
+### 2026-11-29 — [PORTAL] Task 3.4: Controller & View thô sơ cho Danh sách Tin tức, Danh mục, Thẻ, Tìm kiếm & Đấu nối Trang chủ
+- **Thay đổi thực hiện:**
+  - Cập nhật `PublicClubController.java`: Tiêm thêm `ArticlePublicService`, nạp `featuredArticles` và `latestArticles` vào Model khi truy cập route `/`.
+  - Cập nhật `templates/public/home.html`: Thay thế 2 khối placeholder thành các thẻ `<article>` ngữ nghĩa hiển thị ảnh thumbnail, danh mục, tiêu đề (link `/tin-tuc/{slug}`), tóm tắt, ngày đăng `dd/MM/yyyy`, lượt xem, thông báo thân thiện khi rỗng và liên kết "Xem tất cả tin tức".
+  - Tạo `PublicArticleController.java` (`@Controller`, `@RequiredArgsConstructor`):
+    - Tuyệt đối không import Entity/Repository, chỉ phụ thuộc `ArticlePublicService`.
+    - `GET /tin-tuc`: Lấy danh sách bài viết phân trang theo từ khóa tìm kiếm (`keyword`), chuyển `page` từ 1-based sang 0-based an toàn (`Math.max(0, page - 1)`), truyền `baseUrl = "/tin-tuc"`.
+    - `GET /danh-muc/{slug}`: Tra cứu danh mục bằng `getCategoryBySlug` (ném 404 chuẩn `E202` khi không tồn tại), lọc bài viết theo `categorySlug`, truyền `currentCategory`, `baseUrl = "/danh-muc/" + slug`.
+    - `GET /the/{slug}`: Tra cứu thẻ bằng `getTagBySlug` (ném 404 chuẩn `E203` khi không tồn tại), lọc bài viết theo `tagSlug`, truyền `currentTag`, `baseUrl = "/the/" + slug`.
+    - Cả 3 route đều trả về view chung `"public/article_list"`.
+  - Tạo template HTML thô sơ `templates/public/article_list.html` kế thừa `public_layout.html`:
+    - 0% CSS/JS inline, 100% thẻ ngữ nghĩa (`<header>`, `<nav>`, `<form>`, `<section>`, `<article>`, `<ul>`).
+    - Ô tìm kiếm ngữ cảnh: Form submit về `baseUrl` hiện tại để hỗ trợ tìm kiếm trong phạm vi danh mục/thẻ, kèm liên kết "Xóa bộ lọc / Xem tất cả bài viết".
+    - Danh mục và Thẻ: Đánh dấu `aria-current="page"` trên danh mục/thẻ đang chọn.
+    - Danh sách bài viết: Lặp `<article>` có link chi tiết `/tin-tuc/{slug}` và `/danh-muc/{slug}`.
+    - Xử lý trạng thái rỗng: `<p role="status">Không tìm thấy bài viết nào phù hợp.</p>`.
+    - Thanh phân trang: Nút "« Trang trước", text "Trang X / Y (Tổng số: N bài viết)", nút "Trang sau »", bảo toàn tham số `keyword` trong query param và chỉ sinh tham số khi có giá trị.
+  - Cập nhật `PublicClubControllerTest.java` (mock `featuredArticles` và `latestArticles`, kiểm tra 200 OK và render đúng nội dung).
+  - Tạo `PublicArticleControllerTest.java` (6/6 test case phủ cả 3 route `/tin-tuc`, `/danh-muc/{slug}`, `/the/{slug}`, tìm kiếm, phân trang và trạng thái rỗng).
+- **Kiểm tra thực tế:**
+  - `PublicArticleControllerTest`: **6/6** test pass.
+  - `PublicClubControllerTest`: **5/5** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **121/121** test pass (`BUILD SUCCESS`).
+
+
+### 2026-11-30 — [PORTAL] Task 3.5: Chi tiết Bài viết, Đếm lượt xem theo Phiên, Thẻ SEO & Chia sẻ
+- **Thay đổi thực hiện:**
+  - Tạo `ArticleDetailResponse.java` trong `com.mootcourtclub.web.dto.portal`:
+    - Đóng gói đầy đủ dữ liệu hiển thị chi tiết: `id`, `title`, `slug`, `summary`, `content`, `thumbnailUrl`, `categoryId`, `categoryName`, `categorySlug`, `publishedAt`, `viewCount`, `metaDescription`, `tags` (`List<TagResponse>`), `relatedArticles` (`List<ArticleCardResponse>`).
+    - Khởi tạo an toàn và chuẩn hóa null: `summary` và `metaDescription` mặc định `""`, `viewCount` mặc định `0`, `tags` và `relatedArticles` mặc định danh sách rỗng.
+  - Cập nhật `ArticlePublicService.java`:
+    - Thêm `getArticleDetail(slug)`: Chỉ lấy bài viết trạng thái `PUBLISHED`, ném `AppException` 404 (`PortalConstants.E_PUBLIC_ARTICLE_NOT_FOUND`) khi slug không tồn tại hoặc rỗng; nạp danh sách Thẻ qua `articleTagRepository.findWithTagByArticleId`; nạp tối đa 4 bài liên quan cùng chuyên mục qua `articleRepository.findTop4ByCategoryIdAndStatusAndIdNotOrderByPublishedAtDesc`.
+    - Thêm `incrementViewCount(articleId)`: Bọc `@Transactional` (không `readOnly`) gọi `articleRepository.incrementViewCount(articleId)`.
+  - Cập nhật `PublicArticleController.java`:
+    - Endpoint `GET /tin-tuc/{slug}`.
+    - Quản lý phiên chống tăng ảo lượt xem: Sử dụng `ConcurrentHashMap.newKeySet()` lưu trong `HttpSession` với khóa `CommonConstants.SESSION_VIEWED_ARTICLES`. Chỉ gọi `articlePublicService.incrementViewCount` khi `set.add(articleId)` trả về `true` (lần đầu xem trong phiên).
+    - Tạo `currentUrl` (từ `request.getRequestURL()`, không query string) phục vụ chia sẻ và sao chép liên kết; xây dựng URL tuyệt đối cho `ogImage` bằng cách ghép origin từ request với đường dẫn ảnh.
+  - Tạo View thô sơ `templates/public/article_detail.html`:
+    - Kế thừa `public_layout.html`, truyền `title`, `metaDescription` (fallback về `summary`), `ogImage`, và vùng nội dung chính.
+    - 0% CSS/JS inline; sử dụng `th:utext` duy nhất cho `article.content` (nội dung đã qua sanitization khi lưu), các trường khác dùng `th:text`.
+    - Breadcrumb điều hướng `Trang chủ > Tin tức > Danh mục > Tiêu đề`.
+    - Định dạng ngày giờ `dd/MM/yyyy HH:mm` qua `#temporals.format`.
+    - Nút chia sẻ Facebook `https://www.facebook.com/sharer/sharer.php(u=${currentUrl})` (`target="_blank" rel="noopener noreferrer"`).
+    - Nút sao chép liên kết `.js-copy-btn` với các thuộc tính `data-*` tương thích `static/js/main.js`.
+    - Hiển thị danh sách thẻ bài viết và tối đa 4 bài viết liên quan cùng chuyên mục.
+  - Tạo View lỗi thô sơ `templates/error/404.html` (thực hiện sớm của Task 6.1): Hiển thị thông báo thân thiện từ `GlobalViewExceptionHandler` và nút quay về Trang chủ khi truy cập bài không tồn tại.
+  - Cập nhật Unit & MockMvc Tests:
+    - `ArticlePublicServiceTest`: Bổ sung 5 test case kiểm tra chi tiết bài viết, ném 404 khi không tồn tại hoặc slug rỗng, tăng lượt xem, và xử lý null an toàn (21/21 pass).
+    - `PublicArticleControllerTest`: `@Import(GlobalViewExceptionHandler.class)`, bổ sung 3 test case kiểm tra tăng view lần đầu trong session, F5 cùng session không tăng view (`never()`), và trả về view `error/404` khi slug không tồn tại (9/9 pass).
+- **Lưu ý kiến trúc & Triển khai:**
+  - `currentUrl`/`ogImage` sau reverse proxy cần Lead bật `server.forward-headers-strategy` khi deploy (trong `application.properties` để Spring nhận diện đúng giao thức HTTPS và Host header từ Nginx/Cloudflare).
+- **Kiểm tra thực tế:**
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **129/129** test pass (`BUILD SUCCESS`).
+
+
+### 2026-11-30 — [PORTAL] Task 5.1: Gửi & Hiển thị Bình luận phía Khách truy cập
+- **Thay đổi thực hiện:**
+  - Tạo `RateLimiterUtil.java` trong `com.mootcourtclub.web.util`:
+    - Bộ đếm sliding window in-memory theo `clientIp` (dùng `request.getRemoteAddr()`), giới hạn tối đa 3 bình luận / 5 phút (`COMMENT_RATE_LIMIT_MAX = 3`, `COMMENT_RATE_LIMIT_WINDOW_MINUTES = 5`).
+    - An toàn đa luồng bằng `ConcurrentHashMap.compute()`; hỗ trợ `tryAcquire(key, nowMillis)` giúp unit test trượt thời gian tức thì; tự động kích hoạt `cleanUp(nowMillis)` khi map vượt ngưỡng 1.000 keys.
+  - Tạo DTO trong `com.mootcourtclub.web.dto.portal`:
+    - `CommentCreateRequest`: Validation tầng 1 (`authorName` 2-80 ký tự bắt buộc, `authorEmail` tùy chọn tối đa 100 ký tự đúng định dạng RFC, `content` 5-1000 ký tự bắt buộc, trường `honeypot` ẩn bẫy bot).
+    - `PublicCommentResponse`: Đóng gói dữ liệu hiển thị công khai (`id`, `authorName`, `content`, `createdAt`), tuyệt đối loại bỏ `author_email` và `client_ip`.
+  - Tạo `CommentPublicService.java` trong `com.mootcourtclub.web.service.portal`:
+    - `getApprovedComments(articleId, pageable)`: Lấy bình luận trạng thái `APPROVED` phân trang (`Pageable`, 20 bình luận/trang, `createdAt DESC`).
+    - `submitComment(slug, request, clientIp)`: Validation tầng 2 (bẫy honeypot ném `E205`, rate-limit ném `E204`, kiểm tra bài viết tồn tại `PUBLISHED` ném `E201`), gán trạng thái mặc định `PENDING`, lưu CSDL bọc `@Transactional`.
+  - Tạo `PublicCommentController.java` trong `com.mootcourtclub.web.controller.view.portal`:
+    - Endpoint `POST /tin-tuc/{slug}/binh-luan`.
+    - Điều hướng PRG an toàn bằng mẫu `"redirect:/tin-tuc/{slug}#comments"` với `redirectAttributes.addAttribute("slug", slug)` để Spring tự mã hóa, không nối chuỗi.
+    - Xử lý lỗi validation bean và `AppException` (`E204`, `E205`): Nạp `CommonConstants.FLASH_ERROR_MESSAGE`, giữ lại dữ liệu đã nhập (`authorName`, `authorEmail`, `content`) trong Flash attribute `commentForm` (loại bỏ honeypot), redirect về `#comment-form`.
+    - Khi thành công: Flash `CommonConstants.FLASH_SUCCESS_MESSAGE` (mã `S201`), redirect về `#comments`.
+  - Cập nhật `PublicArticleController.java`:
+    - Tiêm `CommentPublicService`, nạp `commentsPage` (hỗ trợ query param `commentPage`, 20 bình luận/trang) và `commentForm` vào Model khi xem chi tiết bài viết.
+  - Cập nhật View thô sơ `templates/public/article_detail.html`:
+    - Bổ sung `<section id="comments">` đặt ngay trên khối "Bài viết cùng chuyên mục".
+    - Biểu mẫu bình luận `#comment-form` có trường honeypot dùng class `.honeypot-field` có sẵn trong `global.css`, `th:action` tự sinh CSRF token.
+    - Danh sách bình luận 100% dùng `th:text` chống XSS, định dạng ngày giờ `dd/MM/yyyy HH:mm`, thanh phân trang bình luận bảo toàn neo `#comments`.
+  - Tạo mới & Cập nhật Unit/MockMvc Tests (16 test case mới):
+    - `RateLimiterUtilTest` (5 test case): Kiểm tra giới hạn 3 lần / 5 phút, chặn lần 4, phục hồi sau khi hết hạn, cách ly theo IP, tự động cleanup.
+    - `CommentPublicServiceTest` (6 test case): Lấy bình luận đã duyệt, gửi bình luận `PENDING` thành công, bắt lỗi spam honeypot `E205`, rate limit `E204`, bài viết không tồn tại `E201`.
+    - `PublicCommentControllerTest` (5 test case): Gửi thành công redirect flash `S201`, lỗi validation giữ form, lỗi honeypot `E205`, lỗi rate limit `E204`, bắt buộc có CSRF token.
+    - `PublicArticleControllerTest`: Cập nhật mock nạp bình luận trên trang chi tiết.
+- **Kiểm tra thực tế:**
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **148/148** test pass (`BUILD SUCCESS`).
+
+#### TODO kiểm thử thủ công (hoãn do deadline)
+Task 5.1 – Bình luận
+- [ ] Duyệt bình luận trong /admin/comments, quay lại bài viết: bình luận hiện trong danh sách.
+- [ ] Gửi nội dung <script>alert(1)</script>, duyệt: hiện nguyên chữ, không chạy script.
+- [ ] Gửi tên 1 ký tự hoặc nội dung trống: có lỗi và giữ lại dữ liệu đã gõ.
+- [ ] Gửi 4 lần liên tiếp trong 5 phút: lần 4 bị chặn (E204).
+- [ ] Điền trường honeypot bằng DevTools rồi gửi: báo lỗi E205.
+Task 3.x – Cổng tin tức
+- [ ] F5 nhiều lần trên trang bài viết: lượt xem không tăng; cửa sổ ẩn danh: tăng thêm 1.
+- [x] /tin-tuc?page=abc: xem trang trả về (liên quan Task 6.1 - đề xuất Lead bắt TypeMismatch trả 400).
+- [ ] Tìm với từ khóa "_": ra "Không tìm thấy bài viết nào phù hợp".
+Khi deploy
+- [ ] Nhắc Lead bật server.forward-headers-strategy (IP thật cho rate-limit, URL chia sẻ, og:image).
+
+
+### 2026-11-30 — [PORTAL] Task 6.1: Trang báo lỗi thân thiện 404 & 500 (HTML thô sơ - QA-11)
+- **Thay đổi thực hiện:**
+  - Cập nhật `src/main/resources/templates/error/404.html` và tạo mới `src/main/resources/templates/error/500.html`:
+    - Thiết kế dưới dạng **HTML độc lập (Standalone)**: Tự chứa thẻ `<head>`, thẻ meta viewport, liên kết `<link rel="stylesheet" th:href="@{/css/global.css}">`, thẻ ngữ nghĩa `<main>`, `<h1>`, `<p>`, `<a>`. Không kế thừa layout fragment (`public_layout.html`) nhằm triệt tiêu 100% rủi ro lỗi lặp lồng nhau (cascading failure) khi header/footer bị thiếu dữ liệu lúc sập hệ thống hoặc thiếu context.
+    - Xử lý **null-safe tuyệt đối 100%** khi request đi qua `BasicErrorController` của Spring Boot (ví dụ truy cập `/url-khong-ton-tai` ngoài Controller):
+      - Mã trạng thái: Dùng toán tử Elvis `${(statusCode ?: (status ?: 404)) + ' - Không tìm thấy trang'}` và `${(statusCode ?: (status ?: 500)) + ' - Lỗi máy chủ nội bộ'}`.
+      - Nội dung thông báo: `${errorMessage ?: 'Nội dung yêu cầu không tồn tại hoặc đã được di chuyển.'}` và `${errorMessage ?: 'Hệ thống đang gặp sự cố tạm thời. Vui lòng thử lại sau.'}`.
+      - Tuyệt đối không phụ thuộc vào `clubInfo` (tránh `NullPointerException` khi `PortalLayoutModelAdvice` không được kích hoạt ngoài Controller portal).
+    - Điều hướng thân thiện: `404.html` có liên kết quay về Trang chủ (`/`); `500.html` có đồng thời 2 liên kết quay về Trang chủ (`/`) và *"Liên hệ Ban quản trị"* (`/lien-he`).
+  - Cập nhật & Bổ sung Unit / MockMvc Tests (3 test case mới, nâng tổng số test lên 151):
+    - `FragmentTemplateTest.java`: Thêm 2 test case `error404_shouldRenderWithVariablesAndFallbackSafely` và `error500_shouldRenderWithVariablesAndFallbackSafely`, kiểm thử render thuần cả 2 nhánh (khi có model attributes và khi context hoàn toàn rỗng).
+    - `PublicArticleControllerTest.java`: Thêm test case `articleList_whenDatabaseErrorOccurs_shouldReturn500View` giả lập ngoại lệ CSDL `DataAccessResourceFailureException` để xác nhận `GlobalViewExceptionHandler` bắt lỗi và trả về view `error/500` kèm status 500.
+- **Kết quả rà soát cấu hình `application.properties` & DevTools:**
+  - `server.error.whitelabel.enabled=false`: Đang có hiệu lực 100% (DevTools không can thiệp).
+  - `server.error.include-stacktrace=never` và `server.error.include-message=never`: Đang có hiệu lực 100%. Mặc dù `spring-boot-devtools` có thuộc tính mặc định `ALWAYS`, nhưng do `application.properties` đã khai báo tường minh nên nó có độ ưu tiên cao hơn và ghi đè hoàn toàn giá trị của DevTools (Property Source Precedence).
+- **Đề xuất gửi Lead:**
+  - Đối với URL có tham số sai kiểu như `/tin-tuc?page=abc`, hiện tại Spring ném `MethodArgumentTypeMismatchException` rơi vào `@ExceptionHandler(Exception.class)` của `GlobalViewExceptionHandler` và trả về mã 500. Đề xuất Lead bổ sung `@ExceptionHandler(MethodArgumentTypeMismatchException.class)` trong `GlobalViewExceptionHandler` để chuyển hướng hoặc trả về HTTP status 400 Bad Request (hoặc 404 thân thiện) thay vì 500.
+  - Tùy chọn: Lead có thể cân nhắc thêm `spring.devtools.add-properties=false` vào `application.properties` nếu muốn tắt hoàn toàn các property ngầm của DevTools.
+- **Kiểm tra thực tế:**
+  - `FragmentTemplateTest`: **6/6** test pass.
+  - `PublicArticleControllerTest`: **10/10** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **151/151** test pass (`BUILD SUCCESS`).
+
+

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/public_layout :: layout(${article.title}, ${!#strings.isEmpty(article.metaDescription) ? article.metaDescription : article.summary}, ${ogImage}, ~{::section})}">
+<body>
+<section>
+    <!-- Đường dẫn điều hướng (Breadcrumb) -->
+    <nav aria-label="Đường dẫn điều hướng (Breadcrumb)">
+        <ul>
+            <li><a th:href="@{/}">Trang chủ</a></li>
+            <li><a th:href="@{/tin-tuc}">Tin tức</a></li>
+            <li>
+                <a th:if="${!#strings.isEmpty(article.categorySlug)}"
+                   th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}"
+                   th:text="${article.categoryName}">Danh mục</a>
+            </li>
+            <li aria-current="page" th:text="${article.title}">Tiêu đề bài viết</li>
+        </ul>
+    </nav>
+
+    <!-- Nội dung chính bài viết -->
+    <article>
+        <header>
+            <h1 th:text="${article.title}">Tiêu đề bài viết</h1>
+            <p>
+                <span>Chuyên mục: 
+                    <a th:if="${!#strings.isEmpty(article.categorySlug)}"
+                       th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}"
+                       th:text="${article.categoryName}">Tên chuyên mục</a>
+                </span> | 
+                <time th:if="${article.publishedAt != null}"
+                      th:datetime="${article.publishedAt}"
+                      th:text="${#temporals.format(article.publishedAt, 'dd/MM/yyyy HH:mm')}">25/11/2026 14:30</time> | 
+                <span th:text="${'Lượt xem: ' + article.viewCount}">Lượt xem: 0</span>
+            </p>
+            <img th:if="${!#strings.isEmpty(article.thumbnailUrl)}"
+                 th:src="${article.thumbnailUrl}"
+                 th:alt="${article.title}">
+        </header>
+
+        <!-- Tóm tắt bài viết -->
+        <section aria-label="Tóm tắt bài viết" th:if="${!#strings.isEmpty(article.summary)}">
+            <p><strong th:text="${article.summary}">Tóm tắt nội dung bài viết.</strong></p>
+        </section>
+
+        <!-- Nội dung chi tiết HTML (đã qua lọc sạch XSS từ lúc lưu) -->
+        <section aria-label="Nội dung bài viết">
+            <div th:utext="${article.content}">Nội dung bài viết</div>
+        </section>
+    </article>
+
+    <!-- Thẻ bài viết (Tags) -->
+    <section aria-label="Thẻ bài viết" th:if="${!#lists.isEmpty(article.tags)}">
+        <h2>Thẻ bài viết</h2>
+        <ul>
+            <li th:each="t : ${article.tags}">
+                <a th:href="@{/the/{slug}(slug=${t.slug})}" th:text="${t.name}">Tên thẻ</a>
+            </li>
+        </ul>
+    </section>
+
+    <!-- Chia sẻ bài viết & Sao chép liên kết -->
+    <section aria-label="Chia sẻ bài viết">
+        <h2>Chia sẻ bài viết</h2>
+        <ul>
+            <li>
+                <a th:href="@{https://www.facebook.com/sharer/sharer.php(u=${currentUrl})}"
+                   target="_blank"
+                   rel="noopener noreferrer">Chia sẻ lên Facebook</a>
+            </li>
+            <li>
+                <button type="button"
+                        class="js-copy-btn"
+                        th:data-copy-text="${currentUrl}"
+                        data-msg-copied="Đã sao chép liên kết vào bộ nhớ tạm."
+                        data-msg-copy-error="Không thể sao chép liên kết.">Sao chép liên kết</button>
+                <span class="copy-feedback" role="status" aria-live="polite"></span>
+            </li>
+        </ul>
+    </section>
+
+    <!-- Khu vực bình luận (Task 5.1) -->
+    <section id="comments" aria-label="Bình luận bài viết">
+        <h2>Bình luận</h2>
+
+        <!-- Biểu mẫu gửi bình luận -->
+        <form id="comment-form" th:action="@{/tin-tuc/{slug}/binh-luan(slug=${article.slug})}" method="post" th:object="${commentForm}">
+            <div>
+                <label for="comment-author-name">Họ và tên <span class="required-mark">*</span></label>
+                <input id="comment-author-name" type="text" th:field="*{authorName}" required minlength="2" maxlength="80">
+            </div>
+            <div>
+                <label for="comment-author-email">Email (tùy chọn, không hiển thị công khai)</label>
+                <input id="comment-author-email" type="email" th:field="*{authorEmail}" maxlength="100">
+            </div>
+            <div>
+                <label for="comment-content">Nội dung bình luận <span class="required-mark">*</span></label>
+                <textarea id="comment-content" th:field="*{content}" rows="4" required minlength="5" maxlength="1000"></textarea>
+            </div>
+            <!-- Trường honeypot ẩn chống bot -->
+            <div class="honeypot-field" aria-hidden="true">
+                <label for="comment-honeypot">Website</label>
+                <input id="comment-honeypot" type="text" th:field="*{honeypot}" tabindex="-1" autocomplete="off">
+            </div>
+            <button type="submit">Gửi bình luận</button>
+        </form>
+
+        <!-- Danh sách bình luận đã duyệt -->
+        <div th:if="${commentsPage != null && !#lists.isEmpty(commentsPage.content)}">
+            <h3>Bình luận đã duyệt (<span th:text="${commentsPage.totalElements}">0</span>)</h3>
+            <ul>
+                <li th:each="cmt : ${commentsPage.content}">
+                    <article>
+                        <header>
+                            <strong th:text="${cmt.authorName}">Tên người gửi</strong>
+                            <time th:if="${cmt.createdAt != null}"
+                                  th:datetime="${cmt.createdAt}"
+                                  th:text="${#temporals.format(cmt.createdAt, 'dd/MM/yyyy HH:mm')}">25/11/2026 10:00</time>
+                        </header>
+                        <p th:text="${cmt.content}">Nội dung bình luận đã duyệt</p>
+                    </article>
+                </li>
+            </ul>
+
+            <!-- Phân trang bình luận -->
+            <nav aria-label="Phân trang bình luận" th:if="${commentsPage.totalPages > 1}">
+                <ul>
+                    <li th:if="${commentsPage.hasPrevious}">
+                        <a th:href="@{/tin-tuc/{slug}(slug=${article.slug}, commentPage=${commentsPage.page})}#comments">« Trang trước</a>
+                    </li>
+                    <li>
+                        <span th:text="${'Trang ' + commentsPage.currentPage + ' / ' + commentsPage.totalPages}">Trang 1 / 1</span>
+                    </li>
+                    <li th:if="${commentsPage.hasNext}">
+                        <a th:href="@{/tin-tuc/{slug}(slug=${article.slug}, commentPage=${commentsPage.page + 2})}#comments">Trang sau »</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <p th:if="${commentsPage == null || #lists.isEmpty(commentsPage.content)}">Chưa có bình luận nào được hiển thị. Hãy là người đầu tiên bình luận!</p>
+    </section>
+
+    <!-- Bài viết liên quan cùng chuyên mục (tối đa 4 bài) -->
+    <section aria-label="Bài viết liên quan" th:if="${!#lists.isEmpty(article.relatedArticles)}">
+        <h2>Bài viết cùng chuyên mục</h2>
+        <ul>
+            <li th:each="rel : ${article.relatedArticles}">
+                <article>
+                    <img th:if="${!#strings.isEmpty(rel.thumbnailUrl)}"
+                         th:src="${rel.thumbnailUrl}"
+                         th:alt="${rel.title}">
+                    <h3>
+                        <a th:href="@{/tin-tuc/{slug}(slug=${rel.slug})}"
+                           th:text="${rel.title}">Tiêu đề bài liên quan</a>
+                    </h3>
+                    <p th:if="${!#strings.isEmpty(rel.summary)}"
+                       th:text="${rel.summary}">Tóm tắt bài liên quan</p>
+                    <time th:if="${rel.publishedAt != null}"
+                          th:datetime="${rel.publishedAt}"
+                          th:text="${#temporals.format(rel.publishedAt, 'dd/MM/yyyy')}">25/11/2026</time>
+                    <span th:text="${'Lượt xem: ' + rel.viewCount}">Lượt xem: 0</span>
+                </article>
+            </li>
+        </ul>
+    </section>
+</section>
+</body>
+</html>

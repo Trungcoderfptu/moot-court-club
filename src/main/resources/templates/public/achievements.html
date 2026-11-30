@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/public_layout :: layout('Thành tựu', null, null, ~{::section})}">
+<body>
+<section>
+    <nav aria-label="Breadcrumb">
+        <ol>
+            <li><a th:href="@{/}">Trang chủ</a></li>
+            <li aria-current="page">Thành tựu</li>
+        </ol>
+    </nav>
+
+    <header>
+        <h1>Thành tựu tiêu biểu</h1>
+        <p>Các giải thưởng và cột mốc nổi bật trong quá trình hoạt động.</p>
+    </header>
+
+    <p th:if="${#lists.isEmpty(achievements)}">Hiện chưa có thông tin thành tựu.</p>
+    <ul th:unless="${#lists.isEmpty(achievements)}">
+        <li th:each="achievement : ${achievements}">
+            <span th:text="${achievement.achievedYear}">Năm đạt giải</span>
+            <h2 th:text="${achievement.title}">Tên giải thưởng</h2>
+            <p th:if="${!#strings.isEmpty(achievement.description)}" th:text="${achievement.description}">Mô tả thành tựu</p>
+            <img th:if="${!#strings.isEmpty(achievement.imageUrl)}" th:src="${achievement.imageUrl}" th:alt="${achievement.title}">
+        </li>
+    </ul>
+</section>
+</body>
+</html>
