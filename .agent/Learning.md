@@ -328,3 +328,38 @@ Khi deploy
   - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **151/151** test pass (`BUILD SUCCESS`).
 
 
+### 2026-11-30 — [PORTAL] Task 4.4: Quản lý Banner trang chủ (/admin/banners - FR-04.07)
+- **Thay đổi thực hiện:**
+  - Tạo DTO trong `com.mootcourtclub.web.dto.admin`:
+    - `BannerSaveRequest`: Đóng gói dữ liệu đầu vào biểu mẫu; gắn validation tầng 1 khớp chính xác độ dài cột trong `DATABASE.sql` (`title` max 200 ký tự bắt buộc, `subtitle` max 500 ký tự tùy chọn, `imageUrl` max 500 ký tự bắt buộc, `targetUrl` max 500 ký tự tùy chọn, `displayOrder` `@NotNull @Min(0)` mặc định 0, `isActive` mặc định `true`).
+    - `BannerAdminResponse`: Đóng gói dữ liệu hiển thị danh sách (`id`, `title`, `subtitle`, `imageUrl`, `targetUrl`, `displayOrder`, `isActive`).
+  - Tạo `service/admin/BannerAdminService.java`:
+    - Đánh dấu `@Service`, `@RequiredArgsConstructor`.
+    - `getAllBanners()`: Tái sử dụng `bannerRepository.findAllByOrderByDisplayOrderAscIdAsc()`, ánh xạ sang `BannerAdminResponse`.
+    - `getBannerFormById(id)`: Lấy thông tin banner theo ID nạp vào form sửa, ném `AppException` 404 (`AdminConstants.E_BANNER_NOT_FOUND`) khi không tìm thấy.
+    - `saveBanner(request)`: Validation tầng 2 (kiểm tra độ dài, an toàn URL bằng `Validator.validateSafeUrl` cho cả `imageUrl` và `targetUrl` ném `CommonConstants.E_INVALID_URL`, chuẩn hóa chuỗi và `displayOrder >= 0`). Lưu CSDL bọc `@Transactional`.
+    - `toggleBannerStatus(id)`: Đảo ngược cờ trạng thái `is_active` (`!isActive`) bọc `@Transactional`, phục vụ bật/tắt nhanh 1-click từ bảng danh sách.
+    - `deleteBanner(id)`: Xóa bản ghi banner khỏi CSDL qua `bannerRepository.delete(banner)` (tuân thủ nghiêm ngặt quy tắc không xóa file ảnh vật lý).
+  - Tạo `controller/view/admin/AdminBannerController.java`:
+    - Tuyệt đối không import Entity/Repository, chỉ phụ thuộc `BannerAdminService` và `MessageSource`.
+    - Điều phối các route quản trị theo chuẩn PRG (Post/Redirect/Get) Flash message:
+      - `GET /admin/banners`: Hiển thị danh sách banner (`admin/banner_list`).
+      - `GET /admin/banners/create`: Hiển thị biểu mẫu tạo mới (`admin/banner_form`).
+      - `GET /admin/banners/{id}/edit`: Hiển thị biểu mẫu chỉnh sửa (`admin/banner_form`).
+      - `POST /admin/banners/save`: Lưu banner, nạp Flash `AdminConstants.S_BANNER_SAVED` ("S112"), bắt `AppException` ánh xạ lỗi vào đúng trường (`imageUrl`, `targetUrl`, `title`) để giữ nguyên dữ liệu form và trả về view khi có lỗi.
+      - `POST /admin/banners/{id}/toggle-status`: Chuyển đổi trạng thái hiển thị nhanh, nạp Flash `S112`, redirect về `/admin/banners`.
+      - `POST /admin/banners/{id}/delete`: Xóa banner, nạp Flash `AdminConstants.S_BANNER_DELETED` ("S113"), redirect về `/admin/banners`.
+  - Tạo View thô sơ và Script phụ trợ (0% CSS/JS inline):
+    - `templates/admin/banner_list.html`: Bảng danh sách banner có thumbnail ảnh nhỏ, tiêu đề, liên kết đích, thứ tự, trạng thái kèm nút form POST Bật/Tắt tức thì có `data-confirm`, nút Sửa, nút Xóa có `data-confirm`, kèm ghi chú quy tắc hiển thị tối đa 5 banner trên trang chủ.
+    - `templates/admin/banner_form.html`: Biểu mẫu thêm/sửa banner có ô nhập URL, khung ảnh xem trước (Preview) tức thì, thứ tự hiển thị, checkbox kích hoạt, form POST CSRF có `data-confirm`.
+    - `static/js/admin-banner-form.js`: Script độc lập lắng nghe sự kiện nhập liệu trên ô URL để cập nhật ảnh xem trước tức thì và ẩn khi URL rỗng hoặc lỗi tải (không hardcode tiếng Việt).
+  - Tạo mới Unit & MockMvc Tests (19 test case mới, nâng tổng số test của dự án lên 170):
+    - `BannerAdminServiceTest.java` (10/10 test case): Phủ lấy danh sách, lấy form, ném 404 khi không tìm thấy, lưu tạo mới/cập nhật, chặn URL độc hại/không an toàn (`javascript:...`, `data:...`), bắt lỗi trường rỗng/độ dài, đảo cờ `isActive`, và xóa bản ghi trong CSDL.
+    - `AdminBannerControllerTest.java` (9/9 test case): Phủ truy cập danh sách, form tạo mới, form chỉnh sửa, submit lưu hợp lệ redirect PRG Flash `S112`, validate bean lỗi trả về view form, bắt `AppException` URL không an toàn map lỗi vào field, toggle status, xóa banner redirect Flash `S113`, và chuyển hướng người dùng chưa đăng nhập về `/admin/login`.
+- **Kiểm tra thực tế:**
+  - `BannerAdminServiceTest`: **10/10** test pass.
+  - `AdminBannerControllerTest`: **9/9** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **170/170** test pass (`BUILD SUCCESS`).
+
+
+
