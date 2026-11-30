@@ -417,3 +417,33 @@ Khi deploy
   - `AdminAchievementControllerTest`: **8/8** test pass.
   - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **206/206** test pass (`BUILD SUCCESS`).
 
+
+### 2026-11-30 — [PORTAL] Task 4.6: Quản lý Trang Về chúng tôi & Thông tin Liên hệ (/admin/settings - FR-04.07)
+- **Thay đổi thực hiện:**
+  - Tạo DTO trong `com.mootcourtclub.web.dto.admin`:
+    - `ClubSettingsUpdateRequest`: Đóng gói biểu mẫu cập nhật thông tin CLB; validation tầng 1 khớp cấu trúc `DATABASE.sql` (`clubName` max 200 ký tự bắt buộc, `clubShortIntro` max 1000 tùy chọn, `aboutUsHtml` tùy chọn, `contactEmail` max 100 đúng định dạng email, `contactFacebook` max 500 tùy chọn, `contactAddress` max 500 tùy chọn).
+  - Tạo Service trong `com.mootcourtclub.web.service.admin`:
+    - `ClubSettingsAdminService.java`:
+      - `@Service`, `@RequiredArgsConstructor`.
+      - `getSettingsForm()`: Tái sử dụng `clubSettingRepository.findBySettingKeyIn(PortalConstants.ALL_CLUB_SETTING_KEYS)`, gom 6 khóa vào Map, fallback an toàn về chuỗi rỗng `""` khi thiếu hoặc null.
+      - `updateSettings(request)`:
+        - Validation tầng 2: kiểm tra độ dài `clubName` (1–200 ký tự ném `E_INVALID_LENGTH`), độ dài `clubShortIntro` (max 1000), `contactEmail` (max 100 và validate email qua `Validator.validateRequiredEmail` ném `E_INVALID_EMAIL`), `contactFacebook` (max 500 và validate an toàn qua `Validator.validateSafeUrl` ném `E_INVALID_URL`), `contactAddress` (max 500).
+        - Lọc sạch mã độc XSS trong `aboutUsHtml` bằng `HtmlSanitizerUtil.sanitize(...)`.
+        - Cơ chế Upsert bọc `@Transactional`: đối chiếu từng khóa trong `PortalConstants.ALL_CLUB_SETTING_KEYS`, tạo mới entity nếu chưa tồn tại, cập nhật entity nếu đã có, và lưu hàng loạt bằng `clubSettingRepository.saveAll(toSave)`.
+  - Tạo Controller trong `com.mootcourtclub.web.controller.view.admin`:
+    - `AdminSettingsController.java`:
+      - Tuyệt đối không import Entity/Repository, chỉ phụ thuộc Service và `MessageSource`.
+      - `GET /admin/settings`: Hiển thị biểu mẫu cài đặt CLB (`admin/settings_form`), kích hoạt cờ `useQuillEditor = true`.
+      - `POST /admin/settings`: Tiếp nhận biểu mẫu, xử lý validation bean lỗi giữ nguyên form; bắt `AppException` ánh xạ lỗi vào đúng trường (`contactEmail`, `contactFacebook`, `clubName`) để hiển thị thông báo lỗi ngay dưới trường; khi thành công nạp Flash `AdminConstants.S_SETTINGS_UPDATED` ("S118") và chuyển hướng theo chuẩn PRG về `redirect:/admin/settings`.
+  - Tạo View thô sơ và Script phụ trợ (0% CSS/JS inline):
+    - `templates/admin/settings_form.html`: Giao diện HTML ngữ nghĩa kế thừa `admin_layout.html`, các trường nhập liệu có đánh dấu bắt buộc, khung editor Quill `#settings-quill-editor`, textarea ẩn `#settings-about-us-input`, nút submit có cảnh báo `data-confirm`.
+    - `static/js/admin-settings-form.js`: Script độc lập khởi tạo Quill editor chuẩn (theme snow, toolbar header/format/list/link/clean), đọc placeholder từ `data-placeholder` (tuyệt đối không hardcode chuỗi tiếng Việt trong JS), tự động đồng bộ nội dung từ Quill vào textarea ẩn khi gõ và trước khi submit form.
+  - Tạo mới 2 bộ Unit & MockMvc Tests (16 test case mới, nâng tổng số test của dự án lên 222):
+    - `ClubSettingsAdminServiceTest.java` (9/9 test case): Phủ đọc form khi đủ 6 khóa, đọc khi DB rỗng/thiếu khóa (fallback rỗng), cập nhật thành công và lọc XSS qua Jsoup, bắt lỗi tên CLB rỗng/quá dài, bắt lỗi email sai định dạng, bắt lỗi URL Facebook không an toàn (`javascript:...`), bắt lỗi null request, lưu an toàn các trường tùy chọn khi null.
+    - `AdminSettingsControllerTest.java` (7/7 test case): Phủ truy cập form khi đăng nhập admin (200 OK, view name, model attributes), chuyển hướng login khi chưa đăng nhập, submit hợp lệ redirect PRG Flash `S118`, submit lỗi validation bean giữ form, submit lỗi `AppException` map vào field, chuyển hướng login khi POST chưa xác thực, và chặn 403 Forbidden khi thiếu CSRF token.
+- **Kiểm tra thực tế:**
+  - `ClubSettingsAdminServiceTest`: **9/9** test pass.
+  - `AdminSettingsControllerTest`: **7/7** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **222/222** test pass (`BUILD SUCCESS`).
+
+

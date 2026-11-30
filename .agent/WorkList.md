@@ -201,7 +201,7 @@ Muc tieu: Hoan thien toan bo chuc nang them/sua/xoa cua Quan tri vien de thay do
   - Tao Controller trong `controller/view/admin/`: `AdminMemberController.java`, `AdminAchievementController.java`.
   - Tao View tho so (ke thua `templates/fragments/admin_layout.html`): `templates/admin/member_list.html`, `member_form.html`, `achievement_list.html`, `achievement_form.html`.
 
-- [ ] **Task 4.6: [OWNER: PUBLIC] Quan ly Trang Ve chung toi & Thong tin Lien he (`/admin/settings` - `FR-04.07`)** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
+- [x] **Task 4.6: [OWNER: PUBLIC] Quan ly Trang Ve chung toi & Thong tin Lien he (`/admin/settings` - `FR-04.07`) [DONE]** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
   - Tao Request DTO trong `dto/admin/`: `ClubSettingsUpdateRequest`.
   - Tao `service/admin/ClubSettingsAdminService.java`: cap nhat cac khoa `club_name`, `club_short_intro`, `about_us_html` (bat buoc loc XSS qua `HtmlSanitizerUtil` truoc khi luu), `contact_email`, `contact_facebook`, `contact_address`.
   - Tao `controller/view/admin/AdminSettingsController.java` va View tho so `templates/admin/settings_form.html` (ke thua `templates/fragments/admin_layout.html`).
