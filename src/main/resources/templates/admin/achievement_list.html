@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin_layout :: layout('Quản lý Thành tựu', ~{::section})}">
+<body>
+<section>
+    <h1>Quản lý Thành tựu</h1>
+
+    <div>
+        <a th:href="@{/admin/achievements/create}">Thêm thành tựu mới</a>
+    </div>
+
+    <section aria-label="Danh sách giải thưởng và thành tựu">
+        <h2>Danh sách thành tựu</h2>
+        <p th:if="${#lists.isEmpty(achievements)}">Chưa có thành tựu nào.</p>
+
+        <table th:if="${!#lists.isEmpty(achievements)}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Hình ảnh</th>
+                <th>Tên giải thưởng / Thành tựu</th>
+                <th>Năm đạt được</th>
+                <th>Mô tả</th>
+                <th>Thứ tự</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${achievements}">
+                <td th:text="${item.id}"></td>
+                <td>
+                    <img th:if="${!#strings.isEmpty(item.imageUrl)}"
+                         th:src="${item.imageUrl}"
+                         th:alt="${item.title}"
+                         width="60">
+                    <span th:if="${#strings.isEmpty(item.imageUrl)}">Chưa có ảnh</span>
+                </td>
+                <td><strong th:text="${item.title}"></strong></td>
+                <td th:text="${item.achievedYear}"></td>
+                <td th:text="${!#strings.isEmpty(item.description) ? #strings.abbreviate(item.description, 100) : '-'}"></td>
+                <td th:text="${item.displayOrder}"></td>
+                <td>
+                    <a th:href="@{/admin/achievements/{id}/edit(id=${item.id})}">Sửa</a>
+                    <form th:action="@{/admin/achievements/{id}/delete(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn xóa thành tựu này?">
+                        <button type="submit">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</body>
+</html>

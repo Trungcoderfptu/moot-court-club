@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin_layout :: layout(${bannerForm.id != null ? 'Chỉnh sửa banner' : 'Thêm banner mới'}, ~{::section})}">
+<body>
+<section>
+    <h1 th:text="${bannerForm.id != null ? 'Chỉnh sửa banner' : 'Thêm banner mới'}">Thêm banner mới</h1>
+
+    <form th:action="@{/admin/banners/save}"
+          th:object="${bannerForm}"
+          method="post"
+          th:attr="data-confirm=${bannerForm.id != null ? 'Bạn có chắc chắn muốn lưu thay đổi cho banner này?' : null}">
+        <input type="hidden" th:field="*{id}">
+
+        <div>
+            <label for="banner-title">Tiêu đề chính <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="banner-title"
+                   type="text"
+                   th:field="*{title}"
+                   th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('title')}"
+                   required
+                   maxlength="200">
+            <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+        </div>
+
+        <div>
+            <label for="banner-subtitle">Tiêu đề phụ / Mô tả ngắn</label>
+            <textarea id="banner-subtitle"
+                      th:field="*{subtitle}"
+                      th:classappend="${#fields.hasErrors('subtitle')} ? 'is-invalid'"
+                      th:aria-invalid="${#fields.hasErrors('subtitle')}"
+                      maxlength="500"
+                      rows="2"></textarea>
+            <span class="field-error" th:if="${#fields.hasErrors('subtitle')}" th:errors="*{subtitle}"></span>
+        </div>
+
+        <div>
+            <label for="banner-image-url">Đường dẫn hình ảnh (URL) <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="banner-image-url"
+                   type="text"
+                   th:field="*{imageUrl}"
+                   th:classappend="${#fields.hasErrors('imageUrl')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('imageUrl')}"
+                   required
+                   maxlength="500"
+                   placeholder="/images/placeholders/banner-1.svg hoặc /uploads/... hoặc https://...">
+            <span class="field-error" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}"></span>
+            <div>
+                <p>Xem trước hình ảnh:</p>
+                <img id="banner-image-preview"
+                     th:src="${!#strings.isEmpty(bannerForm.imageUrl) ? bannerForm.imageUrl : ''}"
+                     alt="Xem trước ảnh banner"
+                     width="320"
+                     th:classappend="${#strings.isEmpty(bannerForm.imageUrl)} ? 'is-hidden'">
+            </div>
+        </div>
+
+        <div>
+            <label for="banner-target-url">Liên kết đích khi nhấn vào (URL)</label>
+            <input id="banner-target-url"
+                   type="text"
+                   th:field="*{targetUrl}"
+                   th:classappend="${#fields.hasErrors('targetUrl')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('targetUrl')}"
+                   maxlength="500"
+                   placeholder="/ve-chung-toi hoặc https://...">
+            <span class="field-error" th:if="${#fields.hasErrors('targetUrl')}" th:errors="*{targetUrl}"></span>
+        </div>
+
+        <div>
+            <label for="banner-order">Thứ tự hiển thị <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="banner-order"
+                   type="number"
+                   th:field="*{displayOrder}"
+                   th:classappend="${#fields.hasErrors('displayOrder')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('displayOrder')}"
+                   min="0"
+                   required>
+            <span class="field-error" th:if="${#fields.hasErrors('displayOrder')}" th:errors="*{displayOrder}"></span>
+        </div>
+
+        <div>
+            <label for="banner-active">
+                <input id="banner-active"
+                       type="checkbox"
+                       th:field="*{isActive}">
+                Kích hoạt hiển thị
+            </label>
+            <span class="field-error" th:if="${#fields.hasErrors('isActive')}" th:errors="*{isActive}"></span>
+        </div>
+
+        <div>
+            <button type="submit" th:text="${bannerForm.id != null ? 'Cập nhật banner' : 'Lưu banner'}">Lưu banner</button>
+            <a th:href="@{/admin/banners}">Hủy bỏ</a>
+        </div>
+    </form>
+    <script th:src="@{/js/admin-banner-form.js}"></script>
+</section>
+</body>
+</html>

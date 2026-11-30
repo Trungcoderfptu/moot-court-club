@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin_layout :: layout(${memberForm.id != null ? 'Chỉnh sửa thành viên' : 'Thêm thành viên mới'}, ~{::section})}">
+<body>
+<section>
+    <h1 th:text="${memberForm.id != null ? 'Chỉnh sửa thành viên' : 'Thêm thành viên mới'}">Thêm thành viên mới</h1>
+
+    <form th:action="@{/admin/members/save}"
+          th:object="${memberForm}"
+          method="post"
+          th:attr="data-confirm=${memberForm.id != null ? 'Bạn có chắc chắn muốn lưu thay đổi cho thành viên này?' : null}">
+        <input type="hidden" th:field="*{id}">
+
+        <div>
+            <label for="member-fullname">Họ và tên <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="member-fullname"
+                   type="text"
+                   th:field="*{fullName}"
+                   th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('fullName')}"
+                   required
+                   maxlength="100">
+            <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+        </div>
+
+        <div>
+            <label for="member-role">Chức danh / Vai trò <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="member-role"
+                   type="text"
+                   th:field="*{roleTitle}"
+                   th:classappend="${#fields.hasErrors('roleTitle')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('roleTitle')}"
+                   required
+                   maxlength="100">
+            <span class="field-error" th:if="${#fields.hasErrors('roleTitle')}" th:errors="*{roleTitle}"></span>
+        </div>
+
+        <div>
+            <label for="member-term">Nhiệm kỳ hoạt động <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="member-term"
+                   type="text"
+                   th:field="*{term}"
+                   th:classappend="${#fields.hasErrors('term')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('term')}"
+                   required
+                   maxlength="50"
+                   placeholder="2025 - 2026">
+            <span class="field-error" th:if="${#fields.hasErrors('term')}" th:errors="*{term}"></span>
+        </div>
+
+        <div>
+            <label for="member-avatar-url">Đường dẫn ảnh đại diện (URL)</label>
+            <input id="member-avatar-url"
+                   type="text"
+                   th:field="*{avatarUrl}"
+                   th:classappend="${#fields.hasErrors('avatarUrl')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('avatarUrl')}"
+                   maxlength="500"
+                   placeholder="/images/placeholders/member-1.svg hoặc /uploads/... hoặc https://...">
+            <span class="field-error" th:if="${#fields.hasErrors('avatarUrl')}" th:errors="*{avatarUrl}"></span>
+            <div>
+                <p>Xem trước ảnh đại diện:</p>
+                <img id="member-avatar-preview"
+                     th:src="${!#strings.isEmpty(memberForm.avatarUrl) ? memberForm.avatarUrl : ''}"
+                     alt="Xem trước ảnh đại diện"
+                     width="120"
+                     th:classappend="${#strings.isEmpty(memberForm.avatarUrl)} ? 'is-hidden'">
+            </div>
+        </div>
+
+        <div>
+            <label for="member-bio">Tiểu sử / Giới thiệu đóng góp</label>
+            <textarea id="member-bio"
+                      th:field="*{bio}"
+                      th:classappend="${#fields.hasErrors('bio')} ? 'is-invalid'"
+                      th:aria-invalid="${#fields.hasErrors('bio')}"
+                      rows="4"></textarea>
+            <span class="field-error" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></span>
+        </div>
+
+        <div>
+            <label for="member-order">Thứ tự hiển thị <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="member-order"
+                   type="number"
+                   th:field="*{displayOrder}"
+                   th:classappend="${#fields.hasErrors('displayOrder')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('displayOrder')}"
+                   min="0"
+                   required>
+            <span class="field-error" th:if="${#fields.hasErrors('displayOrder')}" th:errors="*{displayOrder}"></span>
+        </div>
+
+        <div>
+            <label for="member-active">
+                <input id="member-active"
+                       type="checkbox"
+                       th:field="*{isActive}">
+                Kích hoạt hiển thị
+            </label>
+            <span class="field-error" th:if="${#fields.hasErrors('isActive')}" th:errors="*{isActive}"></span>
+        </div>
+
+        <div>
+            <button type="submit" th:text="${memberForm.id != null ? 'Cập nhật thành viên' : 'Lưu thành viên'}">Lưu thành viên</button>
+            <a th:href="@{/admin/members}">Hủy bỏ</a>
+        </div>
+    </form>
+    <script th:src="@{/js/admin-member-form.js}"></script>
+</section>
+</body>
+</html>

@@ -328,3 +328,122 @@ Khi deploy
   - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **151/151** test pass (`BUILD SUCCESS`).
 
 
+### 2026-11-30 — [PORTAL] Task 4.4: Quản lý Banner trang chủ (/admin/banners - FR-04.07)
+- **Thay đổi thực hiện:**
+  - Tạo DTO trong `com.mootcourtclub.web.dto.admin`:
+    - `BannerSaveRequest`: Đóng gói dữ liệu đầu vào biểu mẫu; gắn validation tầng 1 khớp chính xác độ dài cột trong `DATABASE.sql` (`title` max 200 ký tự bắt buộc, `subtitle` max 500 ký tự tùy chọn, `imageUrl` max 500 ký tự bắt buộc, `targetUrl` max 500 ký tự tùy chọn, `displayOrder` `@NotNull @Min(0)` mặc định 0, `isActive` mặc định `true`).
+    - `BannerAdminResponse`: Đóng gói dữ liệu hiển thị danh sách (`id`, `title`, `subtitle`, `imageUrl`, `targetUrl`, `displayOrder`, `isActive`).
+  - Tạo `service/admin/BannerAdminService.java`:
+    - Đánh dấu `@Service`, `@RequiredArgsConstructor`.
+    - `getAllBanners()`: Tái sử dụng `bannerRepository.findAllByOrderByDisplayOrderAscIdAsc()`, ánh xạ sang `BannerAdminResponse`.
+    - `getBannerFormById(id)`: Lấy thông tin banner theo ID nạp vào form sửa, ném `AppException` 404 (`AdminConstants.E_BANNER_NOT_FOUND`) khi không tìm thấy.
+    - `saveBanner(request)`: Validation tầng 2 (kiểm tra độ dài, an toàn URL bằng `Validator.validateSafeUrl` cho cả `imageUrl` và `targetUrl` ném `CommonConstants.E_INVALID_URL`, chuẩn hóa chuỗi và `displayOrder >= 0`). Lưu CSDL bọc `@Transactional`.
+    - `toggleBannerStatus(id)`: Đảo ngược cờ trạng thái `is_active` (`!isActive`) bọc `@Transactional`, phục vụ bật/tắt nhanh 1-click từ bảng danh sách.
+    - `deleteBanner(id)`: Xóa bản ghi banner khỏi CSDL qua `bannerRepository.delete(banner)` (tuân thủ nghiêm ngặt quy tắc không xóa file ảnh vật lý).
+  - Tạo `controller/view/admin/AdminBannerController.java`:
+    - Tuyệt đối không import Entity/Repository, chỉ phụ thuộc `BannerAdminService` và `MessageSource`.
+    - Điều phối các route quản trị theo chuẩn PRG (Post/Redirect/Get) Flash message:
+      - `GET /admin/banners`: Hiển thị danh sách banner (`admin/banner_list`).
+      - `GET /admin/banners/create`: Hiển thị biểu mẫu tạo mới (`admin/banner_form`).
+      - `GET /admin/banners/{id}/edit`: Hiển thị biểu mẫu chỉnh sửa (`admin/banner_form`).
+      - `POST /admin/banners/save`: Lưu banner, nạp Flash `AdminConstants.S_BANNER_SAVED` ("S112"), bắt `AppException` ánh xạ lỗi vào đúng trường (`imageUrl`, `targetUrl`, `title`) để giữ nguyên dữ liệu form và trả về view khi có lỗi.
+      - `POST /admin/banners/{id}/toggle-status`: Chuyển đổi trạng thái hiển thị nhanh, nạp Flash `S112`, redirect về `/admin/banners`.
+      - `POST /admin/banners/{id}/delete`: Xóa banner, nạp Flash `AdminConstants.S_BANNER_DELETED` ("S113"), redirect về `/admin/banners`.
+  - Tạo View thô sơ và Script phụ trợ (0% CSS/JS inline):
+    - `templates/admin/banner_list.html`: Bảng danh sách banner có thumbnail ảnh nhỏ, tiêu đề, liên kết đích, thứ tự, trạng thái kèm nút form POST Bật/Tắt tức thì có `data-confirm`, nút Sửa, nút Xóa có `data-confirm`, kèm ghi chú quy tắc hiển thị tối đa 5 banner trên trang chủ.
+    - `templates/admin/banner_form.html`: Biểu mẫu thêm/sửa banner có ô nhập URL, khung ảnh xem trước (Preview) tức thì, thứ tự hiển thị, checkbox kích hoạt, form POST CSRF có `data-confirm`.
+    - `static/js/admin-banner-form.js`: Script độc lập lắng nghe sự kiện nhập liệu trên ô URL để cập nhật ảnh xem trước tức thì và ẩn khi URL rỗng hoặc lỗi tải (không hardcode tiếng Việt).
+  - Tạo mới Unit & MockMvc Tests (19 test case mới, nâng tổng số test của dự án lên 170):
+    - `BannerAdminServiceTest.java` (10/10 test case): Phủ lấy danh sách, lấy form, ném 404 khi không tìm thấy, lưu tạo mới/cập nhật, chặn URL độc hại/không an toàn (`javascript:...`, `data:...`), bắt lỗi trường rỗng/độ dài, đảo cờ `isActive`, và xóa bản ghi trong CSDL.
+    - `AdminBannerControllerTest.java` (9/9 test case): Phủ truy cập danh sách, form tạo mới, form chỉnh sửa, submit lưu hợp lệ redirect PRG Flash `S112`, validate bean lỗi trả về view form, bắt `AppException` URL không an toàn map lỗi vào field, toggle status, xóa banner redirect Flash `S113`, và chuyển hướng người dùng chưa đăng nhập về `/admin/login`.
+- **Kiểm tra thực tế:**
+  - `BannerAdminServiceTest`: **10/10** test pass.
+  - `AdminBannerControllerTest`: **9/9** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **170/170** test pass (`BUILD SUCCESS`).
+
+
+### 2026-11-30 — [PORTAL] Task 4.5: Quản lý Ban chủ nhiệm & Thành tựu (/admin/members, /admin/achievements - FR-04.07)
+- **Thay đổi thực hiện:**
+  - Tạo 4 DTO trong `com.mootcourtclub.web.dto.admin`:
+    - `ExecutiveMemberSaveRequest`: Đóng gói dữ liệu đầu vào thành viên BCN; validation tầng 1 khớp cấu trúc `DATABASE.sql` (`fullName` max 100 bắt buộc, `roleTitle` max 100 bắt buộc, `term` max 50 bắt buộc, `avatarUrl` max 500 tùy chọn, `bio` TEXT tùy chọn, `displayOrder` `@NotNull @Min(0)` mặc định 0, `isActive` mặc định `true`).
+    - `ExecutiveMemberAdminResponse`: Đóng gói dữ liệu hiển thị danh sách thành viên BCN (`id`, `fullName`, `roleTitle`, `term`, `avatarUrl`, `bio`, `displayOrder`, `isActive`).
+    - `AchievementSaveRequest`: Đóng gói dữ liệu đầu vào thành tựu CLB; validation tầng 1 khớp cấu trúc `DATABASE.sql` (`title` max 255 bắt buộc, `achievedYear` max 50 bắt buộc, `description` TEXT tùy chọn, `imageUrl` max 500 tùy chọn, `displayOrder` `@NotNull @Min(0)` mặc định 0).
+    - `AchievementAdminResponse`: Đóng gói dữ liệu hiển thị danh sách thành tựu (`id`, `title`, `achievedYear`, `description`, `imageUrl`, `displayOrder`).
+  - Tạo 2 Service quản trị trong `com.mootcourtclub.web.service.admin`:
+    - `ExecutiveMemberAdminService.java`:
+      - `@Service`, `@RequiredArgsConstructor`.
+      - `getAllMembers()`: Tái sử dụng `executiveMemberRepository.findAllByOrderByDisplayOrderAscIdAsc()`, ánh xạ sang `ExecutiveMemberAdminResponse`.
+      - `getMemberFormById(id)`: Lấy dữ liệu thành viên theo ID nạp vào form sửa, ném `AppException` 404 (`AdminConstants.E_MEMBER_NOT_FOUND`) khi không tìm thấy.
+      - `saveMember(request)`: Validation tầng 2 (kiểm tra độ dài chuỗi, an toàn URL avatar bằng `Validator.validateSafeUrl` ném `CommonConstants.E_INVALID_URL`, chuẩn hóa chuỗi và `displayOrder >= 0`). Lưu CSDL bọc `@Transactional`.
+      - `toggleMemberStatus(id)`: Đảo cờ trạng thái `is_active` (`!isActive`) bọc `@Transactional`, phục vụ bật/tắt nhanh 1-click từ danh sách.
+      - `deleteMember(id)`: Xóa bản ghi thành viên khỏi CSDL qua `executiveMemberRepository.delete(member)` (tuân thủ nghiêm ngặt quy tắc không xóa file ảnh vật lý).
+    - `AchievementAdminService.java`:
+      - `@Service`, `@RequiredArgsConstructor`.
+      - `getAllAchievements()`: Tái sử dụng `achievementRepository.findAllByOrderByAchievedYearDescDisplayOrderAscIdDesc()`, ánh xạ sang `AchievementAdminResponse`.
+      - `getAchievementFormById(id)`: Lấy dữ liệu thành tựu theo ID nạp vào form sửa, ném `AppException` 404 (`AdminConstants.E_ACHIEVEMENT_NOT_FOUND`) khi không tìm thấy.
+      - `saveAchievement(request)`: Validation tầng 2 (kiểm tra độ dài chuỗi, an toàn URL ảnh thành tựu bằng `Validator.validateSafeUrl` ném `CommonConstants.E_INVALID_URL`, chuẩn hóa chuỗi và `displayOrder >= 0`). Lưu CSDL bọc `@Transactional`.
+      - `deleteAchievement(id)`: Xóa bản ghi thành tựu khỏi CSDL qua `achievementRepository.delete(achievement)` (không xóa file ảnh vật lý).
+  - Tạo 2 Controller quản trị trong `com.mootcourtclub.web.controller.view.admin`:
+    - Tuyệt đối không import Entity/Repository, chỉ phụ thuộc Service và `MessageSource`.
+    - `AdminMemberController.java`:
+      - `GET /admin/members`: Hiển thị danh sách thành viên BCN (`admin/member_list`).
+      - `GET /admin/members/create`: Hiển thị biểu mẫu tạo mới thành viên (`admin/member_form`).
+      - `GET /admin/members/{id}/edit`: Hiển thị biểu mẫu chỉnh sửa thành viên (`admin/member_form`).
+      - `POST /admin/members/save`: Lưu thành viên, nạp Flash `AdminConstants.S_MEMBER_SAVED` ("S114"), bắt `AppException` ánh xạ lỗi vào đúng trường (`avatarUrl`, `fullName`, `roleTitle`, `term`) để giữ nguyên dữ liệu form và trả về view khi có lỗi.
+      - `POST /admin/members/{id}/toggle-status`: Bật/tắt nhanh trạng thái hiển thị, nạp Flash `S114`, redirect về `/admin/members`.
+      - `POST /admin/members/{id}/delete`: Xóa thành viên, nạp Flash `AdminConstants.S_MEMBER_DELETED` ("S115"), redirect về `/admin/members`.
+    - `AdminAchievementController.java`:
+      - `GET /admin/achievements`: Hiển thị danh sách thành tựu (`admin/achievement_list`).
+      - `GET /admin/achievements/create`: Hiển thị biểu mẫu tạo mới thành tựu (`admin/achievement_form`).
+      - `GET /admin/achievements/{id}/edit`: Hiển thị biểu mẫu chỉnh sửa thành tựu (`admin/achievement_form`).
+      - `POST /admin/achievements/save`: Lưu thành tựu, nạp Flash `AdminConstants.S_ACHIEVEMENT_SAVED` ("S116"), bắt `AppException` ánh xạ lỗi vào đúng trường (`imageUrl`, `title`, `achievedYear`) để giữ nguyên dữ liệu form và trả về view khi có lỗi.
+      - `POST /admin/achievements/{id}/delete`: Xóa thành tựu, nạp Flash `AdminConstants.S_ACHIEVEMENT_DELETED` ("S117"), redirect về `/admin/achievements`.
+  - Tạo 4 View thô sơ và 2 Script phụ trợ (0% CSS/JS inline):
+    - `templates/admin/member_list.html`: Bảng danh sách BCN có ảnh đại diện nhỏ, họ tên, chức danh, nhiệm kỳ, tóm tắt tiểu sử, thứ tự, trạng thái kèm nút form POST Bật/Tắt tức thì có `data-confirm`, nút Sửa, nút Xóa có `data-confirm`.
+    - `templates/admin/member_form.html`: Biểu mẫu thêm/sửa thành viên có ô nhập URL avatar, khung xem trước (Preview) ảnh tức thì, các trường thông tin đầy đủ, thứ tự hiển thị, checkbox kích hoạt, form POST CSRF có `data-confirm`.
+    - `templates/admin/achievement_list.html`: Bảng danh sách thành tựu có hình ảnh minh họa nhỏ, tên giải thưởng, năm đạt được, tóm tắt mô tả, thứ tự, nút Sửa, nút Xóa có `data-confirm`.
+    - `templates/admin/achievement_form.html`: Biểu mẫu thêm/sửa thành tựu có ô nhập URL ảnh, khung xem trước (Preview) ảnh tức thì, năm đạt được, tên giải thưởng, mô tả, thứ tự hiển thị, form POST CSRF có `data-confirm`.
+    - `static/js/admin-member-form.js`: Script độc lập lắng nghe sự kiện nhập liệu trên ô avatar URL để xem trước ảnh tức thì và ẩn khi URL rỗng hoặc lỗi tải ảnh.
+    - `static/js/admin-achievement-form.js`: Script độc lập lắng nghe sự kiện nhập liệu trên ô ảnh thành tựu để xem trước ảnh tức thì và ẩn khi URL rỗng hoặc lỗi tải ảnh.
+  - Tạo mới 4 bộ Unit & MockMvc Tests (36 test case mới, nâng tổng số test của dự án lên 206):
+    - `ExecutiveMemberAdminServiceTest.java` (10/10 test case): Phủ lấy danh sách, lấy form, ném 404 khi không tìm thấy, lưu tạo mới/cập nhật, chặn URL độc hại/không an toàn (`javascript:...`, `data:...`), bắt lỗi độ dài các trường, đảo cờ `isActive`, và xóa bản ghi trong CSDL.
+    - `AchievementAdminServiceTest.java` (9/9 test case): Phủ lấy danh sách, lấy form, ném 404 khi không tìm thấy, lưu tạo mới/cập nhật, chặn URL độc hại/không an toàn, bắt lỗi độ dài các trường, và xóa bản ghi trong CSDL.
+    - `AdminMemberControllerTest.java` (9/9 test case): Phủ truy cập danh sách, form tạo mới, form chỉnh sửa, submit lưu hợp lệ redirect PRG Flash `S114`, validate bean lỗi trả về view form, bắt `AppException` URL avatar map lỗi vào field, toggle status, xóa thành viên redirect Flash `S115`, và chuyển hướng người dùng chưa đăng nhập về `/admin/login`.
+    - `AdminAchievementControllerTest.java` (8/8 test case): Phủ truy cập danh sách, form tạo mới, form chỉnh sửa, submit lưu hợp lệ redirect PRG Flash `S116`, validate bean lỗi trả về view form, bắt `AppException` URL ảnh map lỗi vào field, xóa thành tựu redirect Flash `S117`, và chuyển hướng người dùng chưa đăng nhập về `/admin/login`.
+- **Kiểm tra thực tế:**
+  - `ExecutiveMemberAdminServiceTest`: **10/10** test pass.
+  - `AchievementAdminServiceTest`: **9/9** test pass.
+  - `AdminMemberControllerTest`: **9/9** test pass.
+  - `AdminAchievementControllerTest`: **8/8** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **206/206** test pass (`BUILD SUCCESS`).
+
+
+### 2026-11-30 — [PORTAL] Task 4.6: Quản lý Trang Về chúng tôi & Thông tin Liên hệ (/admin/settings - FR-04.07)
+- **Thay đổi thực hiện:**
+  - Tạo DTO trong `com.mootcourtclub.web.dto.admin`:
+    - `ClubSettingsUpdateRequest`: Đóng gói biểu mẫu cập nhật thông tin CLB; validation tầng 1 khớp cấu trúc `DATABASE.sql` (`clubName` max 200 ký tự bắt buộc, `clubShortIntro` max 1000 tùy chọn, `aboutUsHtml` tùy chọn, `contactEmail` max 100 đúng định dạng email, `contactFacebook` max 500 tùy chọn, `contactAddress` max 500 tùy chọn).
+  - Tạo Service trong `com.mootcourtclub.web.service.admin`:
+    - `ClubSettingsAdminService.java`:
+      - `@Service`, `@RequiredArgsConstructor`.
+      - `getSettingsForm()`: Tái sử dụng `clubSettingRepository.findBySettingKeyIn(PortalConstants.ALL_CLUB_SETTING_KEYS)`, gom 6 khóa vào Map, fallback an toàn về chuỗi rỗng `""` khi thiếu hoặc null.
+      - `updateSettings(request)`:
+        - Validation tầng 2: kiểm tra độ dài `clubName` (1–200 ký tự ném `E_INVALID_LENGTH`), độ dài `clubShortIntro` (max 1000), `contactEmail` (max 100 và validate email qua `Validator.validateRequiredEmail` ném `E_INVALID_EMAIL`), `contactFacebook` (max 500 và validate an toàn qua `Validator.validateSafeUrl` ném `E_INVALID_URL`), `contactAddress` (max 500).
+        - Lọc sạch mã độc XSS trong `aboutUsHtml` bằng `HtmlSanitizerUtil.sanitize(...)`.
+        - Cơ chế Upsert bọc `@Transactional`: đối chiếu từng khóa trong `PortalConstants.ALL_CLUB_SETTING_KEYS`, tạo mới entity nếu chưa tồn tại, cập nhật entity nếu đã có, và lưu hàng loạt bằng `clubSettingRepository.saveAll(toSave)`.
+  - Tạo Controller trong `com.mootcourtclub.web.controller.view.admin`:
+    - `AdminSettingsController.java`:
+      - Tuyệt đối không import Entity/Repository, chỉ phụ thuộc Service và `MessageSource`.
+      - `GET /admin/settings`: Hiển thị biểu mẫu cài đặt CLB (`admin/settings_form`), kích hoạt cờ `useQuillEditor = true`.
+      - `POST /admin/settings`: Tiếp nhận biểu mẫu, xử lý validation bean lỗi giữ nguyên form; bắt `AppException` ánh xạ lỗi vào đúng trường (`contactEmail`, `contactFacebook`, `clubName`) để hiển thị thông báo lỗi ngay dưới trường; khi thành công nạp Flash `AdminConstants.S_SETTINGS_UPDATED` ("S118") và chuyển hướng theo chuẩn PRG về `redirect:/admin/settings`.
+  - Tạo View thô sơ và Script phụ trợ (0% CSS/JS inline):
+    - `templates/admin/settings_form.html`: Giao diện HTML ngữ nghĩa kế thừa `admin_layout.html`, các trường nhập liệu có đánh dấu bắt buộc, khung editor Quill `#settings-quill-editor`, textarea ẩn `#settings-about-us-input`, nút submit có cảnh báo `data-confirm`.
+    - `static/js/admin-settings-form.js`: Script độc lập khởi tạo Quill editor chuẩn (theme snow, toolbar header/format/list/link/clean), đọc placeholder từ `data-placeholder` (tuyệt đối không hardcode chuỗi tiếng Việt trong JS), tự động đồng bộ nội dung từ Quill vào textarea ẩn khi gõ và trước khi submit form.
+  - Tạo mới 2 bộ Unit & MockMvc Tests (16 test case mới, nâng tổng số test của dự án lên 222):
+    - `ClubSettingsAdminServiceTest.java` (9/9 test case): Phủ đọc form khi đủ 6 khóa, đọc khi DB rỗng/thiếu khóa (fallback rỗng), cập nhật thành công và lọc XSS qua Jsoup, bắt lỗi tên CLB rỗng/quá dài, bắt lỗi email sai định dạng, bắt lỗi URL Facebook không an toàn (`javascript:...`), bắt lỗi null request, lưu an toàn các trường tùy chọn khi null.
+    - `AdminSettingsControllerTest.java` (7/7 test case): Phủ truy cập form khi đăng nhập admin (200 OK, view name, model attributes), chuyển hướng login khi chưa đăng nhập, submit hợp lệ redirect PRG Flash `S118`, submit lỗi validation bean giữ form, submit lỗi `AppException` map vào field, chuyển hướng login khi POST chưa xác thực, và chặn 403 Forbidden khi thiếu CSRF token.
+- **Kiểm tra thực tế:**
+  - `ClubSettingsAdminServiceTest`: **9/9** test pass.
+  - `AdminSettingsControllerTest`: **7/7** test pass.
+  - Toàn bộ test logic dự án (`.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`): **222/222** test pass (`BUILD SUCCESS`).
+
+

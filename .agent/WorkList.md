@@ -191,17 +191,17 @@ Muc tieu: Hoan thien toan bo chuc nang them/sua/xoa cua Quan tri vien de thay do
   - Bo sung endpoint `/admin/articles/create` va `/admin/articles/{id}/edit` trong `controller/view/admin/AdminArticleController.java`.
   - Tao View tho so: `templates/admin/article_form.html` (tich hop trinh soan thao **Quill** qua CDN, kem Modal chon nhanh anh tu Thu vien anh va ho tro upload truc tiep qua `controller/api/admin/AdminMediaApiController`).
 
-- [ ] **Task 4.4: [OWNER: PUBLIC] Quan ly Banner trang chu (`/admin/banners` - `FR-04.07`)** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
+- [x] **Task 4.4: [OWNER: PUBLIC] Quan ly Banner trang chu (`/admin/banners` - `FR-04.07`) [DONE]** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
   - Tao Request/Response DTO trong `dto/admin/` (`BannerSaveRequest`, ...), `service/admin/BannerAdminService.java`, `controller/view/admin/AdminBannerController.java`.
   - Ho tro CRUD, bat/tat `is_active`, chinh `display_order` (dung ma trong `AdminConstants` & `messages_admin.properties`).
   - Tao View tho so: `templates/admin/banner_list.html` va `templates/admin/banner_form.html` (ke thua `templates/fragments/admin_layout.html`).
 
-- [ ] **Task 4.5: [OWNER: PUBLIC] Quan ly Ban chu nhiem & Thanh tuu (`/admin/members`, `/admin/achievements` - `FR-04.07`)** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
+- [x] **Task 4.5: [OWNER: PUBLIC] Quan ly Ban chu nhiem & Thanh tuu (`/admin/members`, `/admin/achievements` - `FR-04.07`) [DONE]** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
   - Tao DTO trong `dto/admin/` (`ExecutiveMemberSaveRequest`, `AchievementSaveRequest`, ...), `service/admin/ExecutiveMemberAdminService.java`, `service/admin/AchievementAdminService.java`.
   - Tao Controller trong `controller/view/admin/`: `AdminMemberController.java`, `AdminAchievementController.java`.
   - Tao View tho so (ke thua `templates/fragments/admin_layout.html`): `templates/admin/member_list.html`, `member_form.html`, `achievement_list.html`, `achievement_form.html`.
 
-- [ ] **Task 4.6: [OWNER: PUBLIC] Quan ly Trang Ve chung toi & Thong tin Lien he (`/admin/settings` - `FR-04.07`)** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
+- [x] **Task 4.6: [OWNER: PUBLIC] Quan ly Trang Ve chung toi & Thong tin Lien he (`/admin/settings` - `FR-04.07`) [DONE]** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
   - Tao Request DTO trong `dto/admin/`: `ClubSettingsUpdateRequest`.
   - Tao `service/admin/ClubSettingsAdminService.java`: cap nhat cac khoa `club_name`, `club_short_intro`, `about_us_html` (bat buoc loc XSS qua `HtmlSanitizerUtil` truoc khi luu), `contact_email`, `contact_facebook`, `contact_address`.
   - Tao `controller/view/admin/AdminSettingsController.java` va View tho so `templates/admin/settings_form.html` (ke thua `templates/fragments/admin_layout.html`).
