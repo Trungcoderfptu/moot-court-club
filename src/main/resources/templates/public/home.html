@@ -51,7 +51,7 @@
                         <div class="card__media">
                             <img th:if="${!#strings.isEmpty(article.thumbnailUrl)}"
                                  th:src="${article.thumbnailUrl}"
-                                 th:alt="${article.title}">
+                                 th:alt="${article.title}" loading="lazy">
                         </div>
                         <div class="card__body">
                             <p class="card__category">
@@ -93,7 +93,7 @@
                         <div class="card__media">
                             <img th:if="${!#strings.isEmpty(article.thumbnailUrl)}"
                                  th:src="${article.thumbnailUrl}"
-                                 th:alt="${article.title}">
+                                 th:alt="${article.title}" loading="lazy">
                         </div>
                         <div class="card__body">
                             <p class="card__category">

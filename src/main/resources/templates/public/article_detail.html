@@ -209,7 +209,7 @@
                         <div class="card__media">
                             <img th:if="${!#strings.isEmpty(rel.thumbnailUrl)}"
                                  th:src="${rel.thumbnailUrl}"
-                                 th:alt="${rel.title}">
+                                 th:alt="${rel.title}" loading="lazy">
                         </div>
                         <div class="card__body">
                             <h3 class="card__title">

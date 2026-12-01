@@ -26,7 +26,7 @@
                     <li th:each="achievement : ${group.items}">
                         <article class="card">
                             <div class="card__media">
-                                <img th:if="${!#strings.isEmpty(achievement.imageUrl)}" th:src="${achievement.imageUrl}" th:alt="${achievement.title}">
+                                <img th:if="${!#strings.isEmpty(achievement.imageUrl)}" th:src="${achievement.imageUrl}" th:alt="${achievement.title}" loading="lazy">
                             </div>
                             <div class="card__body">
                                 <h3 class="card__title" th:text="${achievement.title}">Tên giải thưởng</h3>

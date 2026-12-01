@@ -33,7 +33,7 @@
                 <tr role="row" th:each="item : ${banners}">
                     <td role="cell" data-label="ID" th:text="${item.id}"></td>
                     <td role="cell" data-label="Hình ảnh">
-                        <img class="data-table__thumb" th:src="${item.imageUrl}" th:alt="${item.title}" width="120">
+                        <img class="data-table__thumb" th:src="${item.imageUrl}" th:alt="${item.title}" width="120" loading="lazy">
                     </td>
                     <td role="cell" class="data-table__main">
                         <strong th:text="${item.title}"></strong>

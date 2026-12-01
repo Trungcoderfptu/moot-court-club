@@ -23,7 +23,7 @@
             <li th:each="member : ${members}">
                 <article class="person">
                     <div class="person__photo">
-                        <img th:if="${!#strings.isEmpty(member.avatarUrl)}" th:src="${member.avatarUrl}" th:alt="${member.fullName}">
+                        <img th:if="${!#strings.isEmpty(member.avatarUrl)}" th:src="${member.avatarUrl}" th:alt="${member.fullName}" loading="lazy">
                         <span class="person__initials" aria-hidden="true"
                               th:if="${#strings.isEmpty(member.avatarUrl)}"
                               th:text="${member.initials}">NT</span>

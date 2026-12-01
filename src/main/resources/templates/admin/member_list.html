@@ -38,7 +38,7 @@
                              th:if="${!#strings.isEmpty(item.avatarUrl)}"
                              th:src="${item.avatarUrl}"
                              th:alt="${item.fullName}"
-                             width="60">
+                             width="60" loading="lazy">
                         <span th:if="${#strings.isEmpty(item.avatarUrl)}">Chưa có ảnh</span>
                     </td>
                     <td role="cell" class="data-table__main"><strong th:text="${item.fullName}"></strong></td>
