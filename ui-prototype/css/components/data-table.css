@@ -127,9 +127,59 @@
     }
 }
 
+/*
+ * Bảng nhiều cột (danh sách bài viết, 9 cột): khi đủ rộng, 8 cột nằm trên một hàng
+ * và ô thao tác xuống hàng riêng bên dưới, để dòng không bị cao vì nút xếp chồng.
+ */
+@container (min-width: 56.01rem) {
+    .data-table--actions-below,
+    .data-table--actions-below thead,
+    .data-table--actions-below tbody {
+        display: block;
+    }
+
+    .data-table--actions-below tr {
+        display: grid;
+        grid-template-columns: 2.5rem minmax(0, 1fr) 7.5rem 6.5rem 7.75rem 5.75rem 3.75rem 7rem;
+        column-gap: var(--space-2);
+        border-bottom: var(--border-width) solid var(--color-border);
+    }
+
+    .data-table--actions-below thead tr {
+        align-items: end;
+        border-bottom: 2px solid var(--color-rule-primary);
+    }
+
+    .data-table--actions-below th,
+    .data-table--actions-below td {
+        min-width: 0;
+        padding-inline: 0;
+        border: 0;
+    }
+
+    /* Tên cột thao tác không cần hiện vì nút đã tự mô tả */
+    .data-table--actions-below thead th:last-child {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .data-table--actions-below td.data-table__actions {
+        grid-column: 2 / -1;
+        padding-top: 0;
+    }
+}
+
 /* Thẻ đủ rộng (tablet): xếp các trường thành hai cột */
 @container (min-width: 36rem) and (max-width: 56rem) {
     .data-table tr {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+}
+
+.data-table-wrap + .pagination {
+    margin-top: var(--space-5);
 }
