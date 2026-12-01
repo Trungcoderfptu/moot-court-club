@@ -715,3 +715,23 @@ Khi deploy
   - Dấu "·" giữa ngày và lượt xem đứng đầu dòng khi xuống dòng → gắn vào sau ngày.
   - Chặn request trong Playwright để xem trạng thái "đang gửi": trả `204` thì trang đứng yên; `abort` làm chuyển sang trang lỗi.
 - **Kiểm tra:** Playwright ở 375 và 1280 trên ứng dụng thật cho danh sách, danh mục, thẻ, không có kết quả, hai bài viết, và 5 bản trống/dữ liệu dài: đạt các phép đo (không tính header cũ). Đã thử sao chép (thành công, thất bại, đóng toast), lỗi từng trường từ máy chủ, trạng thái đang gửi, gửi một bình luận `[TEST]` thành công (xóa ở Task 7.4). **231/231** test pass.
+
+### 2026-12-01 — [UI] Pha B, Task 7.4: Khu vực quản trị và trang lỗi
+- **Thay đổi thực hiện:**
+  - `fragments/admin_layout.html`: khung có thanh trên, menu bên, flash, hộp xác nhận, dòng nhắc; nạp design system sau `quill.snow.css`.
+  - 15 template trong `templates/admin/` và `error/403.html`, `404.html`, `500.html`: thêm khung, class, `data-label`, `role`, `data-submit-state`; nút Xóa có `disabled data-needs-confirm`.
+  - `static/js/main.js`: thêm `initAdminCurrentPage` đánh dấu mục menu đang mở.
+  - CSS: `data-table.css`, `forms.css`, `editor.css`, `toolbar.css`, `media-picker.css`, `error-page.css`.
+- **Quyết định đã chốt:** chỉ khóa nút Xóa khi chưa có JavaScript; chữ, cột và màu nhãn giữ như template.
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Bảng 8–9 cột ở 1280 làm nhãn trạng thái và email bị bẻ giữa chữ → nhãn `white-space: nowrap`, bảng bình luận và thành viên đưa nút xuống hàng riêng với bề rộng cột riêng.
+  - Ô có nhiều phần tử trong bảng dạng thẻ bị lưới xếp sang cột nhãn → bọc `.cell-stack`.
+  - Hàng chuyển trang của modal ảnh bị xuống dòng trên điện thoại → thu khe và đệm.
+  - Script `node -e` trong Bash làm mất dấu `\` khiến regex chèn nhầm đầu file `NOTES-PHA-B.md` → viết script ra file rồi chạy, kiểm lại diff trước khi commit.
+  - `page.route` giữ request bằng một lời hứa rồi gọi `evaluate` thì treo → trả `204` hoặc theo dõi bằng `MutationObserver`.
+  - Kiểm mọi `th:*`, `name`, `data-*` còn nguyên bằng script so với bản gốc trong git.
+- **Kiểm tra:**
+  - Playwright ở 375 và 1280 trên ứng dụng thật (Neon) cho mọi trang quản trị, đăng nhập, 403, 404; 500 và trạng thái trống, dữ liệu dài, phân trang bằng test render tạm: đạt các phép đo.
+  - Đã thử: menu điện thoại, hộp xác nhận (Hủy, Esc, bấm nền, Enter, đồng ý), tắt JavaScript, lỗi từng trường (bài viết, danh mục, banner, mật khẩu), tải ảnh (sai loại, quá 5MB, hợp lệ), sao chép đường dẫn, Quill danh sách chấm lưu rồi mở lại, duyệt bình luận, đăng xuất.
+  - Dữ liệu thử có tiền tố `[TEST]` đã xóa hết (bình luận, bài viết, danh mục, thẻ, thành viên, thành tựu, 2 ảnh); không lưu trang Cài đặt, không đổi mật khẩu.
+  - **231/231** test pass. Chưa thử điện thoại thật, trình duyệt khác, trình đọc màn hình.
