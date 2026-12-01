@@ -1,12 +1,16 @@
 /*
- * Dòng thời gian thành tựu, nhóm theo năm (mới nhất trước).
- * Từ 1024px cột năm nằm bên trái; ảnh nhỏ 16:9 nằm bên phải mục từ 768px.
+ * Thành tựu: nhóm theo năm (mới nhất trước), mỗi năm là một lưới thẻ ảnh 16:9 (FR-01.04, EI-02).
+ * Thẻ dùng cards.css, lưới dùng .grid .grid--cards trong base.css.
+ * Từ 1024px cột năm nằm bên trái.
+ *
+ *   <div class="timeline"><section class="timeline__year"><h2 class="timeline__heading">
+ *     <ul class="grid grid--cards timeline__list"><li><article class="card">
  */
 
 .timeline__year {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
+    gap: var(--space-4);
     padding-block: var(--space-5);
     border-top: var(--border-width) solid var(--color-border);
 }
@@ -17,63 +21,15 @@
 }
 
 .timeline__list {
+    min-width: 0;
     margin: 0;
-    padding: 0 0 0 var(--space-4);
-    border-left: var(--space-1) solid var(--navy-900);
+    padding: 0;
     list-style: none;
 }
 
-.achievement {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+.timeline__list > li {
+    min-width: 0;
     max-width: none;
-    padding-block: var(--space-4);
-}
-
-.achievement + .achievement {
-    border-top: var(--border-width) solid var(--color-border);
-}
-
-.achievement__body {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-    overflow-wrap: anywhere;
-}
-
-.achievement__body > * {
-    margin: 0;
-}
-
-.achievement__title {
-    font-size: var(--text-lead);
-}
-
-.achievement__media {
-    max-width: 24rem;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-}
-
-.achievement__media > img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-@media (min-width: 48em) {
-    .achievement:has(.achievement__media) {
-        grid-template-columns: minmax(0, 1fr) 14rem;
-        align-items: start;
-    }
-
-    .timeline__list {
-        padding-left: var(--space-5);
-    }
 }
 
 @media (min-width: 64em) {
@@ -81,9 +37,5 @@
         grid-template-columns: 12rem minmax(0, 1fr);
         gap: var(--space-6);
         padding-block: var(--space-6);
-    }
-
-    .timeline__heading {
-        padding-top: var(--space-3);
     }
 }
