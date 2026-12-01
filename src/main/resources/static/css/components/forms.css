@@ -37,8 +37,12 @@
     line-height: var(--leading-meta);
 }
 
-/* Cỡ chữ ô nhập luôn >= 16px để iOS không tự phóng trang */
-.field__control {
+/*
+ * Cỡ chữ ô nhập luôn >= 16px để iOS không tự phóng trang.
+ * Form bình luận không gắn lớp lên ô nhập (test đòi class="is-invalid" nguyên vẹn) nên chọn theo vị trí.
+ */
+.field__control,
+.comment-form .field > :is(input, textarea) {
     width: 100%;
     min-height: var(--control-height);
     padding: var(--space-2) var(--space-3);
@@ -50,7 +54,8 @@
     line-height: var(--leading-meta);
 }
 
-textarea.field__control {
+textarea.field__control,
+.comment-form .field > textarea {
     min-height: var(--space-10);
     resize: vertical;
 }
@@ -87,9 +92,16 @@ textarea.field__control {
 /* .is-invalid và .field-error là tên lớp template hiện có đang dùng (th:classappend và JS) */
 .field__control[aria-invalid="true"],
 .field__control.is-invalid,
-.field:has(> .field__error) > .field__control {
+.field:has(> .field__error) > .field__control,
+.comment-form .field > [aria-invalid="true"],
+.comment-form .field > .is-invalid {
     border-color: var(--danger);
     box-shadow: 0 0 0 1px var(--danger);
+}
+
+/* Viền đỏ ở trên đã đủ rõ: bỏ đường viền ngoài của global.css, vẫn giữ viền focus */
+.is-invalid:not(:focus-visible) {
+    outline: none;
 }
 
 .field__error,
@@ -178,6 +190,11 @@ textarea.field__control {
     flex: 0 0 auto;
 }
 
+/* Nhãn hiện ra (trang tin tức) chiếm một hàng riêng */
+.search-form > label:not(.sr-only) {
+    flex: 1 0 100%;
+}
+
 .filter-bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -204,11 +221,13 @@ textarea.field__control {
 
 .filter-group__label {
     color: var(--color-heading);
+    font-size: var(--text-body);
     font-weight: var(--weight-semibold);
     line-height: var(--leading-meta);
 }
 
 /* Khoảng cách quanh kết quả lọc */
+.filter-bar ~ .result-section,
 .filter-bar ~ .result-summary,
 .filter-bar ~ .result-grid,
 .filter-bar ~ .empty-state {

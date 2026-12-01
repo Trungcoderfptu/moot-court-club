@@ -8,6 +8,7 @@
     var DEFAULT_TOAST_DURATION = 5000;
     var confirmApproved = false;
     var pendingRequest = null;
+    var pageToast = null;
 
     function parsePositiveInt(rawValue, fallback) {
         var parsed = Number(rawValue);
@@ -448,16 +449,28 @@
 
             copyTextWithFallback(textToCopy)
                 .then(function () {
-                    if (feedbackEl) {
-                        feedbackEl.textContent = okMsg;
-                    }
+                    reportCopySuccess(feedbackEl, okMsg);
                 })
                 .catch(function () {
-                    if (feedbackEl) {
-                        feedbackEl.textContent = errMsg;
-                    }
+                    setCopyFeedback(feedbackEl, errMsg);
                 });
         });
+    }
+
+    function setCopyFeedback(feedbackEl, message) {
+        if (feedbackEl) {
+            feedbackEl.textContent = message;
+        }
+    }
+
+    /* Trang co toast thi bao thanh cong bang toast (khong lap lai duoi nut); trang khong co thi ghi canh nut */
+    function reportCopySuccess(feedbackEl, message) {
+        if (pageToast && message) {
+            setCopyFeedback(feedbackEl, "");
+            showToast(pageToast, message);
+            return;
+        }
+        setCopyFeedback(feedbackEl, message);
     }
 
     /* ---------- Menu thu gon: header public (.site-header) va khu quan tri (.admin-header) ---------- */
@@ -606,12 +619,13 @@
         if (!message) {
             return;
         }
-        bindToastEvents({
+        pageToast = {
             element: element,
             message: message,
             duration: Number(element.getAttribute("data-toast-duration")) || DEFAULT_TOAST_DURATION,
             timer: null
-        });
+        };
+        bindToastEvents(pageToast);
     }
 
     function bindToastEvents(toast) {

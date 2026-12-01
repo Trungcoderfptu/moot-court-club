@@ -1,11 +1,41 @@
 /* Trang chi tiết bài viết: phần đầu, ảnh bìa, thẻ và nút chia sẻ. Cần prose.css. */
 
+/* Khu bình luận nằm ngay dưới đã có đệm riêng, không cộng thêm đệm của cột đọc */
+.prose-page.article-page {
+    padding-bottom: 0;
+}
+
 .article-head > * {
     margin-bottom: var(--space-3);
 }
 
 .article-head > .page-title {
     overflow-wrap: anywhere;
+}
+
+.article-head .meta {
+    overflow-wrap: anywhere;
+}
+
+/* Tóm tắt nằm trong cột đọc, đậm vừa để không lấn tiêu đề */
+.article-summary {
+    max-width: var(--prose-text);
+    margin: 0 auto var(--space-6);
+    overflow-wrap: anywhere;
+}
+
+.article-summary p {
+    max-width: none;
+    margin: 0;
+}
+
+.article-summary strong {
+    font-weight: var(--weight-medium);
+}
+
+/* Bài không có ảnh bìa thì không chừa khung trống */
+.article-cover:not(:has(img)) {
+    display: none;
 }
 
 .article-cover {
@@ -40,4 +70,30 @@
 .article-actions__title {
     margin-bottom: var(--space-3);
     font-size: var(--text-lead);
+}
+
+.share-list {
+    padding: 0;
+    list-style: none;
+}
+
+.share-list > li {
+    min-width: 0;
+    max-width: none;
+}
+
+.copy-feedback {
+    display: block;
+    margin-top: var(--space-2);
+    line-height: var(--leading-meta);
+}
+
+.copy-feedback:empty {
+    display: none;
+}
+
+@media (min-width: 48em) {
+    .share-list .btn--block {
+        width: auto;
+    }
 }

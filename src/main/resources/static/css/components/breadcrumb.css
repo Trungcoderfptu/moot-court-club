@@ -5,7 +5,8 @@
     margin: 0 auto var(--space-4);
 }
 
-.breadcrumb ol {
+/* Trang chi tiết dùng <ul>, các trang giới thiệu dùng <ol> */
+.breadcrumb :is(ol, ul) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -23,6 +24,11 @@
     max-width: 100%;
     line-height: var(--leading-meta);
     overflow-wrap: anywhere;
+}
+
+/* Bài không có danh mục thì mục đó rỗng, không in dấu ngăn thừa */
+.breadcrumb li:not(:has(*)):not([aria-current]) {
+    display: none;
 }
 
 .breadcrumb li:not(:last-child)::after {

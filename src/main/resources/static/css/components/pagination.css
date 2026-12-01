@@ -64,6 +64,38 @@
     background: var(--color-action-soft);
 }
 
+/*
+ * Cấu trúc của trang tin tức và bình luận: câu trạng thái dài và một danh sách link.
+ *   <nav class="pagination pagination--stacked"><p class="pagination__status"></p>
+ *     <ul class="pagination__links"><li><a class="pagination__link">
+ */
+.pagination.pagination--stacked {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.pagination--stacked > * {
+    max-width: 100%;
+    margin: 0;
+}
+
+.pagination--stacked .pagination__status {
+    text-align: center;
+    white-space: normal;
+}
+
+.pagination__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+}
+
 @media (hover: hover) {
     .pagination__link:hover {
         border-color: var(--color-action);

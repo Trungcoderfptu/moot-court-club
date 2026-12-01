@@ -47,9 +47,22 @@
 }
 
 .comment-form {
-    margin-top: var(--space-7);
+    margin-bottom: var(--space-6);
 }
 
 .comment-form .form {
     position: relative;
+}
+
+/* Câu báo và tóm tắt lỗi nằm ngay trên biểu mẫu */
+.comments .form-error-summary {
+    margin-bottom: var(--space-4);
+}
+
+.comments .form-error-summary > p {
+    margin: 0;
+}
+
+.comment-block > h3 {
+    margin-bottom: var(--space-4);
 }
