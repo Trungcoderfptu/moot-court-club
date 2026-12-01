@@ -121,3 +121,24 @@ Tên class và thuộc tính trong cột "Đề xuất" là phần Pha B sẽ l�
 | A8 | Trên `main`, nếu JavaScript không chạy thì bấm "Xóa" là xóa ngay (suy từ code). Pha A đổi hộp `confirm` sang `<dialog>`: không dùng được `<dialog>` thì hỏi bằng `confirm` của trình duyệt; JavaScript không chạy thì nút xóa bị khóa (`disabled`, chỉ mở khi script đã sẵn sàng), vì lúc đó `confirm` cũng không chạy được. | `fragments/admin_layout.html`, các trang danh sách, `static/js/main.js` | Pha B **gộp** `ui-prototype/js/admin.js` vào `main.js` hiện có, thay phần gọi `window.confirm` trong `bindConfirmAndSubmitGuard`, không chép đè (liên quan P22). Template thêm `disabled data-needs-confirm` vào nút xóa, một `<dialog>` và dòng nhắc trong layout. Báo Lead và Dev Public trước khi sửa. Lead quyết thêm: "Xuất bản", "Ẩn", "Chuyển nháp", "Đăng xuất" hiện chưa bị khóa, không có JavaScript thì vẫn gửi thẳng. |
 | A9 | Trình soạn thảo Quill 2.0.3: vùng soạn thảo không có tên, hai menu thả không có nhãn, các nút có nhãn tiếng Anh (đã thử trên trình duyệt). | `static/js/admin-article-form.js`, `static/js/admin-settings-form.js` | Gắn `aria-label`, `aria-labelledby` từ thuộc tính `data-*` như hàm `nameEditor` trong `ui-prototype/js/admin-prototype.js`. |
 | A10 | Nạp nội dung bằng `quill.clipboard.dangerouslyPasteHTML` làm con trỏ nhảy vào trình soạn thảo ngay khi mở trang (đã thử trên Quill 2.0.3), người dùng bàn phím bị bỏ qua các trường phía trên. | `static/js/admin-article-form.js`, `static/js/admin-settings-form.js` | Dùng `quill.setContents(quill.clipboard.convert({ html: ..., text: "" }), "silent")`. |
+
+## 7. Header chờ BA chốt
+
+Chưa sửa header cho đến khi BA chốt. Bản tĩnh hiện dùng menu một tầng, đủ 6 mục, chưa có menu thả xuống.
+
+**Khách muốn:** header 2 tầng kiểu CityUHK School of Law, gồm:
+- dải menu nền navy, chữ trắng;
+- biểu tượng ngôi nhà;
+- mũi tên ▾ ở mục có menu con;
+- menu thả xuống;
+- breadcrumb.
+
+**SRS (`.agent/SRS_Website_CauLacBo.docx`):**
+- Mục 5.1, đoạn mở đầu: "Thiết kế UI/UX cần tham khảo trực tiếp phong cách và bố cục từ website mẫu CityUHK School of Law (`https://www.cityu.edu.hk/en/slw/`) với các nguyên tắc sau:"
+- EI-01: "Thanh đầu trang (Header) rõ ràng gồm khu vực nhận diện logo/tên [Tên Câu lạc bộ], thanh menu ngang phân mục mạch lạc (Trang chủ, Giới thiệu, Ban chủ nhiệm, Thành tựu, Tin tức, Liên hệ) và ô tìm kiếm nhanh tiện lợi."
+- EI-01: "Trên thiết bị di động, menu tự động thu gọn thành menu ngăn kéo (Hamburger menu) dễ chạm bằng một tay."
+
+| # | Vấn đề | Trang liên quan | Đề xuất |
+|---|---|---|---|
+| H1 | Phương án đúng SRS: giữ 6 mục như EI-01, chỉ "Tin tức" có menu con. Menu hiện ghi "Về chúng tôi" thay cho "Giới thiệu" (L4). | mọi trang public, `fragments/header.html` | BA chốt theo phương án này nếu không đổi yêu cầu. |
+| H2 | Gom nhóm menu (làm khác 6 mục của EI-01) là thay đổi yêu cầu. | mọi trang public, SRS | Chỉ làm khi khách đồng ý và SRS được cập nhật. |
