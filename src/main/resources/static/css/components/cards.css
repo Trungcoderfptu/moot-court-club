@@ -137,6 +137,59 @@
     }
 }
 
+/* ---------- Lưới thẻ dựng từ <ul> của template ---------- */
+
+.card-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card-list > li {
+    min-width: 0;
+    max-width: none;
+}
+
+/* Link danh mục nằm trên lớp phủ của link tiêu đề nên vẫn bấm được riêng */
+.card__category > .badge {
+    position: relative;
+    z-index: 1;
+    min-height: var(--target-min);
+    padding-inline: var(--space-3);
+    text-decoration: none;
+}
+
+.card__category:not(:has(a)) {
+    display: none;
+}
+
+/* Ngày đăng và lượt xem trên cùng một dòng, thiếu một trong hai thì không còn dấu ngăn */
+.card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-2);
+}
+
+.card__meta > time + span::before {
+    content: "·";
+    content: "·" / "";
+    margin-right: var(--space-2);
+}
+
+@media (hover: hover) {
+    .card__category > .badge:hover {
+        border-color: var(--color-action);
+        color: var(--color-action);
+        text-decoration: underline;
+    }
+}
+
+/* Link "Xem tất cả" đặt dưới lưới */
+.section-foot {
+    max-width: none;
+    margin: var(--space-6) 0 0;
+}
+
 /* ---------- Lưới tin nổi bật (tối đa 3 bài), dùng cùng .grid ---------- */
 
 @media (min-width: 48em) {

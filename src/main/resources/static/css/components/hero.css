@@ -1,33 +1,48 @@
 /*
- * Hero trang chủ: một banner lớn và tối đa 4 banner nhỏ (tổng tối đa 5, FR-01.01).
- * Banner lớn dùng .on-dark nên chữ và nút tự đổi màu; chữ không đè lên ảnh.
- * Banner nhỏ dùng lại .card. Cần base.css, buttons.css và cards.css.
+ * Hero trang chủ: banner đầu tiên hiển thị lớn trên nền navy, tối đa 4 banner sau hiển thị
+ * dạng thẻ nhỏ (tổng tối đa 5, FR-01.01). Template in chung một danh sách nên banner lớn
+ * được chọn theo vị trí (:first-child). Token nền tối của banner lớn khai báo ở base.css.
+ * Chữ không đè lên ảnh. Cần base.css và buttons.css.
  *
  *   <section class="hero">
- *     <div class="container hero__main on-dark">
- *       <div class="hero__media"><img></div>
- *       <div class="hero__body"><h2 class="hero__title"></h2> <p></p> <a class="btn"></a></div>
- *     </div>
- *     <ul class="container hero__more"><li><article class="card">...</article></li></ul>
- *   </section>
+ *     <ul class="container hero__list">
+ *       <li><div class="hero__media"><img></div>
+ *           <div class="hero__body"><h3 class="hero__title"></h3><p class="hero__subtitle"></p>
+ *                                   <a class="btn btn--primary hero__action"></a></div></li>
  */
 
 .hero {
     padding-top: var(--space-4);
 }
 
-/* ---------- Banner lớn ---------- */
+/* ---------- Khung chung: dưới 1024px banner nhỏ chia hai cột, số lẻ thì banner cuối giãn đầy hàng ---------- */
 
-.hero__main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+.hero__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--grid-gap);
+    margin-block: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hero__list > li {
+    position: relative;
+    display: flex;
+    flex: 1 1 calc((100% - var(--grid-gap)) / 2);
+    flex-direction: column;
+    min-width: 0;
+    max-width: none;
     overflow: hidden;
-    border-radius: var(--radius-lg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow-wrap: anywhere;
 }
 
 .hero__media {
     aspect-ratio: 16 / 9;
     overflow: hidden;
+    background: var(--color-bg-alt);
 }
 
 .hero__media > img {
@@ -38,6 +53,7 @@
 
 .hero__body {
     display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-4);
@@ -45,15 +61,11 @@
 }
 
 .hero__body > * {
+    max-width: 100%;
     margin: 0;
 }
 
-.hero__title {
-    font-size: var(--text-h1);
-    line-height: var(--leading-h1);
-}
-
-/* Phụ đề dài (tối đa 500 ký tự) chỉ hiện 4 dòng để hero không quá cao */
+/* Phụ đề dài (tối đa 500 ký tự) chỉ hiện vài dòng để hero không quá cao */
 .hero__subtitle {
     display: -webkit-box;
     overflow: hidden;
@@ -62,29 +74,34 @@
     line-clamp: 4;
 }
 
-/* ---------- Banner nhỏ ---------- */
+/* ---------- Banner lớn ---------- */
 
-/* Dưới 1024px: hai cột; số banner lẻ thì banner cuối giãn đầy hàng */
-.hero__more {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--grid-gap);
-    margin-block: var(--grid-gap) 0;
-    padding: 0;
-    list-style: none;
+.hero__list > li:first-child {
+    display: grid;
+    flex-basis: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    border: 0;
+    border-radius: var(--radius-lg);
 }
 
-.hero__more > li {
-    flex: 1 1 calc((100% - var(--grid-gap)) / 2);
-    min-width: 0;
-    max-width: none;
+.hero__list > li:first-child .hero__title {
+    font-size: var(--text-h1);
+    line-height: var(--leading-h1);
 }
 
-.hero__more .card__body {
+.hero__list > li:first-child .hero__subtitle {
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+}
+
+/* ---------- Banner nhỏ: cả thẻ là một vùng bấm ---------- */
+
+.hero__list > li:not(:first-child) .hero__body {
+    gap: var(--space-2);
     padding: var(--space-3);
 }
 
-.hero__more .card__title {
+.hero__list > li:not(:first-child) .hero__title {
     display: -webkit-box;
     overflow: hidden;
     font-size: 1rem;
@@ -94,49 +111,113 @@
     line-clamp: 4;
 }
 
+.hero__list > li:not(:first-child) .hero__subtitle {
+    display: none;
+}
+
+/* Nút của banner nhỏ hiển thị như link, nằm đáy thẻ */
+.hero__list > li:not(:first-child) .hero__action {
+    justify-content: flex-start;
+    min-height: var(--target-min);
+    margin-top: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-action);
+    transform: none;
+}
+
+.hero__list > li:not(:first-child) .hero__action::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.hero__list > li:not(:first-child) .hero__action:focus-visible {
+    outline: none;
+}
+
+.hero__list > li:not(:first-child) .hero__action:focus-visible::after {
+    border-radius: var(--radius-md);
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+@media (hover: hover) {
+    .hero__list > li:not(:first-child):has(.hero__action):hover {
+        border-color: var(--color-border-control);
+    }
+
+    .hero__list > li:not(:first-child) .hero__action:hover {
+        color: var(--color-action-hover);
+        text-decoration: underline;
+    }
+}
+
 @media (min-width: 48em) {
     .hero {
         padding-top: var(--space-6);
     }
 
-    .hero__body {
+    .hero__list > li:first-child .hero__body {
         padding: var(--space-6);
+    }
+
+    /* Chỉ có một banner nhỏ: nằm ngang cả hàng (ảnh bên trái) để không còn khoảng trống lớn */
+    .hero__list > li:nth-child(2):last-child {
+        flex: 1 1 100%;
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .hero__list > li:nth-child(2):last-child .hero__media {
+        flex: 0 0 16rem;
+    }
+
+    .hero__list > li:nth-child(2):last-child .hero__body {
+        padding: var(--space-4) var(--space-5);
+    }
+
+    .hero__list > li:nth-child(2):last-child .hero__subtitle {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
     }
 }
 
 @media (min-width: 64em) {
-    .hero__main {
+    .hero__list > li:first-child {
         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     }
 
     /* Chữ bên trái, ảnh bên phải; ảnh chỉ trang trí nên không ảnh hưởng thứ tự Tab */
-    .hero__body {
+    .hero__list > li:first-child .hero__body {
         grid-row: 1;
         grid-column: 1;
         justify-content: center;
     }
 
     /* Ảnh luôn lấp đầy chiều cao khối: tối thiểu 16:9, chữ dài hơn thì ảnh được cắt theo */
-    .hero__media {
+    .hero__list > li:first-child .hero__media {
         position: relative;
         grid-row: 1;
         grid-column: 2;
         aspect-ratio: auto;
     }
 
-    .hero__media::before {
+    .hero__list > li:first-child .hero__media::before {
         content: "";
         display: block;
         padding-top: 56.25%;
     }
 
-    .hero__media > img {
+    .hero__list > li:first-child .hero__media > img {
         position: absolute;
         inset: 0;
     }
 
     /* Desktop: tiêu đề tối đa 2 dòng */
-    .hero__title {
+    .hero__list > li:first-child .hero__title {
         display: -webkit-box;
         overflow: hidden;
         font-size: 2rem;
@@ -145,18 +226,19 @@
         line-clamp: 2;
     }
 
-    /* Không có ảnh (chưa có banner nào): khối chữ chiếm cả hàng */
-    .hero__main:not(:has(.hero__media)) {
-        grid-template-columns: minmax(0, 1fr);
+    .hero__list > li:not(:first-child):not(:nth-child(2):last-child) {
+        flex: 0 0 calc((100% - 3 * var(--grid-gap)) / 4);
     }
 
-    .hero__more > li {
-        flex: 0 0 calc((100% - 3 * var(--grid-gap)) / 4);
+    .hero__list > li:not(:first-child) .hero__subtitle {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
     }
 }
 
 @media (min-width: 75em) {
-    .hero__title {
+    .hero__list > li:first-child .hero__title {
         font-size: 2.5rem;
     }
 }

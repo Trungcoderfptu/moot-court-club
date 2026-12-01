@@ -9,9 +9,26 @@
     list-style: none;
 }
 
-.contact-list > li {
+/* Mục con là <li> (danh sách) hoặc <div> bọc cặp <dt>, <dd> trong template */
+.contact-list > li,
+.contact-list > div {
     min-width: 0;
     max-width: none;
+}
+
+.contact-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+/* Kênh chưa có thông tin: chữ nhạt để không nhìn như một link */
+.contact-card__pending {
+    color: var(--color-text-muted);
+    line-height: var(--leading-lead);
 }
 
 .contact-card {
@@ -31,7 +48,9 @@
 }
 
 .contact-card__title {
+    color: var(--color-heading);
     font-size: 1.25rem;
+    font-weight: var(--weight-semibold);
     line-height: var(--leading-h3);
 }
 

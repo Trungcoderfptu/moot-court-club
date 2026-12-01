@@ -15,6 +15,11 @@
     color: var(--color-text);
 }
 
+/* Câu báo trống đứng ngay trên một nút (khối giới thiệu trang chủ) cần chừa khoảng cách phía dưới */
+.empty-state.intro-empty {
+    margin-bottom: var(--space-4);
+}
+
 .section:has(.empty-state) {
     padding-block: var(--space-6);
 }
