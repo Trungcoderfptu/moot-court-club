@@ -701,3 +701,17 @@ Khi deploy
   - Trạng thái trống và dữ liệu dài: test `@WebMvcTest` tạm ghi HTML ra `target/render/`, Playwright dùng `page.route` để mở kèm CSS thật; không phải ghi vào cơ sở dữ liệu.
   - Render dữ liệu hai trang bình luận lộ lỗi có sẵn ở `article_detail.html` (`NOTES-PHA-B.md` mục Q1, chưa sửa).
 - **Kiểm tra:** Playwright ở 375 và 1280 trên ứng dụng thật (Neon) cho 5 trang, thêm 768 cho trang chủ, và 10 bản trống/dữ liệu dài: không tràn ngang, chữ ≥ 16px, vùng bấm ≥ 44px, tương phản đạt, không lỗi console (không tính header cũ). `.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`: **231/231** pass. Chưa thử điện thoại thật và trình duyệt khác.
+
+### 2026-12-01 — [UI] Pha B, Task 7.3: Tin tức, chi tiết bài viết, bình luận
+- **Thay đổi thực hiện:**
+  - `public/article_list.html`, `article_detail.html`: thanh lọc, chip, lưới thẻ, phân trang, cột đọc, chia sẻ, bình luận, bài liên quan.
+  - Thêm link "Quay lại danh sách tin tức" khi không có kết quả (FR-02.03).
+  - `static/js/main.js`: sao chép thành công thì hiện toast, thất bại thì báo cạnh nút.
+  - `transition.css` chỉ còn lề cho header cũ.
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Test đòi đúng `class="is-invalid"` nên ô nhập bình luận không gắn lớp tĩnh → tạo kiểu bằng `.comment-form .field > input, textarea`.
+  - `global.css` còn viền ngoài cho `.is-invalid`, chồng lên viền của `forms.css` → bỏ viền ngoài khi không focus.
+  - Breadcrumb của template dùng `<ul>` và có mục rỗng khi bài thiếu danh mục → kiểu cho cả `ol`, `ul`, ẩn mục không có phần tử con.
+  - Dấu "·" giữa ngày và lượt xem đứng đầu dòng khi xuống dòng → gắn vào sau ngày.
+  - Chặn request trong Playwright để xem trạng thái "đang gửi": trả `204` thì trang đứng yên; `abort` làm chuyển sang trang lỗi.
+- **Kiểm tra:** Playwright ở 375 và 1280 trên ứng dụng thật cho danh sách, danh mục, thẻ, không có kết quả, hai bài viết, và 5 bản trống/dữ liệu dài: đạt các phép đo (không tính header cũ). Đã thử sao chép (thành công, thất bại, đóng toast), lỗi từng trường từ máy chủ, trạng thái đang gửi, gửi một bình luận `[TEST]` thành công (xóa ở Task 7.4). **231/231** test pass.
