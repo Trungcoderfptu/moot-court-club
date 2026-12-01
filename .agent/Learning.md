@@ -581,5 +581,21 @@ Khi deploy
   - Playwright treo khi tab nằm nền (không có khung hình), ảnh chụp modal bị mờ → gọi `page.bringToFront()` và đặt thời gian chờ mặc định.
 - **Kiểm tra:** Playwright (Chromium, server tĩnh cục bộ) ở 375/768/1280 cho 5 trang chính và 8 bản phụ: tràn ngang, chữ ≥ 16px, vùng bấm ≥ 44px, tương phản, lỗi console, CSS/JS inline đạt, trừ bản dữ liệu xấu của trang soạn bài (ảnh hỏng cố ý, hai thẻ `h1` do nội dung bài). Hộp xác nhận đã thử Hủy, Esc, bấm nền, Enter, đồng ý, ba đường dự phòng, tắt JavaScript và chặn `admin.js` (không có yêu cầu POST). 11 trang public kiểm lại, chỉ báo nhầm ô honeypot ẩn. Người dùng xác nhận kết quả ổn. Chưa thử điện thoại thật, trình duyệt khác, trình đọc màn hình, backend và mở bằng `file://`.
 
+### 2026-12-01 — [UI] Đối chiếu trang public với SRS và sửa chỗ lệch
+- **Thay đổi thực hiện:**
+  - Trước đó: thêm `ui-prototype/index.html` (mục lục bản mẫu), ghi mục "Header chờ BA chốt" (H1, H2) trong `NOTES-PHA-B.md`, mở PR #3 vào `main`.
+  - Menu header và footer ghi "Giới thiệu" thay cho "Về chúng tôi" (EI-01); tên trang giữ "Về chúng tôi" (FR-01.02).
+  - Mục Facebook ở footer thành link mở tab mới (FR-01.01), trước đó trỏ về trang liên hệ.
+  - `achievements.html`: nhóm theo năm, mỗi năm một lưới thẻ ảnh 16:9 dùng lại `.card`; mọi mục có ảnh (FR-01.04, EI-02). `timeline.css` bỏ kiểu `.achievement`.
+  - `article_detail.html`: 4 bài liên quan cùng danh mục (FR-02.04); honeypot đổi tên thành `honeypot`.
+  - `home.html`: đồng bộ ngày của 2 bài mẫu.
+- **Quyết định đã chốt:** trang Thành tựu giữ nhóm theo năm (TeamPlan yêu cầu dòng thời gian) và dùng lưới thẻ (EI-02). Chưa thêm mạng xã hội khác (B8) và tên tác giả (P19) vì chưa có dữ liệu, chờ Lead.
+- **Chuẩn bị Pha B:** thành tựu nhóm theo năm cần Dev Public đồng ý (B7); `footer.html` trên `main` chưa có liên hệ và mạng xã hội (P23).
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Dựng trang theo câu lệnh mà không đối chiếu SRS làm sót yêu cầu (nhãn menu, link mạng xã hội, ảnh thành tựu, bài liên quan cùng danh mục) → đối chiếu từng FR trước khi dựng trang.
+  - Dữ liệu mẫu cũng phải đúng quy tắc nghiệp vụ (cùng danh mục, ngày giống nhau giữa các trang).
+  - Bash trong công cụ làm mất một dấu `\` trong heredoc → viết script bằng công cụ ghi file.
+- **Kiểm tra:** Playwright (Chromium, server tĩnh cục bộ) ở 375 và 1280 cho 13 trang (mục lục, 11 trang public, bản dữ liệu xấu của trang thành tựu): không tràn ngang, chữ ≥ 16px, vùng bấm, tương phản, console và link đạt (bỏ qua ô honeypot ẩn). Đã kiểm menu 6 mục, link Facebook, 5 thẻ thành tựu 16:9, bài liên quan, giới hạn form bình luận, thông báo "Đã sao chép liên kết". Chưa thử điện thoại thật, trình duyệt khác và backend.
+
 
 
