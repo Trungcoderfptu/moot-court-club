@@ -156,7 +156,8 @@ html:has(.admin-header.is-open) {
     margin: 0;
 }
 
-.admin-panel {
+.admin-panel,
+.admin-page > .btn-row {
     margin-bottom: var(--space-6);
 }
 

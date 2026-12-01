@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng điều khiển CMS | CMS Moot Court Club</title>
+    <link rel="icon" href="../images/logo-mark.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components/buttons.css">
+    <link rel="stylesheet" href="../css/components/forms.css">
+    <link rel="stylesheet" href="../css/components/empty-state.css">
+    <link rel="stylesheet" href="../css/components/feedback.css">
+    <link rel="stylesheet" href="../css/components/modal.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="stylesheet" href="../css/components/admin-shell.css">
+    <link rel="stylesheet" href="../css/components/confirm-dialog.css">
+    <link rel="stylesheet" href="../css/components/data-table.css">
+    <link rel="stylesheet" href="../css/components/stat-card.css">
+</head>
+<body class="admin" data-prototype-submit="Bản tĩnh: biểu mẫu đã sẵn sàng gửi nhưng không có máy chủ.">
+<a class="skip-link" href="#admin-main">Bỏ qua đến nội dung chính</a>
+
+<header class="admin-header">
+    <div class="admin-topbar">
+        <a class="brand" href="dashboard.html">
+            <img src="../images/logo-mark.svg" alt="" width="40" height="40">
+            <span class="brand__name">CMS Moot Court Club</span>
+        </a>
+        <button type="button" class="site-header__toggle admin-header__toggle" aria-label="Menu" aria-expanded="false" aria-controls="admin-menu">
+            <span class="site-header__icon" aria-hidden="true"></span>
+        </button>
+    </div>
+    <nav class="admin-nav" id="admin-menu" aria-label="Điều hướng quản trị CMS">
+        <ul>
+            <li><a href="dashboard.html" aria-current="page">Dashboard</a></li>
+            <li><a href="article_list.html">Bài viết</a></li>
+            <li><a href="admin_layout.html">Danh mục</a></li>
+            <li><a href="admin_layout.html">Thẻ</a></li>
+            <li><a href="admin_layout.html">Thư viện ảnh</a></li>
+            <li><a href="admin_layout.html">Bình luận</a></li>
+            <li><a href="admin_layout.html">Banner</a></li>
+            <li><a href="admin_layout.html">Ban chủ nhiệm</a></li>
+            <li><a href="admin_layout.html">Thành tựu</a></li>
+            <li><a href="admin_layout.html">Cài đặt CLB</a></li>
+            <li class="admin-nav__separated"><a href="admin_layout.html">Đổi mật khẩu</a></li>
+            <li><a href="../home.html" target="_blank" rel="noopener noreferrer">Xem trang công khai</a></li>
+            <li>
+                <form action="/admin/logout" method="post" data-confirm="Bạn có chắc chắn muốn đăng xuất khỏi hệ thống quản trị?">
+                    <button type="submit">Đăng xuất</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+    <div class="admin-flash">
+        <p class="confirm-notice">Nút xóa đang bị khóa vì trang chưa tải được JavaScript. Hãy bật JavaScript rồi tải lại trang.</p>
+    </div>
+</header>
+
+<main class="admin-main" id="admin-main">
+    <section class="admin-page">
+        <div class="admin-page__header">
+            <h1 class="page-title">Bảng điều khiển Tổng quan CMS</h1>
+        </div>
+
+        <p class="btn-row">
+            <a class="btn btn--primary" href="article_form.html">+ Viết bài mới</a>
+            <a class="btn btn--secondary" href="article_list.html">Quản lý bài viết</a>
+            <a class="btn btn--secondary" href="admin_layout.html">Kiểm duyệt bình luận chờ</a>
+        </p>
+
+        <section class="admin-panel" aria-label="Thống kê bài viết và bình luận">
+            <h2>Thống kê thời gian thực</h2>
+            <div class="stat-grid">
+                <article class="stat-card">
+                    <h3>Tổng số bài viết</h3>
+                    <p class="stat-card__value">12</p>
+                    <a class="link-more" href="article_list.html">Xem tất cả bài viết</a>
+                </article>
+
+                <article class="stat-card">
+                    <h3>Bài viết đã xuất bản</h3>
+                    <p class="stat-card__value">9</p>
+                    <a class="link-more" href="article_list.html">Lọc bài đã xuất bản</a>
+                </article>
+
+                <article class="stat-card">
+                    <h3>Bài viết bản nháp</h3>
+                    <p class="stat-card__value">2</p>
+                    <a class="link-more" href="article_list.html">Lọc bản nháp</a>
+                </article>
+
+                <article class="stat-card">
+                    <h3>Bài viết đã ẩn</h3>
+                    <p class="stat-card__value">1</p>
+                    <a class="link-more" href="article_list.html">Lọc bài đã ẩn</a>
+                </article>
+
+                <article class="stat-card stat-card--attention">
+                    <h3>Bình luận chờ duyệt (Ưu tiên)</h3>
+                    <p class="stat-card__value">3</p>
+                    <a class="link-more" href="admin_layout.html">Duyệt bình luận ngay</a>
+                </article>
+
+                <article class="stat-card">
+                    <h3>Bình luận đã duyệt</h3>
+                    <p class="stat-card__value">24</p>
+                    <a class="link-more" href="admin_layout.html">Xem bình luận đã duyệt</a>
+                </article>
+            </div>
+        </section>
+
+        <section class="admin-panel" aria-label="Top 5 bài viết nhiều lượt xem">
+            <h2>Top 5 bài viết đã xuất bản nhiều lượt xem nhất</h2>
+
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Tiêu đề bài viết</th>
+                        <th>Danh mục</th>
+                        <th>Ngày xuất bản</th>
+                        <th>Lượt xem</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td data-label="STT">1</td>
+                        <td class="data-table__main">Tuyển thành viên khóa mới: những điều ứng viên cần chuẩn bị</td>
+                        <td data-label="Danh mục">Hoạt động Câu lạc bộ</td>
+                        <td data-label="Ngày xuất bản">17/11/2026 08:30</td>
+                        <td data-label="Lượt xem">152</td>
+                        <td class="data-table__actions"><a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a></td>
+                    </tr>
+                    <tr>
+                        <td data-label="STT">2</td>
+                        <td class="data-table__main">Tổng quan kỹ năng chuẩn bị hồ sơ tranh tụng Moot Court 2026</td>
+                        <td data-label="Danh mục">Kỹ năng Tranh tụng</td>
+                        <td data-label="Ngày xuất bản">26/11/2026 09:00</td>
+                        <td data-label="Lượt xem">128</td>
+                        <td class="data-table__actions"><a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a></td>
+                    </tr>
+                    <tr>
+                        <td data-label="STT">3</td>
+                        <td class="data-table__main">Hướng dẫn tra cứu văn bản quy phạm pháp luật cho người mới bắt đầu</td>
+                        <td data-label="Danh mục">Phân tích án lệ &amp; Pháp lý</td>
+                        <td data-label="Ngày xuất bản">12/11/2026 14:15</td>
+                        <td data-label="Lượt xem">110</td>
+                        <td class="data-table__actions"><a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a></td>
+                    </tr>
+                    <tr>
+                        <td data-label="STT">4</td>
+                        <td class="data-table__main">Bình luận án lệ về trách nhiệm bồi thường thiệt hại ngoài hợp đồng</td>
+                        <td data-label="Danh mục">Phân tích án lệ &amp; Pháp lý</td>
+                        <td data-label="Ngày xuất bản">25/11/2026 10:00</td>
+                        <td data-label="Lượt xem">95</td>
+                        <td class="data-table__actions"><a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a></td>
+                    </tr>
+                    <tr>
+                        <td data-label="STT">5</td>
+                        <td class="data-table__main">Tọa đàm: đọc và trích dẫn án lệ trong bài viết học thuật</td>
+                        <td data-label="Danh mục">Phân tích án lệ &amp; Pháp lý</td>
+                        <td data-label="Ngày xuất bản">20/11/2026 16:45</td>
+                        <td data-label="Lượt xem">88</td>
+                        <td class="data-table__actions"><a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+
+<dialog class="modal confirm-dialog" id="confirm-dialog" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal__header">
+        <h2 class="modal__title" id="confirm-title">Xác nhận thao tác</h2>
+    </div>
+    <div class="modal__body">
+        <p class="confirm-dialog__message" id="confirm-message" data-confirm-message></p>
+    </div>
+    <div class="modal__footer btn-row">
+        <button type="button" class="btn btn--secondary" data-confirm-cancel autofocus>Hủy</button>
+        <button type="button" class="btn btn--primary" data-confirm-accept data-default-label="Đồng ý">Đồng ý</button>
+    </div>
+</dialog>
+
+<div class="toast" data-toast-duration="5000">
+    <p class="toast__message" role="status"></p>
+    <button type="button" class="toast__close" aria-label="Đóng thông báo"><span aria-hidden="true">×</span></button>
+</div>
+
+<script src="../js/admin.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/admin-prototype.js"></script>
+</body>
+</html>
