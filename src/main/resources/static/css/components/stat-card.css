@@ -1,0 +1,66 @@
+/*
+ * Thẻ số liệu của dashboard. Khớp <div> chứa các <article> (h3, p, a) trong dashboard.html.
+ *   <div class="stat-grid"><article class="stat-card"><h3>..</h3><p class="stat-card__value">..</p><a class="link-more">..</a>
+ * .stat-card--attention: số liệu cần xử lý (bình luận chờ duyệt).
+ */
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.stat-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+}
+
+.stat-card > * {
+    max-width: 100%;
+    margin: 0;
+}
+
+.stat-card > h3 {
+    color: var(--color-text-muted);
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+}
+
+.stat-card__value {
+    color: var(--color-heading);
+    /* Co theo bề rộng thẻ: số đến 6 chữ số vẫn nằm trên một dòng, dài hơn thì xuống dòng */
+    font-size: clamp(1.5rem, 20cqi, var(--text-h1));
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h1);
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-card > a {
+    margin-top: auto;
+    line-height: var(--leading-meta);
+}
+
+.stat-card--attention {
+    border-color: var(--warning);
+    background: var(--warning-bg);
+}
+
+@media (min-width: 48em) {
+    .stat-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-4);
+    }
+
+    .stat-card {
+        padding: var(--space-4);
+    }
+}

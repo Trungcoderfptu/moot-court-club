@@ -1,0 +1,146 @@
+/*
+ * Phản hồi: flash message (sau PRG) và toast (phản hồi tức thời phía client).
+ * Flash khớp cấu trúc Thymeleaf: <div role="status|alert"><p>...</p></div>, chỉ thêm lớp.
+ */
+
+/* ---------- Flash ---------- */
+
+.flash {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-block: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+}
+
+.flash::before {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-5);
+    height: var(--space-5);
+    border-radius: 50%;
+    color: var(--white);
+    font-weight: var(--weight-semibold);
+}
+
+.flash > p {
+    min-width: 0;
+    margin: 0;
+}
+
+.flash--success {
+    border-color: var(--success);
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.flash--success::before {
+    content: "✓";
+    content: "✓" / "";
+    background: var(--success);
+}
+
+.flash--error {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.flash--error::before {
+    content: "!";
+    content: "!" / "";
+    background: var(--danger);
+}
+
+/* ---------- Toast ---------- */
+
+/* Phần tử luôn nằm trong DOM để trình đọc màn hình theo dõi được role="status" */
+.toast {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    left: var(--space-4);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border: var(--border-width) solid var(--gold-400);
+    border-radius: var(--radius-md);
+    background: var(--navy-900);
+    box-shadow: var(--shadow-overlay);
+    color: var(--white);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.toast.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.toast__message {
+    min-width: 0;
+    margin: 0;
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+}
+
+.toast__close {
+    --color-focus: var(--gold-400);
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--target-min);
+    height: var(--target-min);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--white);
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+    visibility: hidden;
+}
+
+.toast.is-open .toast__close {
+    visibility: visible;
+}
+
+@media (hover: hover) {
+    .toast__close:hover {
+        background: var(--navy-700);
+    }
+}
+
+@media (min-width: 48em) {
+    .toast {
+        right: var(--space-5);
+        bottom: var(--space-5);
+        left: auto;
+        width: min(24rem, 100% - 3rem);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .toast {
+        transform: translateY(var(--space-3));
+        transition:
+            opacity var(--duration) var(--ease),
+            transform var(--duration) var(--ease);
+    }
+
+    .toast.is-open {
+        transform: none;
+    }
+}

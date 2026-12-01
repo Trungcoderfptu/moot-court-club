@@ -1,0 +1,58 @@
+/*
+ * Hộp xác nhận thao tác, dựng trên .modal (cần modal.css và buttons.css). Điều khiển bởi js/admin.js.
+ * Dòng .confirm-notice chỉ hiện khi trang có nút bị khóa mà script chưa sẵn sàng.
+ */
+
+/* Trình duyệt không hỗ trợ <dialog> thì vẫn phải ẩn hộp này */
+dialog:not([open]) {
+    display: none;
+}
+
+.confirm-dialog {
+    width: min(100% - 2rem, 28rem);
+}
+
+.confirm-dialog .modal__header {
+    padding-right: var(--space-4);
+}
+
+.confirm-dialog__message {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.confirm-dialog .modal__footer {
+    margin: 0;
+}
+
+.confirm-notice {
+    visibility: hidden;
+    margin-block: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--warning);
+    border-radius: var(--radius-sm);
+    background: var(--warning-bg);
+    color: var(--warning);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+    /* Chờ một nhịp để dòng này không nhấp nháy trong lúc script đang tải */
+    animation: confirm-notice-show 1ms linear 1.5s forwards;
+}
+
+.admin:not(:has([data-needs-confirm])) .confirm-notice,
+.admin.is-confirm-ready .confirm-notice {
+    display: none;
+}
+
+@keyframes confirm-notice-show {
+    to {
+        visibility: visible;
+    }
+}
+
+@media (scripting: none) {
+    .confirm-notice {
+        visibility: visible;
+        animation: none;
+    }
+}

@@ -1,0 +1,10 @@
+/*
+ * TẠM THỜI (Task 7.1): lề trái phải cho header cũ và các trang public chưa có khung giao diện.
+ * Tự hết tác dụng khi header có lớp .site-header và trang có .container.
+ * Xóa file này khi làm xong header, Task 7.2 và Task 7.3. Cần variables.css đứng trước.
+ */
+
+body > header:not(.site-header),
+body > main:not(:has(.container)) {
+    padding-inline: var(--gutter);
+}

@@ -1,0 +1,185 @@
+/*
+ * Bảng dữ liệu quản trị. Khớp <table> với <thead>, <tbody> của template.
+ * Pha B thêm thẻ bọc .data-table-wrap, class và data-label cho từng <td>.
+ * Khi khung hẹp hơn 56rem (xét theo khung chứa, không theo màn hình), mỗi dòng thành một thẻ:
+ * nhãn của ô lấy từ data-label; ô tiêu đề và ô thao tác chiếm cả hàng.
+ *
+ *   <div class="data-table-wrap">
+ *     <table class="data-table">
+ *       <tr><td class="data-table__main">...</td><td data-label="Danh mục">...</td>
+ *           <td class="data-table__actions">...</td></tr>
+ */
+
+.data-table-wrap {
+    container-type: inline-size;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    line-height: var(--leading-meta);
+    overflow-wrap: anywhere;
+}
+
+.data-table th,
+.data-table td {
+    padding: var(--space-3) var(--space-2);
+    border-bottom: var(--border-width) solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.data-table th {
+    border-bottom: 2px solid var(--color-rule-primary);
+    color: var(--color-heading);
+    font-weight: var(--weight-semibold);
+    /* Tiêu đề cột chỉ xuống dòng giữa các từ */
+    overflow-wrap: normal;
+}
+
+.data-table__main {
+    color: var(--color-heading);
+    font-weight: var(--weight-semibold);
+}
+
+.data-table__sub {
+    display: block;
+    color: var(--color-text-muted);
+    font-weight: var(--weight-regular);
+}
+
+/* Số, ngày giờ: không bẻ giữa chừng */
+.data-table__nowrap {
+    overflow-wrap: normal;
+}
+
+@media (hover: hover) {
+    .data-table tbody tr:hover {
+        background: var(--color-bg-alt);
+    }
+}
+
+@container (max-width: 56rem) {
+    .data-table,
+    .data-table tbody,
+    .data-table td {
+        display: block;
+    }
+
+    /* Giấu hàng tiêu đề cột nhưng trình đọc màn hình vẫn thấy */
+    .data-table thead {
+        position: absolute;
+        display: block;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .data-table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        column-gap: var(--space-5);
+        margin-bottom: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-lg);
+    }
+
+    .data-table td {
+        display: grid;
+        grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+        align-content: start;
+        gap: var(--space-3);
+        padding: var(--space-1) 0;
+        border: 0;
+    }
+
+    .data-table td::before {
+        content: attr(data-label);
+        color: var(--color-text-muted);
+        font-weight: var(--weight-medium);
+        overflow-wrap: normal;
+    }
+
+    .data-table td > * {
+        justify-self: start;
+    }
+
+    .data-table td.data-table__main,
+    .data-table td.data-table__actions {
+        display: block;
+        grid-column: 1 / -1;
+    }
+
+    .data-table td.data-table__main {
+        padding-bottom: var(--space-2);
+    }
+
+    .data-table td.data-table__main::before,
+    .data-table td.data-table__actions::before {
+        content: none;
+    }
+
+    .data-table td.data-table__actions {
+        padding-top: var(--space-3);
+    }
+}
+
+/*
+ * Bảng nhiều cột (danh sách bài viết, 9 cột): khi đủ rộng, 8 cột nằm trên một hàng
+ * và ô thao tác xuống hàng riêng bên dưới, để dòng không bị cao vì nút xếp chồng.
+ */
+@container (min-width: 56.01rem) {
+    .data-table--actions-below,
+    .data-table--actions-below thead,
+    .data-table--actions-below tbody {
+        display: block;
+    }
+
+    .data-table--actions-below tr {
+        display: grid;
+        grid-template-columns: 2.5rem minmax(0, 1fr) 7.5rem 6.5rem 7.75rem 5.75rem 3.75rem 7rem;
+        column-gap: var(--space-2);
+        border-bottom: var(--border-width) solid var(--color-border);
+    }
+
+    .data-table--actions-below thead tr {
+        align-items: end;
+        border-bottom: 2px solid var(--color-rule-primary);
+    }
+
+    .data-table--actions-below th,
+    .data-table--actions-below td {
+        min-width: 0;
+        padding-inline: 0;
+        border: 0;
+    }
+
+    /* Tên cột thao tác không cần hiện vì nút đã tự mô tả */
+    .data-table--actions-below thead th:last-child {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .data-table--actions-below td.data-table__actions {
+        grid-column: 2 / -1;
+        padding-top: 0;
+    }
+}
+
+/* Thẻ đủ rộng (tablet): xếp các trường thành hai cột */
+@container (min-width: 36rem) and (max-width: 56rem) {
+    .data-table tr {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.data-table-wrap + .pagination {
+    margin-top: var(--space-5);
+}

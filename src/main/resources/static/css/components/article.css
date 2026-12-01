@@ -1,0 +1,43 @@
+/* Trang chi tiết bài viết: phần đầu, ảnh bìa, thẻ và nút chia sẻ. Cần prose.css. */
+
+.article-head > * {
+    margin-bottom: var(--space-3);
+}
+
+.article-head > .page-title {
+    overflow-wrap: anywhere;
+}
+
+.article-cover {
+    max-width: var(--prose-media);
+    margin: 0 auto var(--space-6);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+}
+
+.article-cover > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.article-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    max-width: var(--prose-text);
+    margin: var(--space-7) auto 0;
+    padding-top: var(--space-5);
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+.article-actions section > :last-child {
+    margin-bottom: 0;
+}
+
+.article-actions__title {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-lead);
+}
