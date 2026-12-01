@@ -1,0 +1,127 @@
+/* Footer public trên nền navy. Dùng kèm lớp .on-dark; phần nhận diện lấy .brand từ header.css. */
+
+/* Đường kẻ đôi ở đầu footer, nằm trên nền trắng */
+.site-footer::before {
+    content: "";
+    display: block;
+    height: var(--rule-height);
+    border-top: var(--rule-primary-width) solid var(--navy-900);
+    border-bottom: var(--rule-secondary-width) solid var(--gold-400);
+    background: var(--white);
+}
+
+.site-footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-block: var(--space-7);
+}
+
+.site-footer__grid > * {
+    margin: 0;
+}
+
+.site-footer__about {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: var(--space-3);
+}
+
+.site-footer__about > p {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+.site-footer__title {
+    margin-bottom: var(--space-3);
+    color: var(--color-accent);
+    font-size: var(--text-body);
+    line-height: var(--leading-meta);
+}
+
+.site-footer address {
+    font-style: normal;
+}
+
+.site-footer ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer li {
+    max-width: none;
+}
+
+.site-footer__contact li {
+    margin-bottom: var(--space-3);
+}
+
+.site-footer__label {
+    display: block;
+    color: var(--color-text-muted);
+    line-height: var(--leading-meta);
+}
+
+.site-footer__contact a,
+.site-footer__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+    overflow-wrap: anywhere;
+}
+
+.site-footer__nav a {
+    text-decoration: none;
+}
+
+.site-footer__nav ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+    row-gap: var(--space-2);
+}
+
+@media (hover: hover) {
+    .site-footer__nav a:hover {
+        text-decoration: underline;
+    }
+}
+
+.site-footer__legal {
+    padding-block: var(--space-4);
+    background: var(--color-bg-alt);
+}
+
+/* max-width: none để đoạn này thẳng mép trái với khung .container */
+.site-footer__legal p {
+    max-width: none;
+    margin-block: 0;
+    color: var(--color-text-muted);
+}
+
+@media (min-width: 48em) {
+    .site-footer__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .site-footer__about {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 64em) {
+    .site-footer__grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+    }
+
+    .site-footer__about {
+        grid-column: auto;
+    }
+
+    .site-footer__nav ul {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

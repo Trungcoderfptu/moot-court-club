@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khung quản trị | CMS Moot Court Club</title>
+    <link rel="icon" href="../images/logo-mark.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components/buttons.css">
+    <link rel="stylesheet" href="../css/components/forms.css">
+    <link rel="stylesheet" href="../css/components/empty-state.css">
+    <link rel="stylesheet" href="../css/components/feedback.css">
+    <link rel="stylesheet" href="../css/components/modal.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="stylesheet" href="../css/components/admin-shell.css">
+    <link rel="stylesheet" href="../css/components/confirm-dialog.css">
+</head>
+<body class="admin" data-prototype-submit="Bản tĩnh: biểu mẫu đã sẵn sàng gửi nhưng không có máy chủ.">
+<a class="skip-link" href="#admin-main">Bỏ qua đến nội dung chính</a>
+
+<header class="admin-header">
+    <div class="admin-topbar">
+        <a class="brand" href="dashboard.html">
+            <img src="../images/logo-mark.svg" alt="" width="40" height="40">
+            <span class="brand__name">CMS Moot Court Club</span>
+        </a>
+        <button type="button" class="site-header__toggle admin-header__toggle" aria-label="Menu" aria-expanded="false" aria-controls="admin-menu">
+            <span class="site-header__icon" aria-hidden="true"></span>
+        </button>
+    </div>
+    <nav class="admin-nav" id="admin-menu" aria-label="Điều hướng quản trị CMS">
+        <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="article_list.html">Bài viết</a></li>
+            <li><a href="admin_layout.html">Danh mục</a></li>
+            <li><a href="admin_layout.html">Thẻ</a></li>
+            <li><a href="admin_layout.html">Thư viện ảnh</a></li>
+            <li><a href="admin_layout.html">Bình luận</a></li>
+            <li><a href="admin_layout.html">Banner</a></li>
+            <li><a href="admin_layout.html">Ban chủ nhiệm</a></li>
+            <li><a href="admin_layout.html">Thành tựu</a></li>
+            <li><a href="admin_layout.html">Cài đặt CLB</a></li>
+            <li class="admin-nav__separated"><a href="admin_layout.html">Đổi mật khẩu</a></li>
+            <li><a href="../home.html" target="_blank" rel="noopener noreferrer">Xem trang công khai</a></li>
+            <li>
+                <form action="/admin/logout" method="post" data-confirm="Bạn có chắc chắn muốn đăng xuất khỏi hệ thống quản trị?">
+                    <button type="submit">Đăng xuất</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+    <div class="admin-flash">
+        <div class="flash flash--success" role="status">
+            <p>Đã xóa bài viết thành công.</p>
+        </div>
+        <div class="flash flash--error" role="alert">
+            <p>Không thể xóa danh mục đang chứa bài viết. Vui lòng chuyển các bài viết sang danh mục khác trước.</p>
+        </div>
+        <p class="confirm-notice">Nút xóa đang bị khóa vì trang chưa tải được JavaScript. Hãy bật JavaScript rồi tải lại trang.</p>
+    </div>
+</header>
+
+<main class="admin-main" id="admin-main">
+    <section class="admin-page">
+        <div class="admin-page__header">
+            <h1 class="page-title">Khung quản trị</h1>
+        </div>
+
+        <div class="admin-panel">
+            <p class="empty-state">Nội dung của từng trang quản trị hiển thị ở vùng này.</p>
+        </div>
+
+        <section class="admin-panel" aria-labelledby="confirm-demo">
+            <h2 id="confirm-demo">Thử hộp xác nhận</h2>
+            <form action="/admin/categories/1/delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa danh mục này?">
+                <button type="submit" class="btn btn--danger" disabled data-needs-confirm>Xóa</button>
+            </form>
+        </section>
+    </section>
+</main>
+
+<dialog class="modal confirm-dialog" id="confirm-dialog" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal__header">
+        <h2 class="modal__title" id="confirm-title">Xác nhận thao tác</h2>
+    </div>
+    <div class="modal__body">
+        <p class="confirm-dialog__message" id="confirm-message" data-confirm-message></p>
+    </div>
+    <div class="modal__footer btn-row">
+        <button type="button" class="btn btn--secondary" data-confirm-cancel autofocus>Hủy</button>
+        <button type="button" class="btn btn--primary" data-confirm-accept data-default-label="Đồng ý">Đồng ý</button>
+    </div>
+</dialog>
+
+<div class="toast" data-toast-duration="5000">
+    <p class="toast__message" role="status"></p>
+    <button type="button" class="toast__close" aria-label="Đóng thông báo"><span aria-hidden="true">×</span></button>
+</div>
+
+<script src="../js/admin.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/admin-prototype.js"></script>
+</body>
+</html>

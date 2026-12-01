@@ -1,0 +1,123 @@
+/*
+ * Thẻ thành viên Ban chủ nhiệm. Dưới 768px là thẻ ngang một cột; từ 768px là thẻ dọc.
+ * Thiếu ảnh: in chữ cái đầu của họ và tên (dữ liệu do template cung cấp).
+ *
+ *   <ul class="people"><li><article class="person">
+ *     <div class="person__photo"><img> hoặc <span class="person__initials" aria-hidden="true">LN</span></div>
+ *     <div class="person__body">...</div>
+ *   </article></li></ul>
+ */
+
+.people {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.people > li {
+    min-width: 0;
+    max-width: none;
+}
+
+.person {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-4);
+    height: 100%;
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.person__photo {
+    display: flex;
+    align-items: center;
+    align-self: start;
+    justify-content: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+
+.person__photo > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.person__initials {
+    color: var(--navy-900);
+    font-size: var(--text-h3);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+}
+
+.person__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-1);
+    overflow-wrap: anywhere;
+}
+
+.person__body > * {
+    max-width: none;
+    margin: 0;
+}
+
+.person__name {
+    font-size: 1.25rem;
+    line-height: var(--leading-h3);
+}
+
+.person__role {
+    color: var(--color-heading);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+}
+
+.person__term {
+    color: var(--color-text-muted);
+    line-height: var(--leading-meta);
+}
+
+.person__bio {
+    margin-top: var(--space-2);
+}
+
+@media (min-width: 48em) {
+    .people {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .person {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        overflow: hidden;
+        padding: 0;
+    }
+
+    .person__photo {
+        border-radius: 0;
+    }
+
+    .person__initials {
+        font-size: var(--text-h1);
+    }
+
+    .person__body {
+        padding: var(--space-5);
+    }
+}
+
+@media (min-width: 64em) {
+    .people {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

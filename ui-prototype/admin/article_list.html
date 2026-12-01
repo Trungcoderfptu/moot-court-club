@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý bài viết | CMS Moot Court Club</title>
+    <link rel="icon" href="../images/logo-mark.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components/buttons.css">
+    <link rel="stylesheet" href="../css/components/forms.css">
+    <link rel="stylesheet" href="../css/components/empty-state.css">
+    <link rel="stylesheet" href="../css/components/feedback.css">
+    <link rel="stylesheet" href="../css/components/modal.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="stylesheet" href="../css/components/admin-shell.css">
+    <link rel="stylesheet" href="../css/components/confirm-dialog.css">
+    <link rel="stylesheet" href="../css/components/badges.css">
+    <link rel="stylesheet" href="../css/components/pagination.css">
+    <link rel="stylesheet" href="../css/components/toolbar.css">
+    <link rel="stylesheet" href="../css/components/data-table.css">
+</head>
+<body class="admin" data-prototype-submit="Bản tĩnh: biểu mẫu đã sẵn sàng gửi nhưng không có máy chủ.">
+<a class="skip-link" href="#admin-main">Bỏ qua đến nội dung chính</a>
+
+<header class="admin-header">
+    <div class="admin-topbar">
+        <a class="brand" href="dashboard.html">
+            <img src="../images/logo-mark.svg" alt="" width="40" height="40">
+            <span class="brand__name">CMS Moot Court Club</span>
+        </a>
+        <button type="button" class="site-header__toggle admin-header__toggle" aria-label="Menu" aria-expanded="false" aria-controls="admin-menu">
+            <span class="site-header__icon" aria-hidden="true"></span>
+        </button>
+    </div>
+    <nav class="admin-nav" id="admin-menu" aria-label="Điều hướng quản trị CMS">
+        <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="article_list.html" aria-current="page">Bài viết</a></li>
+            <li><a href="admin_layout.html">Danh mục</a></li>
+            <li><a href="admin_layout.html">Thẻ</a></li>
+            <li><a href="admin_layout.html">Thư viện ảnh</a></li>
+            <li><a href="admin_layout.html">Bình luận</a></li>
+            <li><a href="admin_layout.html">Banner</a></li>
+            <li><a href="admin_layout.html">Ban chủ nhiệm</a></li>
+            <li><a href="admin_layout.html">Thành tựu</a></li>
+            <li><a href="admin_layout.html">Cài đặt CLB</a></li>
+            <li class="admin-nav__separated"><a href="admin_layout.html">Đổi mật khẩu</a></li>
+            <li><a href="../home.html" target="_blank" rel="noopener noreferrer">Xem trang công khai</a></li>
+            <li>
+                <form action="/admin/logout" method="post" data-confirm="Bạn có chắc chắn muốn đăng xuất khỏi hệ thống quản trị?">
+                    <button type="submit">Đăng xuất</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+    <div class="admin-flash">
+        <div class="flash flash--success" role="status">
+            <p>Đã thay đổi trạng thái bài viết thành công.</p>
+        </div>
+        <p class="confirm-notice">Nút xóa đang bị khóa vì trang chưa tải được JavaScript. Hãy bật JavaScript rồi tải lại trang.</p>
+    </div>
+</header>
+
+<main class="admin-main" id="admin-main">
+    <section class="admin-page">
+        <div class="admin-page__header">
+            <h1 class="page-title">Quản lý Bài viết</h1>
+            <p><a class="btn btn--primary" href="article_form.html">Tạo bài viết mới</a></p>
+        </div>
+
+        <section class="admin-panel" aria-label="Bộ lọc bài viết">
+            <h2>Tìm kiếm và lọc</h2>
+            <form class="toolbar" action="/admin/articles" method="get">
+                <div class="field toolbar__search">
+                    <label class="field__label" for="filter-keyword">Từ khóa (tiêu đề, tóm tắt, slug)</label>
+                    <input class="field__control" id="filter-keyword" type="search" name="keyword" value="">
+                </div>
+
+                <div class="field">
+                    <label class="field__label" for="filter-category">Danh mục</label>
+                    <select class="field__control" id="filter-category" name="categoryId">
+                        <option value="">-- Tất cả danh mục --</option>
+                        <option value="1">Phân tích án lệ &amp; Pháp lý</option>
+                        <option value="2">Kỹ năng Tranh tụng</option>
+                        <option value="3">Hoạt động Câu lạc bộ</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label class="field__label" for="filter-status">Trạng thái</label>
+                    <select class="field__control" id="filter-status" name="status">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="DRAFT">Bản nháp</option>
+                        <option value="PUBLISHED">Đã xuất bản</option>
+                        <option value="HIDDEN">Đã ẩn</option>
+                    </select>
+                </div>
+
+                <div class="toolbar__actions">
+                    <button type="submit" class="btn btn--secondary">Lọc</button>
+                    <a class="link-more" href="article_list.html">Đặt lại</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="admin-panel" aria-label="Danh sách bài viết">
+            <h2>Danh sách bài viết</h2>
+            <div class="data-table-wrap">
+                <table class="data-table data-table--actions-below" role="table">
+                    <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader">ID</th>
+                        <th role="columnheader">Tiêu đề / Slug</th>
+                        <th role="columnheader">Danh mục</th>
+                        <th role="columnheader">Tác giả</th>
+                        <th role="columnheader">Trạng thái</th>
+                        <th role="columnheader">Nổi bật</th>
+                        <th role="columnheader">Lượt xem</th>
+                        <th role="columnheader">Ngày xuất bản</th>
+                        <th role="columnheader">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                    <tr role="row">
+                        <td role="cell" data-label="ID">12</td>
+                        <td role="cell" class="data-table__main">
+                            <strong>Tập huấn viết bản biện hộ: cấu trúc lập luận theo từng vấn đề pháp lý</strong>
+                            <code class="data-table__sub">tap-huan-viet-ban-bien-ho</code>
+                        </td>
+                        <td role="cell" data-label="Danh mục">Kỹ năng Tranh tụng</td>
+                        <td role="cell" data-label="Tác giả">Lê Hoàng Nam</td>
+                        <td role="cell" data-label="Trạng thái"><span class="badge badge--warning">Bản nháp</span></td>
+                        <td role="cell" data-label="Nổi bật"><span>Thường</span></td>
+                        <td role="cell" data-label="Lượt xem">0</td>
+                        <td role="cell" class="data-table__nowrap" data-label="Ngày xuất bản">Chưa xuất bản</td>
+                        <td role="cell" class="data-table__actions">
+                            <div class="row-actions">
+                                <a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a>
+                                <form action="/admin/articles/12/status" method="post" data-confirm="Bạn có chắc chắn muốn xuất bản bài viết này lên trang công khai?">
+                                    <input type="hidden" name="status" value="PUBLISHED">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Xuất bản</button>
+                                </form>
+                                <form action="/admin/articles/12/status" method="post" data-confirm="Bạn có chắc chắn muốn ẩn bài viết này khỏi trang công khai?">
+                                    <input type="hidden" name="status" value="HIDDEN">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Ẩn</button>
+                                </form>
+                                <form action="/admin/articles/12/delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa bài viết này? Thao tác này cũng sẽ xóa toàn bộ bình luận và thẻ gắn kèm.">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--danger btn--compact" disabled data-needs-confirm>Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell" data-label="ID">11</td>
+                        <td role="cell" class="data-table__main">
+                            <strong>Diễn án nội bộ tháng 11: tranh chấp hợp đồng mua bán hàng hóa</strong>
+                            <code class="data-table__sub">dien-an-noi-bo-thang-11</code>
+                        </td>
+                        <td role="cell" data-label="Danh mục">Hoạt động Câu lạc bộ</td>
+                        <td role="cell" data-label="Tác giả">Phạm Thu Hà</td>
+                        <td role="cell" data-label="Trạng thái"><span class="badge badge--success">Đã xuất bản</span></td>
+                        <td role="cell" data-label="Nổi bật"><span>Thường</span></td>
+                        <td role="cell" data-label="Lượt xem">57</td>
+                        <td role="cell" class="data-table__nowrap" data-label="Ngày xuất bản">27/11/2026 18:00</td>
+                        <td role="cell" class="data-table__actions">
+                            <div class="row-actions">
+                                <a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a>
+                                <form action="/admin/articles/11/status" method="post" data-confirm="Bạn có chắc chắn muốn ẩn bài viết này khỏi trang công khai?">
+                                    <input type="hidden" name="status" value="HIDDEN">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Ẩn</button>
+                                </form>
+                                <form action="/admin/articles/11/status" method="post" data-confirm="Bạn có chắc chắn muốn chuyển bài viết này về bản nháp?">
+                                    <input type="hidden" name="status" value="DRAFT">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Chuyển nháp</button>
+                                </form>
+                                <form action="/admin/articles/11/delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa bài viết này? Thao tác này cũng sẽ xóa toàn bộ bình luận và thẻ gắn kèm.">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--danger btn--compact" disabled data-needs-confirm>Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell" data-label="ID">10</td>
+                        <td role="cell" class="data-table__main">
+                            <strong>Tổng quan kỹ năng chuẩn bị hồ sơ tranh tụng Moot Court 2026</strong>
+                            <code class="data-table__sub">tong-quan-ky-nang-chuan-bi-ho-so-tranh-tung-moot-court-2026</code>
+                        </td>
+                        <td role="cell" data-label="Danh mục">Kỹ năng Tranh tụng</td>
+                        <td role="cell" data-label="Tác giả">Lê Hoàng Nam</td>
+                        <td role="cell" data-label="Trạng thái"><span class="badge badge--success">Đã xuất bản</span></td>
+                        <td role="cell" data-label="Nổi bật"><span class="badge badge--featured">Nổi bật</span></td>
+                        <td role="cell" data-label="Lượt xem">128</td>
+                        <td role="cell" class="data-table__nowrap" data-label="Ngày xuất bản">26/11/2026 09:00</td>
+                        <td role="cell" class="data-table__actions">
+                            <div class="row-actions">
+                                <a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a>
+                                <form action="/admin/articles/10/status" method="post" data-confirm="Bạn có chắc chắn muốn ẩn bài viết này khỏi trang công khai?">
+                                    <input type="hidden" name="status" value="HIDDEN">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Ẩn</button>
+                                </form>
+                                <form action="/admin/articles/10/status" method="post" data-confirm="Bạn có chắc chắn muốn chuyển bài viết này về bản nháp?">
+                                    <input type="hidden" name="status" value="DRAFT">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Chuyển nháp</button>
+                                </form>
+                                <form action="/admin/articles/10/delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa bài viết này? Thao tác này cũng sẽ xóa toàn bộ bình luận và thẻ gắn kèm.">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--danger btn--compact" disabled data-needs-confirm>Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell" data-label="ID">9</td>
+                        <td role="cell" class="data-table__main">
+                            <strong>Bình luận án lệ về trách nhiệm bồi thường thiệt hại ngoài hợp đồng</strong>
+                            <code class="data-table__sub">binh-luan-an-le-boi-thuong-thiet-hai</code>
+                        </td>
+                        <td role="cell" data-label="Danh mục">Phân tích án lệ &amp; Pháp lý</td>
+                        <td role="cell" data-label="Tác giả">Đặng Quang Huy</td>
+                        <td role="cell" data-label="Trạng thái"><span class="badge badge--success">Đã xuất bản</span></td>
+                        <td role="cell" data-label="Nổi bật"><span class="badge badge--featured">Nổi bật</span></td>
+                        <td role="cell" data-label="Lượt xem">95</td>
+                        <td role="cell" class="data-table__nowrap" data-label="Ngày xuất bản">25/11/2026 10:00</td>
+                        <td role="cell" class="data-table__actions">
+                            <div class="row-actions">
+                                <a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a>
+                                <form action="/admin/articles/9/status" method="post" data-confirm="Bạn có chắc chắn muốn ẩn bài viết này khỏi trang công khai?">
+                                    <input type="hidden" name="status" value="HIDDEN">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Ẩn</button>
+                                </form>
+                                <form action="/admin/articles/9/status" method="post" data-confirm="Bạn có chắc chắn muốn chuyển bài viết này về bản nháp?">
+                                    <input type="hidden" name="status" value="DRAFT">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Chuyển nháp</button>
+                                </form>
+                                <form action="/admin/articles/9/delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa bài viết này? Thao tác này cũng sẽ xóa toàn bộ bình luận và thẻ gắn kèm.">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--danger btn--compact" disabled data-needs-confirm>Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell" data-label="ID">8</td>
+                        <td role="cell" class="data-table__main">
+                            <strong>Trả lời câu hỏi của Hội đồng xét xử trong phiên tòa giả định</strong>
+                            <code class="data-table__sub">tra-loi-cau-hoi-hoi-dong-xet-xu</code>
+                        </td>
+                        <td role="cell" data-label="Danh mục">Kỹ năng Tranh tụng</td>
+                        <td role="cell" data-label="Tác giả">Phạm Thu Hà</td>
+                        <td role="cell" data-label="Trạng thái"><span class="badge badge--success">Đã xuất bản</span></td>
+                        <td role="cell" data-label="Nổi bật"><span>Thường</span></td>
+                        <td role="cell" data-label="Lượt xem">73</td>
+                        <td role="cell" class="data-table__nowrap" data-label="Ngày xuất bản">24/11/2026 15:30</td>
+                        <td role="cell" class="data-table__actions">
+                            <div class="row-actions">
+                                <a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a>
+                                <form action="/admin/articles/8/status" method="post" data-confirm="Bạn có chắc chắn muốn ẩn bài viết này khỏi trang công khai?">
+                                    <input type="hidden" name="status" value="HIDDEN">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Ẩn</button>
+                                </form>
+                                <form action="/admin/articles/8/status" method="post" data-confirm="Bạn có chắc chắn muốn chuyển bài viết này về bản nháp?">
+                                    <input type="hidden" name="status" value="DRAFT">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Chuyển nháp</button>
+                                </form>
+                                <form action="/admin/articles/8/delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa bài viết này? Thao tác này cũng sẽ xóa toàn bộ bình luận và thẻ gắn kèm.">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--danger btn--compact" disabled data-needs-confirm>Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell" data-label="ID">7</td>
+                        <td role="cell" class="data-table__main">
+                            <strong>Phát động Cuộc thi Phiên tòa Giả định Sinh viên mở rộng 2026</strong>
+                            <code class="data-table__sub">phat-dong-cuoc-thi-phien-toa-gia-dinh-2026</code>
+                        </td>
+                        <td role="cell" data-label="Danh mục">Hoạt động Câu lạc bộ</td>
+                        <td role="cell" data-label="Tác giả">Lê Hoàng Nam</td>
+                        <td role="cell" data-label="Trạng thái"><span class="badge badge--success">Đã xuất bản</span></td>
+                        <td role="cell" data-label="Nổi bật"><span class="badge badge--featured">Nổi bật</span></td>
+                        <td role="cell" data-label="Lượt xem">64</td>
+                        <td role="cell" class="data-table__nowrap" data-label="Ngày xuất bản">22/11/2026 08:00</td>
+                        <td role="cell" class="data-table__actions">
+                            <div class="row-actions">
+                                <a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a>
+                                <form action="/admin/articles/7/status" method="post" data-confirm="Bạn có chắc chắn muốn ẩn bài viết này khỏi trang công khai?">
+                                    <input type="hidden" name="status" value="HIDDEN">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Ẩn</button>
+                                </form>
+                                <form action="/admin/articles/7/status" method="post" data-confirm="Bạn có chắc chắn muốn chuyển bài viết này về bản nháp?">
+                                    <input type="hidden" name="status" value="DRAFT">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Chuyển nháp</button>
+                                </form>
+                                <form action="/admin/articles/7/delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa bài viết này? Thao tác này cũng sẽ xóa toàn bộ bình luận và thẻ gắn kèm.">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--danger btn--compact" disabled data-needs-confirm>Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell" data-label="ID">6</td>
+                        <td role="cell" class="data-table__main">
+                            <strong>Tọa đàm: đọc và trích dẫn án lệ trong bài viết học thuật</strong>
+                            <code class="data-table__sub">toa-dam-doc-va-trich-dan-an-le</code>
+                        </td>
+                        <td role="cell" data-label="Danh mục">Phân tích án lệ &amp; Pháp lý</td>
+                        <td role="cell" data-label="Tác giả">Đặng Quang Huy</td>
+                        <td role="cell" data-label="Trạng thái"><span class="badge badge--success">Đã xuất bản</span></td>
+                        <td role="cell" data-label="Nổi bật"><span>Thường</span></td>
+                        <td role="cell" data-label="Lượt xem">88</td>
+                        <td role="cell" class="data-table__nowrap" data-label="Ngày xuất bản">20/11/2026 16:45</td>
+                        <td role="cell" class="data-table__actions">
+                            <div class="row-actions">
+                                <a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a>
+                                <form action="/admin/articles/6/status" method="post" data-confirm="Bạn có chắc chắn muốn ẩn bài viết này khỏi trang công khai?">
+                                    <input type="hidden" name="status" value="HIDDEN">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Ẩn</button>
+                                </form>
+                                <form action="/admin/articles/6/status" method="post" data-confirm="Bạn có chắc chắn muốn chuyển bài viết này về bản nháp?">
+                                    <input type="hidden" name="status" value="DRAFT">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Chuyển nháp</button>
+                                </form>
+                                <form action="/admin/articles/6/delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa bài viết này? Thao tác này cũng sẽ xóa toàn bộ bình luận và thẻ gắn kèm.">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--danger btn--compact" disabled data-needs-confirm>Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell" data-label="ID">5</td>
+                        <td role="cell" class="data-table__main">
+                            <strong>Kế hoạch sinh hoạt học kỳ mùa xuân</strong>
+                            <code class="data-table__sub">ke-hoach-sinh-hoat-hoc-ky-mua-xuan</code>
+                        </td>
+                        <td role="cell" data-label="Danh mục">Hoạt động Câu lạc bộ</td>
+                        <td role="cell" data-label="Tác giả">Phạm Thu Hà</td>
+                        <td role="cell" data-label="Trạng thái"><span class="badge badge--warning">Bản nháp</span></td>
+                        <td role="cell" data-label="Nổi bật"><span>Thường</span></td>
+                        <td role="cell" data-label="Lượt xem">0</td>
+                        <td role="cell" class="data-table__nowrap" data-label="Ngày xuất bản">Chưa xuất bản</td>
+                        <td role="cell" class="data-table__actions">
+                            <div class="row-actions">
+                                <a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a>
+                                <form action="/admin/articles/5/status" method="post" data-confirm="Bạn có chắc chắn muốn xuất bản bài viết này lên trang công khai?">
+                                    <input type="hidden" name="status" value="PUBLISHED">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Xuất bản</button>
+                                </form>
+                                <form action="/admin/articles/5/status" method="post" data-confirm="Bạn có chắc chắn muốn ẩn bài viết này khỏi trang công khai?">
+                                    <input type="hidden" name="status" value="HIDDEN">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Ẩn</button>
+                                </form>
+                                <form action="/admin/articles/5/delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa bài viết này? Thao tác này cũng sẽ xóa toàn bộ bình luận và thẻ gắn kèm.">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--danger btn--compact" disabled data-needs-confirm>Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell" data-label="ID">4</td>
+                        <td role="cell" class="data-table__main">
+                            <strong>Thông báo lịch tuyển thành viên đợt tháng 9</strong>
+                            <code class="data-table__sub">thong-bao-lich-tuyen-thanh-vien-thang-9</code>
+                        </td>
+                        <td role="cell" data-label="Danh mục">Hoạt động Câu lạc bộ</td>
+                        <td role="cell" data-label="Tác giả">Lê Hoàng Nam</td>
+                        <td role="cell" data-label="Trạng thái"><span class="badge">Đã ẩn</span></td>
+                        <td role="cell" data-label="Nổi bật"><span>Thường</span></td>
+                        <td role="cell" data-label="Lượt xem">214</td>
+                        <td role="cell" class="data-table__nowrap" data-label="Ngày xuất bản">02/09/2026 07:30</td>
+                        <td role="cell" class="data-table__actions">
+                            <div class="row-actions">
+                                <a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a>
+                                <form action="/admin/articles/4/status" method="post" data-confirm="Bạn có chắc chắn muốn xuất bản bài viết này lên trang công khai?">
+                                    <input type="hidden" name="status" value="PUBLISHED">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Xuất bản</button>
+                                </form>
+                                <form action="/admin/articles/4/status" method="post" data-confirm="Bạn có chắc chắn muốn chuyển bài viết này về bản nháp?">
+                                    <input type="hidden" name="status" value="DRAFT">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Chuyển nháp</button>
+                                </form>
+                                <form action="/admin/articles/4/delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa bài viết này? Thao tác này cũng sẽ xóa toàn bộ bình luận và thẻ gắn kèm.">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--danger btn--compact" disabled data-needs-confirm>Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell" data-label="ID">3</td>
+                        <td role="cell" class="data-table__main">
+                            <strong>Hướng dẫn tra cứu văn bản quy phạm pháp luật cho người mới bắt đầu</strong>
+                            <code class="data-table__sub">huong-dan-tra-cuu-van-ban-quy-pham-phap-luat</code>
+                        </td>
+                        <td role="cell" data-label="Danh mục">Phân tích án lệ &amp; Pháp lý</td>
+                        <td role="cell" data-label="Tác giả">Đặng Quang Huy</td>
+                        <td role="cell" data-label="Trạng thái"><span class="badge badge--success">Đã xuất bản</span></td>
+                        <td role="cell" data-label="Nổi bật"><span>Thường</span></td>
+                        <td role="cell" data-label="Lượt xem">110</td>
+                        <td role="cell" class="data-table__nowrap" data-label="Ngày xuất bản">12/08/2026 14:15</td>
+                        <td role="cell" class="data-table__actions">
+                            <div class="row-actions">
+                                <a class="btn btn--secondary btn--compact" href="article_form.html">Sửa</a>
+                                <form action="/admin/articles/3/status" method="post" data-confirm="Bạn có chắc chắn muốn ẩn bài viết này khỏi trang công khai?">
+                                    <input type="hidden" name="status" value="HIDDEN">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Ẩn</button>
+                                </form>
+                                <form action="/admin/articles/3/status" method="post" data-confirm="Bạn có chắc chắn muốn chuyển bài viết này về bản nháp?">
+                                    <input type="hidden" name="status" value="DRAFT">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--secondary btn--compact">Chuyển nháp</button>
+                                </form>
+                                <form action="/admin/articles/3/delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa bài viết này? Thao tác này cũng sẽ xóa toàn bộ bình luận và thẻ gắn kèm.">
+                                    <input type="hidden" name="filterCategoryId" value="">
+                                    <input type="hidden" name="filterStatus" value="">
+                                    <input type="hidden" name="filterKeyword" value="">
+                                    <input type="hidden" name="filterPage" value="0">
+                                    <button type="submit" class="btn btn--danger btn--compact" disabled data-needs-confirm>Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <nav class="pagination" aria-label="Phân trang bài viết">
+                <span class="pagination__status">1 / 2</span>
+                <a class="pagination__link pagination__next" href="article_list.html">Trang sau</a>
+            </nav>
+        </section>
+    </section>
+</main>
+
+<dialog class="modal confirm-dialog" id="confirm-dialog" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal__header">
+        <h2 class="modal__title" id="confirm-title">Xác nhận thao tác</h2>
+    </div>
+    <div class="modal__body">
+        <p class="confirm-dialog__message" id="confirm-message" data-confirm-message></p>
+    </div>
+    <div class="modal__footer btn-row">
+        <button type="button" class="btn btn--secondary" data-confirm-cancel autofocus>Hủy</button>
+        <button type="button" class="btn btn--primary" data-confirm-accept data-default-label="Đồng ý">Đồng ý</button>
+    </div>
+</dialog>
+
+<div class="toast" data-toast-duration="5000">
+    <p class="toast__message" role="status"></p>
+    <button type="button" class="toast__close" aria-label="Đóng thông báo"><span aria-hidden="true">×</span></button>
+</div>
+
+<script src="../js/admin.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/admin-prototype.js"></script>
+</body>
+</html>

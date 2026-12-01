@@ -1,0 +1,109 @@
+/*
+ * Nút: primary, secondary và danger (thao tác xóa). Dùng được cho <button> và <a>.
+ * .btn--compact dùng trong bảng, vẫn giữ vùng bấm tối thiểu.
+ */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-width: var(--target-min);
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-5);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-meta);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color var(--duration) var(--ease),
+        border-color var(--duration) var(--ease),
+        color var(--duration) var(--ease);
+}
+
+.btn--primary,
+.btn--primary:active {
+    border-color: var(--color-action);
+    background: var(--color-action);
+    color: var(--color-on-action);
+}
+
+.btn--secondary,
+.btn--secondary:active {
+    border-color: var(--color-heading);
+    background: transparent;
+    color: var(--color-heading);
+}
+
+.btn--danger,
+.btn--danger:active {
+    border-color: var(--color-action);
+    background: var(--color-bg);
+    color: var(--color-action);
+}
+
+.btn--compact {
+    min-height: var(--target-min);
+    padding-inline: var(--space-3);
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+@media (hover: hover) {
+    .btn:hover {
+        text-decoration: none;
+    }
+
+    .btn--primary:hover {
+        border-color: var(--color-action-hover);
+        background: var(--color-action-hover);
+        color: var(--color-on-action);
+    }
+
+    .btn--secondary:hover {
+        background: color-mix(in srgb, currentColor 8%, transparent);
+        color: var(--color-heading);
+    }
+
+    .btn--danger:hover {
+        background: var(--color-action-soft);
+        color: var(--color-action-hover);
+    }
+}
+
+/* Vô hiệu hóa: nút thật dùng [disabled], link dùng aria-disabled="true" (không kèm href) */
+.btn:disabled,
+.btn[aria-disabled="true"] {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn--block {
+    width: 100%;
+}
+
+/* Nhóm nút: xếp dọc, rộng đầy khung trên điện thoại */
+.btn-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: none;
+    margin-bottom: var(--space-4);
+}
+
+@media (min-width: 48em) {
+    .btn-row {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+}

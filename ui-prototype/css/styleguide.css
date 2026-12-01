@@ -1,0 +1,294 @@
+/* Chỉ dành cho styleguide.html, không chuyển sang src/. Tiền tố "sg-". */
+
+.sg-intro {
+    padding-block: var(--space-7) 0;
+}
+
+/* Section đầu tiên nằm sát mục lục hơn nhịp section thông thường */
+.sg-intro + .section {
+    padding-top: var(--space-5);
+}
+
+@media (min-width: 64em) {
+    .sg-intro + .section {
+        padding-top: var(--space-6);
+    }
+}
+
+.sg-toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+}
+
+.sg-toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    padding: var(--space-2) var(--space-4);
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+}
+
+.sg-block {
+    margin-top: var(--space-7);
+}
+
+.sg-note {
+    color: var(--color-text-muted);
+}
+
+/* ---------- Ô màu ---------- */
+
+/* Số cột cố định 2 / 4 / 6 để hàng cuối không bao giờ chỉ còn một ô (22 ô màu) */
+.sg-swatches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gap);
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 48em) {
+    .sg-swatches {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 64em) {
+    .sg-swatches {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+.sg-swatch {
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    line-height: var(--leading-meta);
+}
+
+.sg-swatch__color {
+    display: block;
+    height: var(--space-8);
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.sg-swatch__text {
+    display: block;
+    padding: var(--space-3);
+}
+
+.sg-swatch__name,
+.sg-swatch__hex {
+    display: block;
+}
+
+.sg-swatch__name {
+    font-weight: var(--weight-semibold);
+}
+
+.sg-color--navy-950 { background: var(--navy-950); }
+.sg-color--navy-900 { background: var(--navy-900); }
+.sg-color--navy-700 { background: var(--navy-700); }
+.sg-color--ink { background: var(--ink); }
+.sg-color--muted { background: var(--muted); }
+.sg-color--red-800 { background: var(--red-800); }
+.sg-color--red-700 { background: var(--red-700); }
+.sg-color--red-50 { background: var(--red-50); }
+.sg-color--gold-700 { background: var(--gold-700); }
+.sg-color--gold-400 { background: var(--gold-400); }
+.sg-color--gold-50 { background: var(--gold-50); }
+.sg-color--white { background: var(--white); }
+.sg-color--surface { background: var(--surface); }
+.sg-color--on-dark-muted { background: var(--on-dark-muted); }
+.sg-color--control { background: var(--control); }
+.sg-color--line { background: var(--line); }
+.sg-color--danger { background: var(--danger); }
+.sg-color--danger-bg { background: var(--danger-bg); }
+.sg-color--success { background: var(--success); }
+.sg-color--success-bg { background: var(--success-bg); }
+.sg-color--warning { background: var(--warning); }
+.sg-color--warning-bg { background: var(--warning-bg); }
+
+/* ---------- Cặp tương phản ---------- */
+
+.sg-pairs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+}
+
+.sg-pair {
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    line-height: var(--leading-meta);
+}
+
+.sg-pair__sample,
+.sg-pair__info {
+    display: block;
+}
+
+.sg-pair__sample {
+    font-weight: var(--weight-semibold);
+}
+
+.sg-pair--ink-white { background: var(--white); color: var(--ink); }
+.sg-pair--ink-surface { background: var(--surface); color: var(--ink); }
+.sg-pair--muted-white { background: var(--white); color: var(--muted); }
+.sg-pair--muted-surface { background: var(--surface); color: var(--muted); }
+.sg-pair--navy900-white { background: var(--white); color: var(--navy-900); }
+.sg-pair--navy700-white { background: var(--white); color: var(--navy-700); }
+.sg-pair--white-navy900 { background: var(--navy-900); color: var(--white); }
+.sg-pair--white-navy950 { background: var(--navy-950); color: var(--white); }
+.sg-pair--dim-navy900 { background: var(--navy-900); color: var(--on-dark-muted); }
+.sg-pair--dim-navy950 { background: var(--navy-950); color: var(--on-dark-muted); }
+.sg-pair--red700-white { background: var(--white); color: var(--red-700); }
+.sg-pair--red700-surface { background: var(--surface); color: var(--red-700); }
+.sg-pair--red700-red50 { background: var(--red-50); color: var(--red-700); }
+.sg-pair--white-red700 { background: var(--red-700); color: var(--white); }
+.sg-pair--white-red800 { background: var(--red-800); color: var(--white); }
+.sg-pair--gold400-navy900 { background: var(--navy-900); color: var(--gold-400); }
+.sg-pair--gold400-navy950 { background: var(--navy-950); color: var(--gold-400); }
+.sg-pair--gold700-white { background: var(--white); color: var(--gold-700); }
+.sg-pair--gold700-surface { background: var(--surface); color: var(--gold-700); }
+.sg-pair--gold700-gold50 { background: var(--gold-50); color: var(--gold-700); }
+.sg-pair--danger-white { background: var(--white); color: var(--danger); }
+.sg-pair--danger-bg { background: var(--danger-bg); color: var(--danger); }
+.sg-pair--success-white { background: var(--white); color: var(--success); }
+.sg-pair--success-bg { background: var(--success-bg); color: var(--success); }
+.sg-pair--warning-white { background: var(--white); color: var(--warning); }
+.sg-pair--warning-bg { background: var(--warning-bg); color: var(--warning); }
+
+/* ---------- Chữ ---------- */
+
+.sg-type {
+    padding-block: var(--space-5);
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.sg-type > * {
+    margin-bottom: 0;
+}
+
+.sg-type > .sg-type__spec {
+    margin-bottom: var(--space-2);
+}
+
+.sg-weight--regular { font-weight: var(--weight-regular); }
+.sg-weight--medium { font-weight: var(--weight-medium); }
+.sg-weight--semibold { font-weight: var(--weight-semibold); }
+
+/* ---------- Khoảng cách ---------- */
+
+.sg-spaces {
+    padding: 0;
+    list-style: none;
+}
+
+/* Thanh dài tự xuống dòng khi màn hình hẹp (320px) */
+.sg-space {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.sg-space > code {
+    flex: 0 1 11rem;
+    min-width: 0;
+}
+
+.sg-space__bar {
+    display: block;
+    flex: none;
+    height: var(--space-4);
+    background: var(--navy-700);
+}
+
+.sg-space__bar--1 { width: var(--space-1); }
+.sg-space__bar--2 { width: var(--space-2); }
+.sg-space__bar--3 { width: var(--space-3); }
+.sg-space__bar--4 { width: var(--space-4); }
+.sg-space__bar--5 { width: var(--space-5); }
+.sg-space__bar--6 { width: var(--space-6); }
+.sg-space__bar--7 { width: var(--space-7); }
+.sg-space__bar--8 { width: var(--space-8); }
+.sg-space__bar--9 { width: var(--space-9); }
+.sg-space__bar--10 { width: var(--space-10); }
+
+/* ---------- Bố cục và hình khối ---------- */
+
+.sg-box {
+    max-width: none;
+    min-height: var(--space-8);
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    background: var(--color-bg-alt);
+    line-height: var(--leading-meta);
+}
+
+.sg-radius {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--grid-gap);
+}
+
+.sg-radius > .sg-box {
+    flex: 1 1 9rem;
+}
+
+.sg-radius--sm { border-radius: var(--radius-sm); }
+.sg-radius--md { border-radius: var(--radius-md); }
+.sg-radius--lg { border-radius: var(--radius-lg); }
+
+.sg-panel {
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+}
+
+/* ---------- Khung trình diễn component ---------- */
+
+.sg-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-5);
+    margin: 0;
+}
+
+.sg-state {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+    margin: 0;
+}
+
+.sg-narrow {
+    max-width: 24rem;
+}
+
+/* Giả lập trạng thái để nhìn thấy trong ảnh chụp. Giá trị lặp lại từ buttons.css. */
+.sg-state .btn--primary.sg-is-hover {
+    border-color: var(--color-action-hover);
+    background: var(--color-action-hover);
+}
+
+.sg-state .btn--secondary.sg-is-hover {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.sg-state .sg-is-focus {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+}

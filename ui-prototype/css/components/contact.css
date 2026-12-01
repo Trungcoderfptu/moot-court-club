@@ -1,0 +1,69 @@
+/* Trang Liên hệ: các kênh liên hệ và mạng xã hội. Không có form, không nhúng bản đồ ngoài. */
+
+.contact-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.contact-list > li {
+    min-width: 0;
+    max-width: none;
+}
+
+.contact-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    height: 100%;
+    padding: var(--space-5);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow-wrap: anywhere;
+}
+
+.contact-card > * {
+    margin: 0;
+}
+
+.contact-card__title {
+    font-size: 1.25rem;
+    line-height: var(--leading-h3);
+}
+
+.contact-card__note {
+    color: var(--color-text-muted);
+}
+
+.contact-card__link,
+.contact-card__value {
+    margin-top: auto;
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-lead);
+}
+
+.contact-card__link {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+}
+
+.contact-social {
+    margin-top: var(--space-7);
+}
+
+.contact-social > h2 {
+    font-size: var(--text-h3);
+}
+
+/* Ba cột chỉ khi đủ rộng, để email không bị ngắt giữa chừng */
+@media (min-width: 75em) {
+    .contact-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

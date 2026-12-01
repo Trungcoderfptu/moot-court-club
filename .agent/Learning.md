@@ -103,6 +103,79 @@ Tài liệu này lưu trữ lịch sử thay đổi, tiến độ triển khai c
   - Tạo `CategoryServiceTest` (3/3), `TagServiceTest` (2/2), `AdminCategoryControllerTest` (2/2), `AdminTagControllerTest` (1/1).
 - **Kiểm tra:** Toàn bộ **60/60** test pass (`BUILD SUCCESS`) và người dùng xác nhận chạy thực tế pass.
 
+### 2026-11-29 — [UI] Pha A: Design System trong `ui-prototype/`
+- **Thay đổi thực hiện:**
+  - Tạo `css/variables.css` (Navy, đỏ đô, vàng đồng, trắng; Be Vietnam Pro; chữ ≥ 16px; breakpoint `48em`/`64em`/`75em`) và `css/base.css` (giữ tên `.sr-only`, `.honeypot-field` của `global.css`).
+  - Tạo `css/components/`: `buttons`, `badges`, `forms`, `cards` (ảnh 16:9, danh sách chữ), `pagination`, `header`, `footer`, `feedback` (flash, toast), `modal`.
+  - Tạo `js/main.js` (giữ cờ `window.__appInitialized`; `initNavToggle`, `initModal`, `initToast`; chữ hiển thị đọc từ `data-*`), `images/` (placeholder, ký hiệu CLB tạm), `styleguide.html` và `css/styleguide.css` (hai file styleguide không chuyển sang `src/`).
+  - Chỉnh sau khi xem: hover menu desktop dùng vạch đáy 2px nhạt; thu khoảng trống giữa mục lục và section đầu của styleguide.
+- **Quyết định đã chốt:** hướng "Hồ sơ phiên tòa" (nền trắng, chữ navy, hành động đỏ đô, đường kẻ đôi ở header/footer/tiêu đề trang); logo tạm dạng chữ; đợt này chỉ làm phần public và component chung, bảng dữ liệu và sidebar admin làm sau; header không dính khi cuộn.
+- **Quyết định của Lead (2026-11-29) cho Git và Pha B:**
+  - Được commit `ui-prototype/` (dù danh sách trong `Rule.md` chưa có thư mục này).
+  - Bỏ qua `CONTRIBUTING.md`, chỉ theo `TeamPlan.md`; nhánh tách từ `main`.
+  - Pha B được thêm phần tử giao diện vào template: nút hamburger, icon, logo, toast, thuộc tính `data-*`, `aria-*`.
+  - Quy định "chỉ thêm thẻ bọc và `class`" (`TeamPlan.md` 3.3) là cảnh báo không phá backend: không sửa `th:*` có sẵn, `name`, `th:action`, CSRF, Quill.
+  - Phần dùng dữ liệu backend (như vòng lặp số trang) phải báo Dev Public thống nhất trước; chưa làm thì phân trang vẫn hiển thị dạng "n / tổng".
+- **Chuẩn bị Pha B (đã được duyệt theo quyết định trên):**
+  - `header.html`: thêm nút menu, biểu tượng nút, ảnh logo, `aria-current` cho trang hiện tại. File này Dev Public cũng sửa nên báo trước để tránh xung đột.
+  - Layout: thêm phần tử `.toast`; nút sao chép link thêm `data-toast-message`.
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - `:empty` hỏng khi Thymeleaf để lại khoảng trắng trong khung ảnh → dùng `:not(:has(img))`.
+  - Ô nhập trong flex cần `min-width: 0`, dòng báo lỗi cần `overflow-wrap: anywhere`, nếu không sẽ tràn ngang khi phóng chữ 200%.
+  - `.site-header__panel > * { flex: none }` làm ô tìm kiếm không co được ở mốc 1200px → ghi đè riêng cho `.site-header__search`.
+  - `<dialog>` có đầu và chân cao hơn `max-height` làm mất nút → cho cả dialog cuộn (`overflow-y: auto`) và đặt `min-height` cho phần thân.
+  - Quy tắc chung `p { max-width }` làm lệch đoạn văn vừa là `.container` → đặt `max-width: none`.
+  - `62ch` cho khoảng 80 ký tự mỗi dòng tiếng Việt → `--measure: 50ch` (tối đa khoảng 70).
+- **Kiểm tra:** Playwright ở 375/768/1280 và một lượt 320/360/390/430/1024: không tràn ngang, chữ ≥ 16px, tương phản chữ đạt, vùng bấm ≥ 44px; menu, modal, toast, giảm chuyển động, phóng chữ 200% (giả lập) và tắt JavaScript đạt. Người dùng duyệt cả 3 đợt. Chưa thử trên điện thoại thật.
+
+### 2026-11-29 — [UI] Pha A: Trang chủ `ui-prototype/home.html`
+- **Thay đổi thực hiện:**
+  - Tạo `home.html` (header, footer chép từ styleguide; menu đánh dấu "Trang chủ" bằng `aria-current`): hero một banner lớn và tối đa 4 banner nhỏ, giới thiệu ngắn, tối đa 3 tin nổi bật, tối đa 6 tin mới nhất.
+  - Tạo `css/components/hero.css` và `empty-state.css`; thêm `.grid--featured` vào `cards.css`. `main.js` không đổi.
+  - Tạo `home-empty.html` để xem trạng thái trống (không chuyển sang `src/`).
+  - Đổi 6 placeholder SVG trong `ui-prototype/images/` sang tông trung tính; `.badge--category` đổi từ đỏ sang trung tính.
+- **Quyết định đã chốt:** hero dạng một banner lớn kèm hàng banner nhỏ, không dùng slider; banner nhỏ dùng lại `.card`; tiêu đề hero "Câu lạc bộ Phiên tòa Giả định", từ 1024px tối đa 2 dòng; phụ đề tối đa 4 dòng; tin nổi bật 3 card bằng nhau, ở tablet nếu số bài lẻ thì card đầu rộng cả hàng; bo góc theo thang 4/6/8px; khoảng 90% trắng và trung tính, đỏ đô dành cho hành động.
+- **Chuẩn bị Pha B (thống nhất với Dev Public):**
+  - Bảng `banners` không có trường nhãn nút: "Xem chi tiết" viết cố định trong HTML, chỉ hiện khi banner có link.
+  - Ảnh banner nên tải tỉ lệ 16:9, ảnh rộng hơn sẽ bị cắt hai bên.
+  - Dữ liệu mẫu banner trong `DATABASE.sql` còn đuôi "(Moot Court Club)", cần nhờ Lead sửa.
+  - Danh sách trống: template quyết định hiển thị `<p class="empty-state">` và ẩn link "Xem tất cả tin tức".
+- **Bài học kỹ thuật và góp ý đã xử lý:**
+  - Ảnh hero căn giữa trong lưới 2 cột để lại hai dải trống khi khối chữ cao → cho ảnh lấp đầy (`::before` `padding-top: 56.25%`, ảnh `position: absolute`).
+  - Placeholder màu đậm làm trang quá tối và đỏ, lấn át bố cục → dùng placeholder nền xám nhạt.
+  - Xem thử bằng ảnh thật qua bản sao trong `_refs/` (git bỏ qua), không đổi đường dẫn ảnh trong `home.html`. Ảnh `istockphoto-*` là ảnh trả phí, không dùng.
+- **Kiểm tra:** Playwright ở 375/768/1280: không tràn ngang, chữ ≥ 16px, tương phản chữ đạt, vùng bấm ≥ 44px; chữ dài và trạng thái trống đạt. Bản đầu của trang chủ còn đo ở 320/360/390/430/1024, gồm 0–4 banner nhỏ. Chưa thử trên điện thoại thật. Các trang được liên kết (`about.html`, `article_list.html`...) chưa làm.
+
+### 2026-11-29 — [UI] Pha A: Trang "Về chúng tôi" `ui-prototype/about.html`
+- **Thay đổi thực hiện:**
+  - Tạo `about.html` (header, footer chép từ trang chủ; menu đánh dấu "Về chúng tôi"): tiêu đề, giới thiệu ngắn, thân bài trong `.prose`, khối "Khám phá thêm" gồm 3 card chữ dùng `.grid--featured`.
+  - Tạo `css/components/prose.css` cho HTML do admin soạn, dùng lại cho `article_detail.html`. `main.js` không đổi.
+  - Tạo `NOTES-PHA-B.md` gom các việc cần Lead và Dev Public xử lý (Backend, Trình soạn thảo, Dữ liệu mẫu, Cần thống nhất với Dev Public, Tài liệu và Git); phát hiện mới ghi tiếp vào file này.
+- **Quyết định đã chốt:** cột đọc 34rem ở giữa (khoảng 70 ký tự), chữ và ảnh xen kẽ dọc; canh lề giống Quill: mặc định và đều hai bên thì ảnh nằm trong cột chữ, sát trái; canh giữa thì ảnh rộng tới 48rem; canh phải thì ảnh tối đa 24rem sát phải; ảnh nhỏ không phóng to. Ảnh mẫu trong `about.html` dùng `ql-align-center`.
+- **Chuẩn bị Pha B:**
+  - `.prose` chỉ dựa vào thẻ và class mà `HtmlSanitizerUtil` giữ lại (không có `figure`, `style`, `id`, `data-*`).
+  - Nội dung từ CMS nằm giữa hai chú thích `NOI-DUNG-CMS` trong `about.html`.
+- **Bài học kỹ thuật:**
+  - Bộ lọc bỏ class trên `<img>` → canh lề ảnh phải đọc class của đoạn chứa ảnh.
+  - Đặt `width: 100%` cho ảnh canh đều làm ảnh nhỏ bị phóng to → chỉ dùng `max-width`.
+  - `sub`, `sup` mặc định nhỏ hơn 16px → đặt `1rem`.
+  - Chuỗi dài dùng `overflow-wrap: anywhere`, bảng và `pre` tự cuộn ngang; riêng nội dung toàn `&nbsp;` vẫn bị ngắt giữa từ, phải xử lý ở trình soạn thảo hoặc backend.
+- **Kiểm tra:** Playwright ở 375/768/1280 trên bản chính, ảnh thật, trống và dữ liệu xấu: không tràn ngang, chữ ≥ 16px, tương phản chữ và vùng bấm đạt, dòng dài nhất 68 ký tự. Sau khi đổi canh lề đo lại ở 375 và 1280. Nội dung mẫu mới đối chiếu theo danh sách thẻ trong code, chưa chạy bộ lọc Java. Người dùng xác nhận trang ổn. Chưa thử trên điện thoại thật.
+
+### 2026-11-29 — [UI] Pha A: 7 trang public còn lại (chờ người dùng xem)
+- **Thay đổi thực hiện:**
+  - Tạo `members.html`, `achievements.html`, `contact.html`, `article_list.html`, `article_detail.html`, `404.html`, `500.html`.
+  - Component mới trong `css/components/`: `person`, `timeline`, `contact`, `breadcrumb`, `article`, `comments`, `error-page`.
+  - Sửa phần dùng chung: `base.css` (`.page-header`, `.page-body`), `cards.css` (`.grid--related`, xuống dòng chuỗi dài), `badges.css` (chip xuống dòng), `forms.css` (nhóm lọc có nhãn), `header.css` (mục đang chọn nhận mọi giá trị `aria-current`), `main.js` (`initCopyLink`, `initSubmitState`); ảnh `member-*.svg` trung tính.
+- **Quyết định đã chốt:** trang Liên hệ không có form (SRS FR-01.05); nhãn "Giải nổi bật" chờ cột `is_featured`; thành viên thiếu ảnh hiện chữ cái đầu của họ và tên; bản trống và dữ liệu xấu nằm trong `_refs/`, không commit.
+- **Chuẩn bị Pha B:**
+  - Nút sao chép link dùng `data-copy-link`, `data-copy-success`, `data-copy-error` (thay cho `data-toast-message` ghi ở mục design system), cần phần tử `.toast` và HTTPS.
+  - Form bình luận dùng `authorName`, `authorEmail`, `content`, honeypot `website`; chờ Dev Public xác nhận. Các điểm khác xem `ui-prototype/NOTES-PHA-B.md`.
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Tiêu đề và chip không có khoảng trắng làm card vỡ khung → `overflow-wrap: anywhere` kèm `min-width: 0` ở card, `li` và chip.
+  - Email bị ngắt chữ cuối khi chia 3 cột hẹp → chỉ chia 3 cột từ `75em` và dùng cỡ chữ thân bài.
+- **Kiểm tra:** Playwright ở 375/768/1280 cho từng trang và bản phụ, rồi hồi quy 15 trang: không tràn ngang, chữ ≥ 16px, tương phản chữ và vùng bấm đạt, `aria-current` đúng mục, không lỗi console; 41 đường dẫn nội bộ đều mở được. Đã thử sao chép link (thành công, thất bại), trạng thái đang gửi, honeypot, menu điện thoại. Nội dung bài mẫu đối chiếu danh sách thẻ trong code, chưa chạy bộ lọc Java. Chưa thử trên điện thoại thật.
+
 ### 2026-11-29 — [ADMIN] Task 4.2: Quản lý Bài viết — Danh sách, Lọc, Chuyển trạng thái & Xóa
 - **Thay đổi thực hiện:**
   - Bổ sung `CommentRepository.deleteByArticleId(...)` (`@Modifying @Query`).
@@ -480,6 +553,49 @@ Khi deploy
   - Bổ sung test `MaxUploadSizeExceededException` (`E009`) và kiểm tra `data-max-size-bytes="5242880"` trong `AdminMediaControllerTest` (`3/3`) và `AdminMediaApiControllerTest` (`7/7`).
   - Quét toàn bộ `static/js/*.js`: **0** ký tự non-ASCII / tiếng Việt hardcode.
   - Chạy sạch toàn bộ suite `.\mvnw.cmd -B clean test "-Dtest=!MootCourtClubApplicationTests"`: **39 lớp / 227/227 test case pass 100%** (`BUILD SUCCESS`).
+
+### 2026-12-01 — [UI] Pha A lượt 2: 5 màn hình quản trị `ui-prototype/admin/`
+- **Thay đổi thực hiện:**
+  - Trước đó đã merge `origin/main` (`71bc2bf`) vào `feat/ui-prototype` và đồng bộ `NOTES-PHA-B.md` với code trên `main`.
+  - Tạo `admin/admin_layout.html`, `login.html`, `dashboard.html`, `article_list.html`, `article_form.html`; tên trường, `id`, action và chữ theo template trong `templates/admin/`.
+  - Component mới trong `css/components/`: `admin-shell`, `confirm-dialog`, `auth`, `stat-card`, `data-table`, `toolbar`, `editor`, `media-picker`.
+  - Sửa phần dùng chung: `buttons.css` (`.btn--danger`, `.btn--compact`), `forms.css` (`.field-error`, `.is-invalid`, `.is-hidden`, `.required-mark`, `.form-error-summary`, `.check`).
+  - `js/admin.js` (menu thu gọn, hộp xác nhận) chuyển được sang Pha B; `js/admin-prototype.js` (chặn gửi form, dựng Quill và modal ảnh) chỉ dùng cho bản tĩnh.
+  - Bổ sung mục "Khu vực quản trị" (A1–A10) trong `NOTES-PHA-B.md`.
+- **Quyết định đã chốt:** hộp xác nhận tự dựng bằng `<dialog>`, dự phòng bằng `confirm` của trình duyệt, tuyệt đối không xóa khi chưa hỏi; bảng trên khung hẹp xếp thành thẻ; nhãn trạng thái tô màu (chờ đồng ý `th:classappend`); giữ chữ và cột theo template, đề xuất đổi để Lead quyết; chỉ làm 5 màn hình, component đủ dùng cho các trang admin còn lại.
+- **Chuẩn bị Pha B:**
+  - Gộp `admin.js` vào `main.js` hiện có, không chép đè; thay phần gọi `window.confirm` (P22, A8). Bản tĩnh tải `admin.js` trước `main.js` để hỏi xác nhận chạy trước trạng thái đang gửi.
+  - Nút xóa cần `disabled data-needs-confirm`; layout cần `<dialog id="confirm-dialog">` và dòng `.confirm-notice`. "Xuất bản", "Ẩn", "Chuyển nháp", "Đăng xuất" chưa bị khóa khi không có JavaScript (chờ Lead).
+  - Bảng cần `.data-table-wrap`, `data-label` cho từng `<td>` và `role` cho bảng, nhóm hàng, hàng, ô.
+  - Danh sách bài viết khi đủ rộng đặt hàng nút dưới từng bài (`.data-table--actions-below`).
+  - Lưới ảnh trong modal được tạo bằng JS, không có class: CSS bám theo `article > img, p, button` (A7).
+  - Các trang admin tĩnh được ghép từ khung `admin_layout.html` bằng script trong `_refs/tools/` (không commit): sửa khung thì phải sửa cả các trang còn lại.
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Khi JavaScript không chạy thì `confirm` cũng không chạy → khóa nút xóa sẵn trong HTML, chỉ mở sau khi đã gắn xong hộp xác nhận.
+  - Gọi `requestSubmit` ngay trong sự kiện `submit` bị trình duyệt bỏ qua (đường dự phòng khi `showModal` lỗi) → hoãn bằng `setTimeout`.
+  - `confirm` ném lỗi thì form vẫn gửi → đặt `preventDefault` trong `finally` khi chưa được đồng ý.
+  - Sự kiện `close` của lần hủy trước đến muộn (tab chưa vẽ khung hình) làm mất yêu cầu mới, nút đồng ý vô tác dụng → bỏ qua khi `dialog.open`.
+  - `th:class` ghi đè toàn bộ class (`#thumbnail-preview`) → viết kiểu qua thẻ bọc.
+  - Quy tắc chung `p { max-width }` làm `.btn-row` và đoạn văn trong Quill bị bó hẹp → đặt `max-width: none`.
+  - Bảng 9 cột với nút xếp chồng làm dòng quá cao → đưa ô thao tác xuống hàng riêng.
+  - Playwright treo khi tab nằm nền (không có khung hình), ảnh chụp modal bị mờ → gọi `page.bringToFront()` và đặt thời gian chờ mặc định.
+- **Kiểm tra:** Playwright (Chromium, server tĩnh cục bộ) ở 375/768/1280 cho 5 trang chính và 8 bản phụ: tràn ngang, chữ ≥ 16px, vùng bấm ≥ 44px, tương phản, lỗi console, CSS/JS inline đạt, trừ bản dữ liệu xấu của trang soạn bài (ảnh hỏng cố ý, hai thẻ `h1` do nội dung bài). Hộp xác nhận đã thử Hủy, Esc, bấm nền, Enter, đồng ý, ba đường dự phòng, tắt JavaScript và chặn `admin.js` (không có yêu cầu POST). 11 trang public kiểm lại, chỉ báo nhầm ô honeypot ẩn. Người dùng xác nhận kết quả ổn. Chưa thử điện thoại thật, trình duyệt khác, trình đọc màn hình, backend và mở bằng `file://`.
+
+### 2026-12-01 — [UI] Đối chiếu trang public với SRS và sửa chỗ lệch
+- **Thay đổi thực hiện:**
+  - Trước đó: thêm `ui-prototype/index.html` (mục lục bản mẫu), ghi mục "Header chờ BA chốt" (H1, H2) trong `NOTES-PHA-B.md`, mở PR #3 vào `main`.
+  - Menu header và footer ghi "Giới thiệu" thay cho "Về chúng tôi" (EI-01); tên trang giữ "Về chúng tôi" (FR-01.02).
+  - Mục Facebook ở footer thành link mở tab mới (FR-01.01), trước đó trỏ về trang liên hệ.
+  - `achievements.html`: nhóm theo năm, mỗi năm một lưới thẻ ảnh 16:9 dùng lại `.card`; mọi mục có ảnh (FR-01.04, EI-02). `timeline.css` bỏ kiểu `.achievement`.
+  - `article_detail.html`: 4 bài liên quan cùng danh mục (FR-02.04); honeypot đổi tên thành `honeypot`.
+  - `home.html`: đồng bộ ngày của 2 bài mẫu.
+- **Quyết định đã chốt:** trang Thành tựu giữ nhóm theo năm (TeamPlan yêu cầu dòng thời gian) và dùng lưới thẻ (EI-02). Chưa thêm mạng xã hội khác (B8) và tên tác giả (P19) vì chưa có dữ liệu, chờ Lead.
+- **Chuẩn bị Pha B:** thành tựu nhóm theo năm cần Dev Public đồng ý (B7); `footer.html` trên `main` chưa có liên hệ và mạng xã hội (P23).
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Dựng trang theo câu lệnh mà không đối chiếu SRS làm sót yêu cầu (nhãn menu, link mạng xã hội, ảnh thành tựu, bài liên quan cùng danh mục) → đối chiếu từng FR trước khi dựng trang.
+  - Dữ liệu mẫu cũng phải đúng quy tắc nghiệp vụ (cùng danh mục, ngày giống nhau giữa các trang).
+  - Bash trong công cụ làm mất một dấu `\` trong heredoc → viết script bằng công cụ ghi file.
+- **Kiểm tra:** Playwright (Chromium, server tĩnh cục bộ) ở 375 và 1280 cho 13 trang (mục lục, 11 trang public, bản dữ liệu xấu của trang thành tựu): không tràn ngang, chữ ≥ 16px, vùng bấm, tương phản, console và link đạt (bỏ qua ô honeypot ẩn). Đã kiểm menu 6 mục, link Facebook, 5 thẻ thành tựu 16:9, bài liên quan, giới hạn form bình luận, thông báo "Đã sao chép liên kết". Chưa thử điện thoại thật, trình duyệt khác và backend.
 
 
 

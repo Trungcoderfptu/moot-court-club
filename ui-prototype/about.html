@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Về chúng tôi | Moot Court Club</title>
+    <meta name="description" content="Lịch sử, sứ mệnh và hoạt động chính của Câu lạc bộ Phiên tòa Giả định.">
+    <link rel="icon" href="images/logo-mark.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components/buttons.css">
+    <link rel="stylesheet" href="css/components/forms.css">
+    <link rel="stylesheet" href="css/components/cards.css">
+    <link rel="stylesheet" href="css/components/empty-state.css">
+    <link rel="stylesheet" href="css/components/prose.css">
+    <link rel="stylesheet" href="css/components/header.css">
+    <link rel="stylesheet" href="css/components/footer.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
+<header class="site-header">
+    <div class="site-header__bar">
+        <div class="container site-header__inner">
+            <div class="site-header__brand">
+                <a class="brand" href="home.html">
+                    <img src="images/logo-mark.svg" alt="" width="40" height="40">
+                    <span class="brand__name">Moot Court Club</span>
+                </a>
+            </div>
+            <button type="button" class="site-header__toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+                <span class="site-header__icon" aria-hidden="true"></span>
+            </button>
+            <div class="site-header__panel" id="site-menu">
+                <nav class="site-nav" aria-label="Điều hướng chính">
+                    <ul>
+                        <li><a href="home.html">Trang chủ</a></li>
+                        <li><a href="about.html" aria-current="page">Giới thiệu</a></li>
+                        <li><a href="members.html">Ban chủ nhiệm</a></li>
+                        <li><a href="achievements.html">Thành tựu</a></li>
+                        <li><a href="article_list.html">Tin tức</a></li>
+                        <li><a href="contact.html">Liên hệ</a></li>
+                    </ul>
+                </nav>
+                <form class="search-form site-header__search" action="article_list.html" method="get" role="search">
+                    <label class="sr-only" for="header-search-keyword">Tìm kiếm</label>
+                    <input class="field__control" id="header-search-keyword" type="search" name="keyword" placeholder="Tìm bài viết">
+                    <button class="btn btn--secondary" type="submit">Tìm</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main id="main-content">
+    <article class="container prose-page">
+        <header class="prose-head">
+            <h1 class="page-title">Về chúng tôi</h1>
+            <p class="lead">Môi trường học thuật dành cho sinh viên thực hành tranh tụng, nghiên cứu án lệ và phát triển kỹ năng hành nghề luật.</p>
+        </header>
+        <div class="prose">
+            <!-- NOI-DUNG-CMS: bắt đầu (about_us_html, chỉ dùng thẻ và lớp mà bộ lọc giữ lại) -->
+            <h2>Chúng tôi là ai</h2>
+            <p>Câu lạc bộ Phiên tòa Giả định (Moot Court Club) là tổ chức học thuật giúp sinh viên tiếp cận thực tiễn tranh tụng thông qua các phiên tòa diễn án, tọa đàm chuyên môn và cuộc thi pháp lý trong nước và quốc tế.</p>
+            <p>Thành viên tập đọc hồ sơ, xác định vấn đề pháp lý, viết bản luận cứ và trình bày trước hội đồng. Câu lạc bộ dành cho sinh viên muốn rèn tư duy phản biện và sự tự tin khi tranh luận.</p>
+
+            <h2>Lịch sử hình thành</h2>
+            <ol>
+                <li><strong>[Năm thành lập]:</strong> một nhóm sinh viên yêu thích tranh tụng bắt đầu sinh hoạt định kỳ.</li>
+                <li><strong>[Năm]:</strong> câu lạc bộ tổ chức phiên tòa diễn án đầu tiên.</li>
+                <li><strong>[Năm]:</strong> đội tuyển đầu tiên tham gia một cuộc thi Phiên tòa Giả định.</li>
+            </ol>
+            <p class="ql-align-center"><img src="images/article-1.svg" alt="Thành viên câu lạc bộ trong một buổi diễn án" width="800" height="450"></p>
+
+            <h2>Sứ mệnh và tầm nhìn</h2>
+            <p>Câu lạc bộ muốn sinh viên luật có một nơi để thử, sai và tiến bộ, trong không khí nghiêm túc nhưng cởi mở.</p>
+            <blockquote>Xây dựng cộng đồng sinh viên luật vững kiến thức nền tảng, sắc bén trong lập luận và chuẩn mực về đạo đức nghề nghiệp.</blockquote>
+            <h3>Giá trị cốt lõi</h3>
+            <ul>
+                <li><strong>Trung thực học thuật:</strong> trích dẫn đúng nguồn, không bóp méo án lệ.</li>
+                <li><strong>Tôn trọng:</strong> phản biện lập luận, không công kích con người.</li>
+                <li><strong>Hỗ trợ lẫn nhau:</strong> cùng đọc và góp ý bản viết của nhau.</li>
+                <li class="ql-indent-1">Thành viên cũ hướng dẫn thành viên mới.</li>
+                <li class="ql-indent-1">Tài liệu ôn luyện được chia sẻ chung.</li>
+            </ul>
+            <p class="ql-align-center"><img src="images/article-2.svg" alt="Buổi tọa đàm chuyên môn của câu lạc bộ" width="800" height="450"></p>
+
+            <h2>Hoạt động chính</h2>
+            <h3>Diễn án nội bộ</h3>
+            <p>Các đội đóng vai nguyên đơn và bị đơn, trình bày và trả lời câu hỏi của hội đồng. Sau mỗi buổi, hội đồng góp ý từng phần lập luận.</p>
+            <h3>Tập huấn kỹ năng viết</h3>
+            <p>Thực hành viết bản biện hộ theo trình tự: nêu vấn đề, dẫn căn cứ, phân tích và kết luận.</p>
+            <h3>Tọa đàm chuyên môn</h3>
+            <p>Trao đổi về án lệ và các vấn đề pháp lý đương đại cùng khách mời.</p>
+            <h3>Cuộc thi trong nước và quốc tế</h3>
+            <p>Đội tuyển luyện tập theo thể lệ của từng cuộc thi. Tin về các mùa thi được đăng ở <a href="article_list.html">trang Tin tức</a>.</p>
+
+            <h2>Tham gia cùng chúng tôi</h2>
+            <p>Bạn quan tâm đến tranh tụng? <a href="contact.html">Liên hệ câu lạc bộ</a> để biết lịch sinh hoạt và đợt tuyển thành viên.</p>
+            <!-- NOI-DUNG-CMS: kết thúc -->
+        </div>
+    </article>
+
+    <section class="section section--alt" aria-labelledby="explore-title">
+        <div class="container">
+            <div class="section-head">
+                <h2 id="explore-title">Khám phá thêm</h2>
+            </div>
+            <div class="grid grid--featured">
+                <article class="card">
+                    <div class="card__body">
+                        <h3 class="card__title"><a class="card__link" href="members.html">Ban chủ nhiệm</a></h3>
+                        <p class="card__summary">Những người điều phối hoạt động học thuật và đội tuyển của câu lạc bộ.</p>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="card__body">
+                        <h3 class="card__title"><a class="card__link" href="achievements.html">Thành tựu</a></h3>
+                        <p class="card__summary">Giải thưởng và dấu mốc đáng nhớ qua các mùa thi.</p>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="card__body">
+                        <h3 class="card__title"><a class="card__link" href="contact.html">Liên hệ</a></h3>
+                        <p class="card__summary">Email, Facebook và địa chỉ phòng sinh hoạt.</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer on-dark">
+    <div class="container site-footer__grid">
+        <div class="site-footer__about">
+            <a class="brand" href="home.html">
+                <img src="images/logo-mark.svg" alt="" width="40" height="40">
+                <span class="brand__name">Moot Court Club</span>
+            </a>
+            <p>Môi trường học thuật dành cho sinh viên thực hành tranh tụng, nghiên cứu án lệ và phát triển kỹ năng hành nghề luật.</p>
+        </div>
+        <div class="site-footer__contact">
+            <h2 class="site-footer__title">Liên hệ</h2>
+            <address>
+                <ul>
+                    <li><span class="site-footer__label">Email</span><a href="mailto:contact@mootcourtclub.example">contact@mootcourtclub.example</a></li>
+                    <li><span class="site-footer__label">Facebook</span><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Moot Court Club<span class="sr-only"> (mở tab mới)</span></a></li>
+                    <li><span class="site-footer__label">Địa chỉ</span>Phòng sinh hoạt CLB, khu giảng đường, [Tên Trường Đại học]</li>
+                </ul>
+            </address>
+        </div>
+        <nav class="site-footer__nav" aria-label="Điều hướng chân trang">
+            <h2 class="site-footer__title">Khám phá</h2>
+            <ul>
+                <li><a href="about.html">Giới thiệu</a></li>
+                <li><a href="article_list.html">Tin tức</a></li>
+                <li><a href="contact.html">Liên hệ</a></li>
+            </ul>
+        </nav>
+    </div>
+    <div class="site-footer__legal">
+        <p class="container">Bản quyền thuộc về Câu lạc bộ Phiên tòa Giả định (Moot Court Club), [Tên Trường Đại học].</p>
+    </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

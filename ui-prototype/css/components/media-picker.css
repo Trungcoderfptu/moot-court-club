@@ -1,0 +1,111 @@
+/*
+ * Modal chọn ảnh từ thư viện, dựng trên .modal (cần modal.css, buttons.css, forms.css).
+ * Lưới ảnh do admin-article-form.js tạo, phần tử KHÔNG có class: #modal-media-grid > article > img, p, button.
+ * Vì vậy kiểu của ô ảnh bám theo cấu trúc đó (xem NOTES-PHA-B.md mục A7).
+ */
+
+.media-picker {
+    width: min(100% - 2rem, 56rem);
+}
+
+.media-picker .modal__header {
+    padding-right: var(--space-4);
+}
+
+.media-picker .modal__footer {
+    margin: 0;
+}
+
+.media-picker__upload {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-alt);
+}
+
+.media-picker__upload > h3 {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--leading-meta);
+}
+
+.media-picker__upload > .btn {
+    justify-self: start;
+}
+
+.media-picker__status {
+    margin-bottom: var(--space-3);
+}
+
+.media-picker__status:empty {
+    display: none;
+}
+
+.media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.media-grid:empty {
+    display: none;
+}
+
+.media-grid > article {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.media-grid > article > img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-alt);
+    color: var(--color-text-muted);
+    overflow: hidden;
+}
+
+.media-grid > article > p {
+    max-width: none;
+    margin: 0;
+    line-height: var(--leading-meta);
+    overflow-wrap: anywhere;
+}
+
+.media-grid > article > button {
+    min-height: var(--target-min);
+    margin-top: auto;
+    padding: var(--space-2);
+    border: var(--border-width) solid var(--color-heading);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-heading);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-meta);
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .media-grid > article > button:hover {
+        border-color: var(--color-action);
+        color: var(--color-action);
+    }
+}
+
+.media-picker__pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+}
