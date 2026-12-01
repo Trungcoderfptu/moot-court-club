@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập quản trị | CMS Moot Court Club</title>
+    <link rel="icon" href="../images/logo-mark.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components/buttons.css">
+    <link rel="stylesheet" href="../css/components/forms.css">
+    <link rel="stylesheet" href="../css/components/feedback.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="stylesheet" href="../css/components/auth.css">
+</head>
+<body class="auth" data-prototype-submit="Bản tĩnh: biểu mẫu đã sẵn sàng gửi nhưng không có máy chủ.">
+<main>
+    <section class="auth__panel">
+        <div class="brand">
+            <img src="../images/logo-mark.svg" alt="" width="40" height="40">
+            <span class="brand__name">CMS Moot Court Club</span>
+        </div>
+
+        <h1>Đăng nhập Quản trị CMS</h1>
+
+        <div class="flash flash--success" role="status">
+            <p>Bạn đã đăng xuất khỏi hệ thống quản trị.</p>
+        </div>
+
+        <form class="form" action="/admin/login" method="post" data-submit-state>
+            <div class="field">
+                <label class="field__label" for="username">Tên đăng nhập hoặc Email</label>
+                <input class="field__control" id="username" type="text" name="username" required autofocus autocomplete="username">
+            </div>
+            <div class="field">
+                <label class="field__label" for="password">Mật khẩu</label>
+                <input class="field__control" id="password" type="password" name="password" required autocomplete="current-password">
+            </div>
+            <div>
+                <button type="submit" class="btn btn--primary btn--block" data-loading-text="Đang đăng nhập…">Đăng nhập</button>
+            </div>
+        </form>
+
+        <p>
+            <a class="link-more" href="../home.html">Quay về trang chủ</a>
+        </p>
+    </section>
+</main>
+
+<div class="toast" data-toast-duration="5000">
+    <p class="toast__message" role="status"></p>
+    <button type="button" class="toast__close" aria-label="Đóng thông báo"><span aria-hidden="true">×</span></button>
+</div>
+
+<script src="../js/main.js"></script>
+<script src="../js/admin-prototype.js"></script>
+</body>
+</html>

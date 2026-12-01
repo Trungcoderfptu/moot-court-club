@@ -84,23 +84,28 @@ textarea.field__control {
 
 /* ---------- Lỗi theo từng trường: biểu tượng + chữ + viền ---------- */
 
+/* .is-invalid và .field-error là tên lớp template hiện có đang dùng (th:classappend và JS) */
 .field__control[aria-invalid="true"],
+.field__control.is-invalid,
 .field:has(> .field__error) > .field__control {
     border-color: var(--danger);
     box-shadow: 0 0 0 1px var(--danger);
 }
 
-.field__error {
+.field__error,
+.field-error {
     display: flex;
     align-items: flex-start;
     gap: var(--space-2);
+    margin: 0;
     color: var(--danger);
     font-weight: var(--weight-medium);
     line-height: var(--leading-meta);
     overflow-wrap: anywhere;
 }
 
-.field__error::before {
+.field__error::before,
+.field-error::before {
     content: "!";
     content: "!" / "";
     display: inline-flex;
@@ -113,6 +118,46 @@ textarea.field__control {
     background: var(--danger);
     color: var(--white);
     font-weight: var(--weight-semibold);
+}
+
+.required-mark {
+    color: var(--danger);
+}
+
+/* Tóm tắt lỗi đầu form */
+.form-error-summary {
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--danger);
+    border-radius: var(--radius-sm);
+    background: var(--danger-bg);
+    color: var(--danger);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+}
+
+/* Template và JS ẩn phần tử lỗi bằng lớp này, phải thắng mọi kiểu display */
+.is-hidden {
+    display: none !important;
+}
+
+/* ---------- Ô đánh dấu ---------- */
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--target-min);
+    line-height: var(--leading-meta);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.check > input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--navy-900);
 }
 
 /* ---------- Ô tìm kiếm và thanh lọc ---------- */
