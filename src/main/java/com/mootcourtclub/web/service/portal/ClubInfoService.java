@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -117,7 +118,29 @@ public class ClubInfoService {
                 .term(member.getTerm())
                 .avatarUrl(member.getAvatarUrl())
                 .bio(member.getBio())
+                .initials(extractInitials(member.getFullName()))
                 .build();
+    }
+
+    private String extractInitials(String fullName) {
+        if (fullName == null || fullName.trim().isEmpty()) {
+            return "";
+        }
+        String[] parts = fullName.trim().split("\\s+");
+        Locale viLocale = Locale.forLanguageTag("vi-VN");
+        if (parts.length == 1) {
+            return firstCodePointUpper(parts[0], viLocale);
+        }
+        return firstCodePointUpper(parts[0], viLocale)
+                + firstCodePointUpper(parts[parts.length - 1], viLocale);
+    }
+
+    private String firstCodePointUpper(String word, Locale locale) {
+        if (word == null || word.isEmpty()) {
+            return "";
+        }
+        int cp = word.codePointAt(0);
+        return new String(Character.toChars(cp)).toUpperCase(locale);
     }
 
     private AchievementResponse toAchievementResponse(Achievement achievement) {

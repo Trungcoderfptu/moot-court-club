@@ -3,9 +3,13 @@ package com.mootcourtclub.web.util;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.TextNode;
 import org.jsoup.safety.Safelist;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -57,7 +61,8 @@ public final class HtmlSanitizerUtil {
         }
 
         Document.OutputSettings outputSettings = new Document.OutputSettings().prettyPrint(false);
-        String cleaned = Jsoup.clean(rawHtml, BASE_URI, QUILL_SAFELIST, outputSettings);
+        String normalizedQuillHtml = normalizeQuillRawHtml(rawHtml, outputSettings);
+        String cleaned = Jsoup.clean(normalizedQuillHtml, BASE_URI, QUILL_SAFELIST, outputSettings);
 
         Document fragment = Jsoup.parseBodyFragment(cleaned, BASE_URI);
         fragment.outputSettings(outputSettings);
@@ -65,8 +70,83 @@ public final class HtmlSanitizerUtil {
         for (Element element : fragment.body().getAllElements()) {
             filterElementClasses(element);
             hardenExternalLinks(element);
+            normalizeNonBreakingSpaces(element);
         }
         return fragment.body().html();
+    }
+
+    /**
+     * Chuyen doi danh sach cham Quill 2 (<ol><li data-list="bullet">) thanh <ul><li> chuan HTML
+     * va loai bo <span class="ql-ui"> rong truoc khi loc qua Safelist chong XSS.
+     */
+    private static String normalizeQuillRawHtml(String rawHtml, Document.OutputSettings outputSettings) {
+        Document rawDoc = Jsoup.parseBodyFragment(rawHtml, BASE_URI);
+        rawDoc.outputSettings(outputSettings);
+
+        for (Element uiSpan : rawDoc.select("span.ql-ui")) {
+            if (uiSpan.text().isEmpty() && uiSpan.childrenSize() == 0) {
+                uiSpan.remove();
+            }
+        }
+
+        List<Element> orderedLists = new ArrayList<>(rawDoc.select("ol"));
+        for (Element ol : orderedLists) {
+            normalizeQuillOrderedList(ol);
+        }
+        return rawDoc.body().html();
+    }
+
+    private static void normalizeQuillOrderedList(Element ol) {
+        List<Element> listItems = new ArrayList<>();
+        for (Element child : ol.children()) {
+            if ("li".equalsIgnoreCase(child.tagName())) {
+                listItems.add(child);
+            }
+        }
+        if (listItems.isEmpty()) {
+            return;
+        }
+        boolean hasQuillDataList = listItems.stream().anyMatch(li -> li.hasAttr("data-list"));
+        if (!hasQuillDataList) {
+            return;
+        }
+
+        List<Element> replacementLists = new ArrayList<>();
+        String currentTag = null;
+        Element currentGroup = null;
+
+        for (Element li : listItems) {
+            String listType = li.attr("data-list").trim();
+            String targetTag = "bullet".equalsIgnoreCase(listType) ? "ul" : "ol";
+            li.removeAttr("data-list");
+
+            if (!targetTag.equals(currentTag) || currentGroup == null) {
+                currentGroup = new Element(targetTag);
+                if (ol.hasAttr("class")) {
+                    currentGroup.attr("class", ol.attr("class"));
+                }
+                replacementLists.add(currentGroup);
+                currentTag = targetTag;
+            }
+            li.remove();
+            currentGroup.appendChild(li);
+        }
+
+        for (Element group : replacementLists) {
+            ol.before(group);
+        }
+        ol.remove();
+    }
+
+    private static void normalizeNonBreakingSpaces(Element element) {
+        for (Node child : element.childNodes()) {
+            if (child instanceof TextNode textNode) {
+                String text = textNode.getWholeText();
+                if (text.indexOf('\u00A0') >= 0) {
+                    textNode.text(text.replace('\u00A0', ' '));
+                }
+            }
+        }
     }
 
     public static boolean hasVisibleContent(String sanitizedHtml) {

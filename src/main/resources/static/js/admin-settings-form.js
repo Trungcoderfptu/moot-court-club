@@ -30,11 +30,19 @@
             }
         });
 
-        if (window.MootCourtClient && typeof window.MootCourtClient.hardenQuillAgainstRawImages === "function") {
-            window.MootCourtClient.hardenQuillAgainstRawImages(quill);
-        }
-
-        if (contentInput.value && contentInput.value.trim().length > 0) {
+        if (window.MootCourtClient) {
+            if (typeof window.MootCourtClient.hardenQuillAgainstRawImages === "function") {
+                window.MootCourtClient.hardenQuillAgainstRawImages(quill);
+            }
+            if (typeof window.MootCourtClient.loadQuillInitialHtml === "function") {
+                window.MootCourtClient.loadQuillInitialHtml(quill, contentInput.value);
+            } else if (contentInput.value && contentInput.value.trim().length > 0) {
+                quill.clipboard.dangerouslyPasteHTML(contentInput.value);
+            }
+            if (typeof window.MootCourtClient.enhanceQuillAccessibility === "function") {
+                window.MootCourtClient.enhanceQuillAccessibility(editorEl, quill);
+            }
+        } else if (contentInput.value && contentInput.value.trim().length > 0) {
             quill.clipboard.dangerouslyPasteHTML(contentInput.value);
         }
 

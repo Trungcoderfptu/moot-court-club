@@ -82,6 +82,8 @@ class AdminCommentControllerTest {
                 .andExpect(content().string(containsString("spam@example.com")))
                 .andExpect(content().string(containsString("10.0.0.5")))
                 .andExpect(content().string(containsString("bai-viet-moot")))
+                .andExpect(content().string(containsString("Sửa bài viết")))
+                .andExpect(content().string(containsString("badge badge--warning")))
                 .andExpect(content().string(not(containsString("<script>steal()</script>"))))
                 .andExpect(content().string(containsString("&lt;script&gt;steal()&lt;/script&gt;")));
     }

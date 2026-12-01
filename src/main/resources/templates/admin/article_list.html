@@ -76,8 +76,15 @@
                 </td>
                 <td th:text="${item.categoryName}"></td>
                 <td th:text="${item.authorName}"></td>
-                <td th:text="${item.status.name() == 'PUBLISHED' ? 'Đã xuất bản' : (item.status.name() == 'DRAFT' ? 'Bản nháp' : 'Đã ẩn')}"></td>
-                <td th:text="${item.isFeatured ? 'Nổi bật' : 'Thường'}"></td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${item.status.name() == 'PUBLISHED' ? 'badge--success' : (item.status.name() == 'DRAFT' ? 'badge--warning' : 'badge--danger')}"
+                          th:text="${item.status.name() == 'PUBLISHED' ? 'Đã xuất bản' : (item.status.name() == 'DRAFT' ? 'Bản nháp' : 'Đã ẩn')}"></span>
+                </td>
+                <td>
+                    <span th:classappend="${item.isFeatured ? 'badge badge--featured' : ''}"
+                          th:text="${item.isFeatured ? 'Nổi bật' : 'Thường'}"></span>
+                </td>
                 <td th:text="${item.viewCount}"></td>
                 <td th:text="${item.publishedAt != null ? #temporals.format(item.publishedAt, 'dd/MM/yyyy HH:mm') : 'Chưa xuất bản'}"></td>
                 <td>

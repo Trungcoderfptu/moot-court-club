@@ -1,6 +1,7 @@
 package com.mootcourtclub.web.service.portal;
 
 import com.mootcourtclub.web.dto.portal.AchievementResponse;
+import com.mootcourtclub.web.dto.portal.AchievementYearGroupResponse;
 import com.mootcourtclub.web.dto.portal.BannerResponse;
 import com.mootcourtclub.web.dto.portal.ClubInfoResponse;
 import com.mootcourtclub.web.dto.portal.ExecutiveMemberResponse;
@@ -264,5 +265,46 @@ class ClubInfoServiceTest {
         assertEquals("", result.getContactAddress());
 
         verify(clubSettingRepository).findBySettingKeyIn(PortalConstants.ALL_CLUB_SETTING_KEYS);
+    }
+
+    @Test
+    void getActiveMembers_shouldComputeVietnameseInitialsCorrectly() {
+        ExecutiveMember multiWord = ExecutiveMember.builder()
+                .id(1)
+                .fullName("Đặng Quang Huy")
+                .roleTitle("Trưởng ban Truyền thông")
+                .term("2025 - 2026")
+                .isActive(true)
+                .build();
+        ExecutiveMember singleWord = ExecutiveMember.builder()
+                .id(2)
+                .fullName("  Nam ")
+                .roleTitle("Thành viên")
+                .term("2025 - 2026")
+                .isActive(true)
+                .build();
+
+        when(executiveMemberRepository.findByIsActiveTrueOrderByDisplayOrderAscIdAsc())
+                .thenReturn(List.of(multiWord, singleWord));
+
+        List<ExecutiveMemberResponse> result = clubInfoService.getActiveMembers();
+
+        assertEquals("ĐH", result.get(0).getInitials());
+        assertEquals("N", result.get(1).getInitials());
+    }
+
+    @Test
+    void achievementYearGroupFromList_shouldGroupPreservingOrder() {
+        AchievementResponse a1 = AchievementResponse.builder().id(1).title("A1").achievedYear("2026").build();
+        AchievementResponse a2 = AchievementResponse.builder().id(2).title("A2").achievedYear("2026").build();
+        AchievementResponse a3 = AchievementResponse.builder().id(3).title("A3").achievedYear("2025").build();
+
+        List<AchievementYearGroupResponse> groups = AchievementYearGroupResponse.fromList(List.of(a1, a2, a3));
+
+        assertEquals(2, groups.size());
+        assertEquals("2026", groups.get(0).getYear());
+        assertEquals(2, groups.get(0).getItems().size());
+        assertEquals("2025", groups.get(1).getYear());
+        assertEquals(1, groups.get(1).getItems().size());
     }
 }

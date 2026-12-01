@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${(statusCode ?: (status ?: 403)) + ' - Truy cập bị từ chối | Moot Court Club'}">403 - Truy cập bị từ chối | Moot Court Club</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+</head>
+<body>
+    <main id="main-content">
+        <h1 th:text="${(statusCode ?: (status ?: 403)) + ' - Truy cập bị từ chối'}">403 - Truy cập bị từ chối</h1>
+        <p th:text="${errorMessage ?: 'Bạn không có quyền truy cập trang này hoặc phiên làm việc đã hết hạn. Vui lòng thử tải lại trang.'}">Bạn không có quyền truy cập trang này hoặc phiên làm việc đã hết hạn. Vui lòng thử tải lại trang.</p>
+        <a th:href="@{/}">Quay về Trang chủ</a>
+    </main>
+</body>
+</html>

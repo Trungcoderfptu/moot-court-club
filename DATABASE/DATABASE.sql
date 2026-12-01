@@ -173,8 +173,8 @@ INSERT INTO comments (article_id, author_name, author_email, content, status, cl
 (2, 'Trần Quốc Bảo', NULL, 'Mong câu lạc bộ ra thêm phần hai phân tích sâu về cách trích dẫn án lệ trong bản biện hộ.', 'PENDING', '127.0.0.1');
 
 INSERT INTO media_files (file_name, file_path, mime_type, file_size, uploaded_by) VALUES
-('article-1.svg', '/images/placeholders/article-1.svg', 'image/png', 245760, 1),
-('banner-1.svg', '/images/placeholders/banner-1.svg', 'image/png', 512000, 1);
+('article-1.svg', '/images/placeholders/article-1.svg', 'image/svg+xml', 245760, 1),
+('banner-1.svg', '/images/placeholders/banner-1.svg', 'image/svg+xml', 512000, 1);
 
 INSERT INTO banners (title, subtitle, image_url, target_url, display_order, is_active) VALUES
 ('Câu lạc bộ Phiên tòa Giả định (Moot Court Club)', 'Rèn luyện tư duy pháp lý, kỹ năng viết biện hộ và bản lĩnh tranh tụng học thuật.', '/images/placeholders/banner-1.svg', '/ve-chung-toi', 1, TRUE),
@@ -192,7 +192,7 @@ INSERT INTO achievements (title, achieved_year, description, image_url, display_
 INSERT INTO club_settings (setting_key, setting_value) VALUES
 ('club_name', 'Câu lạc bộ Phiên tòa Giả định (Moot Court Club)'),
 ('club_short_intro', 'Môi trường học thuật dành cho sinh viên thực hành tranh tụng, nghiên cứu án lệ và phát triển kỹ năng hành nghề luật.'),
-('about_us_html', '<h2>Về chúng tôi</h2><p>Câu lạc bộ Phiên tòa Giả định (Moot Court Club) là tổ chức học thuật giúp sinh viên tiếp cận thực tiễn tranh tụng thông qua các phiên tòa diễn án, tọa đàm chuyên môn và cuộc thi pháp lý trong nước và quốc tế.</p><h3>Tầm nhìn và Sứ mệnh</h3><p>Xây dựng cộng đồng sinh viên luật vững kiến thức nền tảng, sắc bén trong lập luận và chuẩn mực về đạo đức nghề nghiệp.</p>'),
+('about_us_html', '<p>Câu lạc bộ Phiên tòa Giả định (Moot Court Club) là tổ chức học thuật giúp sinh viên tiếp cận thực tiễn tranh tụng thông qua các phiên tòa diễn án, tọa đàm chuyên môn và cuộc thi pháp lý trong nước và quốc tế.</p><h3>Tầm nhìn và Sứ mệnh</h3><p>Xây dựng cộng đồng sinh viên luật vững kiến thức nền tảng, sắc bén trong lập luận và chuẩn mực về đạo đức nghề nghiệp.</p>'),
 ('contact_email', 'contact@mootcourtclub.edu.vn'),
 ('contact_facebook', 'https://www.facebook.com/mootcourtclub'),
 ('contact_address', 'Phòng sinh hoạt CLB - Khu giảng đường, [Tên Trường Đại học]');

@@ -132,10 +132,70 @@
         }
     }
 
+    function loadQuillInitialHtml(quill, html) {
+        if (!quill || !html || !html.trim()) {
+            return;
+        }
+        if (quill.clipboard && typeof quill.clipboard.convert === "function"
+                && typeof quill.setContents === "function") {
+            var delta = quill.clipboard.convert({ html: html, text: "" });
+            quill.setContents(delta, "silent");
+            return;
+        }
+        if (quill.clipboard && typeof quill.clipboard.dangerouslyPasteHTML === "function") {
+            quill.clipboard.dangerouslyPasteHTML(html, "silent");
+        }
+    }
+
+    function enhanceQuillAccessibility(editorEl, quill) {
+        if (!editorEl || !quill || !quill.root) {
+            return;
+        }
+        quill.root.setAttribute("role", "textbox");
+        quill.root.setAttribute("aria-multiline", "true");
+        var labelledBy = editorEl.getAttribute("data-labelledby");
+        if (labelledBy) {
+            quill.root.setAttribute("aria-labelledby", labelledBy);
+        }
+
+        var toolbarModule = typeof quill.getModule === "function" ? quill.getModule("toolbar") : null;
+        var toolbar = toolbarModule ? toolbarModule.container : null;
+        if (!toolbar || !editorEl.dataset) {
+            return;
+        }
+        var labels = editorEl.dataset;
+        var controlNames = {
+            ".ql-header .ql-picker-label": labels.labelHeader,
+            ".ql-align .ql-picker-label": labels.labelAlign,
+            ".ql-bold": labels.labelBold,
+            ".ql-italic": labels.labelItalic,
+            ".ql-underline": labels.labelUnderline,
+            ".ql-strike": labels.labelStrike,
+            ".ql-blockquote": labels.labelQuote,
+            ".ql-code-block": labels.labelCode,
+            ".ql-list[value='ordered']": labels.labelOrdered,
+            ".ql-list[value='bullet']": labels.labelBullet,
+            ".ql-indent[value='-1']": labels.labelOutdent,
+            ".ql-indent[value='+1']": labels.labelIndent,
+            ".ql-link": labels.labelLink,
+            ".ql-image": labels.labelImage,
+            ".ql-clean": labels.labelClean
+        };
+        Object.keys(controlNames).forEach(function (selector) {
+            var control = toolbar.querySelector(selector);
+            if (control && controlNames[selector]) {
+                control.setAttribute("aria-label", controlNames[selector]);
+                control.setAttribute("title", controlNames[selector]);
+            }
+        });
+    }
+
     window.MootCourtClient = {
         validateImageInput: validateImageInput,
         applyFileValidationFeedback: applyFileValidationFeedback,
-        hardenQuillAgainstRawImages: hardenQuillAgainstRawImages
+        hardenQuillAgainstRawImages: hardenQuillAgainstRawImages,
+        loadQuillInitialHtml: loadQuillInitialHtml,
+        enhanceQuillAccessibility: enhanceQuillAccessibility
     };
 
     function lockSubmitterTemporarily(submitter) {

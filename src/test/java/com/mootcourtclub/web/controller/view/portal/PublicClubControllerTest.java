@@ -100,7 +100,9 @@ class PublicClubControllerTest {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("public/home"))
-                .andExpect(model().attributeExists("banners", "featuredArticles", "latestArticles", "clubInfo"))
+                .andExpect(model().attributeExists("banners", "featuredArticles", "latestArticles", "clubInfo", "activeMenu"))
+                .andExpect(model().attribute("activeMenu", "home"))
+                .andExpect(content().string(containsString("aria-current=\"page\"")))
                 .andExpect(content().string(containsString("Workshop Tranh tụng thường niên")))
                 .andExpect(content().string(containsString("Bài viết nổi bật đầu tuần")))
                 .andExpect(content().string(containsString("Bài viết mới nhất hôm nay")))
@@ -161,7 +163,8 @@ class PublicClubControllerTest {
         mockMvc.perform(get("/thanh-tuu"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("public/achievements"))
-                .andExpect(model().attributeExists("achievements", "clubInfo"))
+                .andExpect(model().attributeExists("achievements", "achievementGroups", "clubInfo", "activeMenu"))
+                .andExpect(model().attribute("activeMenu", "achievements"))
                 .andExpect(content().string(containsString("Quán quân Cuộc thi Phiên tòa Giả định 2026")))
                 .andExpect(content().string(containsString("2026")));
 

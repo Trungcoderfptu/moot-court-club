@@ -41,7 +41,9 @@
                 </td>
                 <td th:text="${item.displayOrder}"></td>
                 <td>
-                    <span th:text="${item.isActive ? 'Đang hiển thị' : 'Đang ẩn'}"></span>
+                    <span class="badge"
+                          th:classappend="${item.isActive ? 'badge--success' : 'badge--danger'}"
+                          th:text="${item.isActive ? 'Đang hiển thị' : 'Đang ẩn'}"></span>
                     <form th:action="@{/admin/banners/{id}/toggle-status(id=${item.id})}"
                           method="post"
                           data-confirm="Bạn có chắc chắn muốn thay đổi trạng thái hiển thị của banner này?">

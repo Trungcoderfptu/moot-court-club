@@ -7,12 +7,12 @@
     </div>
     <nav aria-label="Điều hướng chính">
         <ul>
-            <li><a th:href="@{/}">Trang chủ</a></li>
-            <li><a th:href="@{/ve-chung-toi}">Về chúng tôi</a></li>
-            <li><a th:href="@{/ban-chu-nhiem}">Ban chủ nhiệm</a></li>
-            <li><a th:href="@{/thanh-tuu}">Thành tựu</a></li>
-            <li><a th:href="@{/tin-tuc}">Tin tức</a></li>
-            <li><a th:href="@{/lien-he}">Liên hệ</a></li>
+            <li><a th:href="@{/}" th:aria-current="${activeMenu == 'home' ? 'page' : null}">Trang chủ</a></li>
+            <li><a th:href="@{/ve-chung-toi}" th:aria-current="${activeMenu == 'about' ? 'page' : null}">Về chúng tôi</a></li>
+            <li><a th:href="@{/ban-chu-nhiem}" th:aria-current="${activeMenu == 'members' ? 'page' : null}">Ban chủ nhiệm</a></li>
+            <li><a th:href="@{/thanh-tuu}" th:aria-current="${activeMenu == 'achievements' ? 'page' : null}">Thành tựu</a></li>
+            <li><a th:href="@{/tin-tuc}" th:aria-current="${activeMenu == 'articles' ? 'page' : null}">Tin tức</a></li>
+            <li><a th:href="@{/lien-he}" th:aria-current="${activeMenu == 'contact' ? 'page' : null}">Liên hệ</a></li>
         </ul>
     </nav>
     <form th:action="@{/tin-tuc}" method="get" role="search">
@@ -20,10 +20,10 @@
         <input id="header-search-keyword" type="search" name="keyword" th:value="${keyword}" placeholder="Nhập từ khóa bài viết">
         <button type="submit">Tìm</button>
     </form>
-    <div th:if="${SUCCESS_MESSAGE != null}" role="status">
+    <div th:if="${SUCCESS_MESSAGE != null and !(hideHeaderFlash == true)}" role="status">
         <p th:text="${SUCCESS_MESSAGE}"></p>
     </div>
-    <div th:if="${ERROR_MESSAGE != null}" role="alert">
+    <div th:if="${ERROR_MESSAGE != null and !(hideHeaderFlash == true)}" role="alert">
         <p th:text="${ERROR_MESSAGE}"></p>
     </div>
 </header>

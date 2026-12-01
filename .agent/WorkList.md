@@ -247,6 +247,38 @@ Muc tieu: Dam bao toan bo he thong chay dung 100% nghiep vu va tuan thu tuyet do
 
 ---
 
+## TASK 8: [OWNER: LEAD] CHUAN BI BACKEND & TAI LIEU CHO PHA B (`prepareUIPhaseB`)
+
+Muc tieu: Xu ly cac diem sua nhe va van de ky thuat Backend phat hien tu `ui-prototype/NOTES-PHA-B.md` de mo khoa cho Dev Frontend trien khai Giai doan 7 (`Tasks 7.1`–`7.5`) muot ma, khong vo hop dong du lieu hay test.
+
+- [x] **Task 8.1: [OWNER: LEAD] Bo sung Model & Hien thi Portal Public cho Pha B (`B4`, `B7`, `P2`, `P9`, `P15`) [DONE]**
+  - `dto/portal/ExecutiveMemberResponse.java` & `service/portal/ClubInfoService.java`: bo sung truong `initials` (2 chu cai dau ho ten khi thieu anh - `B4`).
+  - `dto/portal/AchievementYearGroupResponse.java` (hoac Map theo nam), `ClubInfoService.java` & `PublicClubController.java`: nhom thanh tuu theo nam giam dan (`achievementGroups` cho giao dien `B7`), van giu `achievements` phang cu de bao toan test.
+  - `PortalLayoutModelAdvice.java` / Portal Controllers & `templates/fragments/header.html`: bo sung `activeMenu` cho `aria-current="page"` (`P9`) va co an flash message o header tren trang chi tiet bai viet tranh in 2 lan (`P15`).
+  - Kiem tra/cap nhat `PublicClubControllerTest`, `ClubInfoServiceTest`, `PublicArticleControllerTest`, `FragmentTemplateTest` dam bao 100% pass.
+
+- [x] **Task 8.2: [OWNER: LEAD] Sua loi Quill Editor & Nhan tiep can (`E1`, `E2`, `A9`, `A10`) [DONE]**
+  - Xu ly loi Quill 2.0.3 xuat danh sach cham dang `<ol><li data-list="bullet">` bi `HtmlSanitizerUtil` chuyen thanh danh sach so khi luu/sua lai (`E2`) va chuan hoa khoang trang `&nbsp;` (`E1`), giu nguyen 100% safelist chong XSS.
+  - Cap nhat `static/js/admin-article-form.js` & `static/js/admin-settings-form.js`: nap HTML bang `setContents(clipboard.convert({ html, text: "" }), "silent")` tranh nhay con tro vao editor (`A10`), gan `aria-label`/`title` cho nut cong cu tu thuoc tinh `data-*` (`A9`) tren `article_form.html` & `settings_form.html` (0 chuoi tieng Viet trong `.js`).
+  - Bo sung test kiem chung trong `HtmlSanitizerUtilTest` / service tests.
+
+- [x] **Task 8.3: [OWNER: LEAD] Chuan hoa nhanh khu vuc Admin CMS & Trang 403 (`A3`, `A4`, `A6`, `TC-AUTH-06`) [DONE]**
+  - `templates/admin/comment_list.html`: doi nhan lien ket `"Xem bai viet"` thanh `"Sua bai viet"` (hoac mo `/tin-tuc/{slug}` khi bai da `PUBLISHED` theo `A3`).
+  - Ra soat & bo sung `templates/error/403.html` tieng Viet cho trang tu choi truy cap/het CSRF (`TC-AUTH-06`).
+  - Thong nhat cac diem Admin nhe neu Lead duyet (nhu class/trang thai badge `A4`, hoac chuan bi cho `<dialog>` xac nhan `A8`).
+  - Cap nhat/bo sung MockMvc tests (`AdminCommentControllerTest`, `SecurityConfigTest`).
+
+- [x] **Task 8.4: [OWNER: LEAD] Dong bo Quy uoc nhom & Du lieu mau (`D1`–`D5`, `L2`, `L3`, `L6`) [DONE]**
+  - Cap nhat `.agent/Rule.md` & `.agent/TeamPlan.md`: ghi nhan cac quyet dinh cong tac Pha A/Pha B (`ui-prototype/`, pham vi sua template Pha B, ten 3 lop `CommonConstants`/`AdminConstants`/`PortalConstants` - `L2`, `L3`, `L6`).
+  - Ra soat du lieu mau trong `DATABASE/DATABASE.sql` (`D1` bo `<h2>Ve chung toi</h2>` trung tieu de, `D4` sua `mime_type` cho `.svg`, `D2`/`D5` neu chot) va anh placeholder (`D3`).
+
+- [x] **Task 8.5: [OWNER: LEAD] Chay Full Test, Xuat `preparePhaseB_REPORT.md` & Ghi `Learning.md` [DONE]**
+  - Chay kiem thu toan du an `.\mvnw.cmd -B clean test "-Dtest=!MootCourtClubApplicationTests"`, quet kiem tra 0 inline CSS/JS, 0 chuoi tieng Viet hardcode trong `.js`.
+  - Xuat bao cao chi tiet `preparePhaseB_REPORT.md` o goc du an de gui Dev Frontend (chot ro `B6`, `B7`, `B8`, `P19`, `P23`, `Header`, cac bien model & `data-*` moi bo sung, va luu y gop `main.js`).
+  - Danh dau `[DONE]` toan bo Task `8.1`–`8.5` va ghi nhat ki day du cac file da tac dong vao `.agent/Learning.md`.
+
+---
+
 ## GIAI DOAN 7: THIET KE GIAO DIEN (UI/UX), TRANG TRI VA TRIEN KHAI PUBLIC (BUOC CUOI CUNG)
 
 Muc tieu: Khoac ao giao dien chuyen nghiep lay cam hung tu CityUHK School of Law (`https://www.cityu.edu.hk/en/slw/`), dat chuan Responsive va toi uu hieu nang. *(Dev Frontend dung Pha A doc lap trong `ui-prototype/` song song tu sau Task 2.1, sau Task 6.2 moi rap vao `templates/` & `static/`).*

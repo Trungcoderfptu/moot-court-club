@@ -154,12 +154,28 @@
         </div>
 
         <div>
-            <label for="article-content-input">Nội dung bài viết <span class="required-mark" aria-hidden="true">*</span></label>
+            <label id="article-content-label" for="article-content-input">Nội dung bài viết <span class="required-mark" aria-hidden="true">*</span></label>
             <div>
                 <button type="button" id="open-media-for-editor" data-media-target="editor">Chèn ảnh từ thư viện</button>
             </div>
             <div id="quill-editor"
                  data-placeholder="Nhập nội dung bài viết tại đây..."
+                 data-labelledby="article-content-label"
+                 data-label-header="Kiểu đoạn văn"
+                 data-label-align="Canh lề"
+                 data-label-bold="In đậm"
+                 data-label-italic="In nghiêng"
+                 data-label-underline="Gạch chân"
+                 data-label-strike="Gạch ngang chữ"
+                 data-label-quote="Trích dẫn"
+                 data-label-code="Khối mã"
+                 data-label-ordered="Danh sách đánh số"
+                 data-label-bullet="Danh sách chấm"
+                 data-label-outdent="Giảm thụt lề"
+                 data-label-indent="Tăng thụt lề"
+                 data-label-link="Chèn liên kết"
+                 data-label-image="Chèn ảnh"
+                 data-label-clean="Xóa định dạng"
                  th:classappend="${#fields.hasErrors('content')} ? 'is-invalid'"
                  th:aria-invalid="${#fields.hasErrors('content')}"
                  aria-describedby="article-content-error"></div>

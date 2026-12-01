@@ -99,13 +99,16 @@ Khi Lead thông báo đã đóng băng toàn bộ file HTML thô trong `template
 ### 3.3. Quy tắc sống còn cho Dev Frontend (Áp dụng cả Pha A & Pha B)
 * **0% CSS inline (`style="..."`)** và **0% JS inline (`onclick="..."`)**.
 * **Không hardcode chữ tiếng Việt trong file `.js`** (ví dụ thông báo "Đã sao chép liên kết"): phải đặt ở thuộc tính `data-*` trên HTML rồi JS đọc ra.
-* **Khi sang Pha B (ráp vào `templates/`):** Chỉ được thêm thẻ bọc (`<div>`, `<section>`) và thuộc tính `class="..."`. **Tuyệt đối không xóa, không đổi tên** bất kỳ thuộc tính `th:*`, thuộc tính `name="..."` của `<input>`/`<select>`/`<textarea>`, đường dẫn `th:action`, hay thẻ `<form>` đăng xuất CSRF đã nối sẵn với Spring Boot.
+* **Khi sang Pha B (ráp vào `templates/` & `static/`):**
+  * Được phép thêm phần tử/thẻ bọc giao diện (`<div>`, `<section>`, nút hamburger, icon, logo, toast, `data-*`, `aria-*`, `class="..."`) theo quyết định Lead ngày 29/11.
+  * **Tuyệt đối không xóa, không đổi tên** bất kỳ thuộc tính `th:*`, thuộc tính `name="..."` của `<input>`/`<select>`/`<textarea>`, đường dẫn `th:action`, thẻ `<form>` đăng xuất CSRF, lớp `.js-image-upload-form` / `.js-copy-btn`, hay cấu trúc Quill (`#quill-editor`, `#settings-quill-editor`, Modal thư viện ảnh).
+  * **Bắt buộc GỘP vào `static/js/main.js` hiện có (không chép đè)** để bảo toàn `window.MootCourtClient` (bảo vệ upload ảnh 2 tầng, Quill accessibility/chống nhảy con trỏ), xác nhận form và nút copy.
 
 ---
 
 ## 4. Quy tắc Git, Pull Request & Cập nhật `WorkList.md` / `Learning.md`
 
-1. **Không push trực tiếp lên `main`:** Luôn code trên nhánh tính năng riêng. Làm xong từng cụm 1–3 task thì mở **Pull Request** về `main` (chờ GitHub Actions chạy `mvnw test` xanh để Lead duyệt và Merge).
+1. **Không push trực tiếp lên `main`:** Luôn code trên nhánh tính năng riêng (định dạng commit chuẩn: `type(scope): mô tả ngắn gọn`, ví dụ `feat(ui): ...`, `fix(ui): ...`). Làm xong từng cụm 1–3 task thì mở **Pull Request** về `main` (chờ GitHub Actions chạy `mvnw test` xanh để Lead duyệt và Merge).
 2. **Kéo code mới mỗi ngày:** Trước khi bắt đầu phiên làm việc, bấm **Fetch origin → Merge `main` into current branch** trên GitHub Desktop.
 3. **Tự cập nhật `WorkList.md`:** Khi hoàn thành Task của mình và kiểm tra chạy ổn, bạn được đánh dấu `[x]` và thêm `[DONE]` vào đúng dòng Task đó (không tự sửa phần Quy tắc chung hoặc Task của người khác).
 4. **Tự cập nhật `Learning.md`:** Chỉ viết nối thêm vào **cuối file** và gắn nhãn vai trò ngay ở tiêu đề mục để dễ đọc khi gộp nhánh:

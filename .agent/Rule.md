@@ -65,11 +65,11 @@ Mọi package con bắt buộc phải nằm cùng cấp hoặc bên dưới pack
 - **Biến Static:** Nghiêm cấm khai báo biến trạng thái `static` (mutable static) ngoài package `util`.
 - **Quản lý chuỗi văn bản và Mã lỗi tập trung:**
   - Không hardcode chuỗi thông báo, nhãn giao diện hoặc mã lỗi trực tiếp trong code Java và file `.js`.
-  - Mọi thông báo từ Backend bắt buộc khai báo thành hằng số mã chuẩn trong `Constants.java` theo phân nhóm:
+  - Mọi thông báo từ Backend bắt buộc khai báo thành hằng số mã chuẩn trong 3 lớp phân vùng (`CommonConstants.java`, `AdminConstants.java`, `PortalConstants.java`) theo phân nhóm:
     - `SXXX`: Mã thông báo thành công.
     - `EXXX`: Mã lỗi định dạng dữ liệu và lỗi nghiệp vụ.
     - `DEXXX`: Mã lỗi hệ thống và truy xuất CSDL.
-  - Nội dung chi tiết của từng mã được khai báo trong `src/main/resources/messages.properties` (lưu chuẩn mã hóa `UTF-8`, cấu hình `spring.messages.encoding=UTF-8`).
+  - Nội dung chi tiết của từng mã được khai báo trong `src/main/resources/messages.properties`, `messages_admin.properties`, `messages_portal.properties` (lưu chuẩn mã hóa `UTF-8`, cấu hình `spring.messages.encoding=UTF-8`).
   - Đối với file JavaScript tĩnh: Tuyệt đối không hardcode chuỗi Tiếng Việt trong `.js`. Mọi thông báo cần hiển thị phía Client phải lấy từ API JSON hoặc truyền từ View HTML xuống thông qua thuộc tính `data-*`.
 - **Nguyên tắc đơn trách nhiệm (SRP):** Bóc tách hàm nhỏ nhất có thể; mỗi phương thức chỉ đảm nhiệm duy nhất một nhiệm vụ rõ ràng.
 - **Cơ chế Flash Message (Chuẩn PRG - Post/Redirect/Get):**
@@ -83,7 +83,7 @@ Mọi package con bắt buộc phải nằm cùng cấp hoặc bên dưới pack
   - Mọi dữ liệu người dùng nhập (bình luận, từ khóa tìm kiếm) phải được thoát mã HTML (Output Encoding) khi hiển thị.
   - Nội dung bài viết HTML từ trình soạn thảo Rich Text phải được lọc sạch thẻ/thuộc tính nguy hiểm (`<script>`, `onerror`, `onclick`...) tại tầng `Service` trước khi lưu CSDL.
 - **Quản lý phiên bản (Git):**
-  - Chỉ commit các file hợp lệ trong `src/`, `DATABASE/`, `.agent/`, `.github/`, `pom.xml`, `README.md`, `CONTRIBUTING.md`, `.gitignore`, `.gitattributes`, `.mvn/`, `mvnw*`.
+  - Chỉ commit các file hợp lệ trong `src/`, `DATABASE/`, `.agent/`, `.github/`, `ui-prototype/`, `.md/`, `pom.xml`, `README.md`, `CONTRIBUTING.md`, `before startup.txt`, `preparePhaseB_REPORT.md`, `.gitignore`, `.gitattributes`, `.mvn/`, `mvnw*`.
   - Tuyệt đối không commit thư mục `target/`, thư mục lưu ảnh upload (`uploads/`, `moot-court-uploads/`), hoặc các file cấu hình chứa mật khẩu/khóa bí mật (`application-local.properties`, `.env`, `.env.*`).
 
 ## 3. QUY CHUẨN VALIDATION (2 TẦNG)

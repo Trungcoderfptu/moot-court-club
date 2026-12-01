@@ -135,7 +135,16 @@ class FragmentTemplateTest {
 
         assertTrue(headerHtml.contains("Ban chủ nhiệm"));
         assertTrue(headerHtml.contains("role=\"search\""));
+        assertFalse(headerHtml.contains("aria-current=\"page\""));
         assertTrue(footerHtml.contains("Moot Court Club"));
+
+        WebContext activeHeaderCtx = newWebContext();
+        activeHeaderCtx.setVariable("activeMenu", "members");
+        activeHeaderCtx.setVariable("SUCCESS_MESSAGE", "Thao tác thành công");
+        activeHeaderCtx.setVariable("hideHeaderFlash", Boolean.TRUE);
+        String activeHeaderHtml = templateEngine.process("fragments/header", Set.of("siteHeader"), activeHeaderCtx);
+        assertTrue(activeHeaderHtml.contains("aria-current=\"page\""));
+        assertFalse(activeHeaderHtml.contains("Thao tác thành công"));
     }
 
     @Test
@@ -176,5 +185,22 @@ class FragmentTemplateTest {
         assertTrue(htmlEmpty.contains("Hệ thống đang gặp sự cố tạm thời. Vui lòng thử lại sau."));
         assertTrue(htmlEmpty.contains("Quay về Trang chủ"));
         assertTrue(htmlEmpty.contains("/lien-he"));
+    }
+
+    @Test
+    void error403_shouldRenderWithVariablesAndFallbackSafely() {
+        WebContext ctx = newWebContext();
+        ctx.setVariable("statusCode", 403);
+        ctx.setVariable("errorMessage", "Bạn không có quyền truy cập");
+
+        String htmlWithVars = templateEngine.process("error/403", ctx);
+        assertTrue(htmlWithVars.contains("403 - Truy cập bị từ chối"));
+        assertTrue(htmlWithVars.contains("Bạn không có quyền truy cập"));
+        assertTrue(htmlWithVars.contains("/css/global.css"));
+        assertTrue(htmlWithVars.contains("Quay về Trang chủ"));
+
+        String htmlEmpty = templateEngine.process("error/403", newWebContext());
+        assertTrue(htmlEmpty.contains("403 - Truy cập bị từ chối"));
+        assertTrue(htmlEmpty.contains("Quay về Trang chủ"));
     }
 }

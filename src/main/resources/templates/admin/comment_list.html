@@ -65,10 +65,14 @@
                     <code th:if="${!#strings.isEmpty(item.articleSlug)}" th:text="${item.articleSlug}"></code>
                     <span th:if="${item.articleId != null}">
                         <br>
-                        <a th:href="@{/admin/articles/{id}/edit(id=${item.articleId})}">Xem bài viết</a>
+                        <a th:href="@{/admin/articles/{id}/edit(id=${item.articleId})}">Sửa bài viết</a>
                     </span>
                 </td>
-                <td th:text="${item.status.name() == 'PENDING' ? 'Chờ duyệt' : (item.status.name() == 'APPROVED' ? 'Đã duyệt' : 'Đã ẩn')}"></td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${item.status.name() == 'APPROVED' ? 'badge--success' : (item.status.name() == 'PENDING' ? 'badge--warning' : 'badge--danger')}"
+                          th:text="${item.status.name() == 'PENDING' ? 'Chờ duyệt' : (item.status.name() == 'APPROVED' ? 'Đã duyệt' : 'Đã ẩn')}"></span>
+                </td>
                 <td th:text="${item.createdAt != null ? #temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm') : '-'}"></td>
                 <td>
                     <form th:if="${item.status.name() != 'APPROVED'}"

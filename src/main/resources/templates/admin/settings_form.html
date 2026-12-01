@@ -39,9 +39,24 @@
         </div>
 
         <div>
-            <label for="settings-about-us-input">Nội dung trang Về chúng tôi</label>
+            <label id="settings-about-us-label" for="settings-about-us-input">Nội dung trang Về chúng tôi</label>
             <div id="settings-quill-editor"
-                 data-placeholder="Nhập nội dung giới thiệu chi tiết về câu lạc bộ..."></div>
+                 data-placeholder="Nhập nội dung giới thiệu chi tiết về câu lạc bộ..."
+                 data-labelledby="settings-about-us-label"
+                 data-label-header="Kiểu đoạn văn"
+                 data-label-align="Canh lề"
+                 data-label-bold="In đậm"
+                 data-label-italic="In nghiêng"
+                 data-label-underline="Gạch chân"
+                 data-label-strike="Gạch ngang chữ"
+                 data-label-quote="Trích dẫn"
+                 data-label-code="Khối mã"
+                 data-label-ordered="Danh sách đánh số"
+                 data-label-bullet="Danh sách chấm"
+                 data-label-outdent="Giảm thụt lề"
+                 data-label-indent="Tăng thụt lề"
+                 data-label-link="Chèn liên kết"
+                 data-label-clean="Xóa định dạng"></div>
             <textarea id="settings-about-us-input"
                       th:field="*{aboutUsHtml}"
                       class="sr-only"

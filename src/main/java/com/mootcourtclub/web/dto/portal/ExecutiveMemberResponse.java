@@ -19,4 +19,5 @@ public class ExecutiveMemberResponse {
     private String term;
     private String avatarUrl;
     private String bio;
+    private String initials;
 }

@@ -1,11 +1,15 @@
 package com.mootcourtclub.web.controller.view.portal;
 
+import com.mootcourtclub.web.dto.portal.AchievementResponse;
+import com.mootcourtclub.web.dto.portal.AchievementYearGroupResponse;
 import com.mootcourtclub.web.service.portal.ArticlePublicService;
 import com.mootcourtclub.web.service.portal.ClubInfoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+
+import java.util.List;
 
 /**
  * Controller for public club information pages (Home, About Us, Executive Committee,
@@ -68,7 +72,9 @@ public class PublicClubController {
      */
     @GetMapping("/thanh-tuu")
     public String achievements(Model model) {
-        model.addAttribute("achievements", clubInfoService.getAchievements());
+        List<AchievementResponse> achievements = clubInfoService.getAchievements();
+        model.addAttribute("achievements", achievements);
+        model.addAttribute("achievementGroups", AchievementYearGroupResponse.fromList(achievements));
         return VIEW_ACHIEVEMENTS;
     }
 

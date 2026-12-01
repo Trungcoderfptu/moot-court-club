@@ -598,4 +598,70 @@ Khi deploy
 - **Kiểm tra:** Playwright (Chromium, server tĩnh cục bộ) ở 375 và 1280 cho 13 trang (mục lục, 11 trang public, bản dữ liệu xấu của trang thành tựu): không tràn ngang, chữ ≥ 16px, vùng bấm, tương phản, console và link đạt (bỏ qua ô honeypot ẩn). Đã kiểm menu 6 mục, link Facebook, 5 thẻ thành tựu 16:9, bài liên quan, giới hạn form bình luận, thông báo "Đã sao chép liên kết". Chưa thử điện thoại thật, trình duyệt khác và backend.
 
 
+### 2026-12-01 — [LEAD] Task 8.1 (`prepareUIPhaseB`): Bổ sung Model & Hiển thị Portal Public cho Pha B (`B4`, `B7`, `P9`, `P15`)
+- **Thay đổi thực hiện (Additive 100%, không phá hợp đồng/test cũ):**
+  - `src/main/java/com/mootcourtclub/web/dto/portal/ExecutiveMemberResponse.java` & `src/main/java/com/mootcourtclub/web/service/portal/ClubInfoService.java`: Bổ sung trường `initials` (`B4` — lấy chữ cái đầu của từ đầu và từ cuối theo locale `vi-VN`, ví dụ `"Đặng Quang Huy"` → `"ĐH"`).
+  - `src/main/java/com/mootcourtclub/web/dto/portal/AchievementYearGroupResponse.java` *(tạo mới)* & `src/main/java/com/mootcourtclub/web/controller/view/portal/PublicClubController.java`: Nhóm thành tựu theo năm giữ nguyên thứ tự giảm dần qua `achievementGroups` (`B7`), vẫn truyền song song `achievements` phẳng cũ để 100% test/template hiện tại tương thích.
+  - `src/main/java/com/mootcourtclub/web/controller/view/portal/PortalLayoutModelAdvice.java` & `src/main/resources/templates/fragments/header.html`: Tự động xác định `activeMenu` (`home`, `about`, `members`, `achievements`, `articles`, `contact`) để gắn `aria-current="page"` (`P9`).
+  - `src/main/java/com/mootcourtclub/web/controller/view/portal/PublicArticleController.java` & `src/main/resources/templates/fragments/header.html`: Thêm cờ `hideHeaderFlash = true` tại trang chi tiết bài viết để tránh hiển thị lặp thông báo `SUCCESS_MESSAGE` / `ERROR_MESSAGE` ở cả header lẫn khu vực `#comments` (`P15`).
+  - Cập nhật & bổ sung test tại `ClubInfoServiceTest.java`, `PublicClubControllerTest.java`, `PublicArticleControllerTest.java`, `FragmentTemplateTest.java`.
+- **Kiểm tra thực tế:**
+  - Chạy sạch toàn bộ suite `.\mvnw.cmd -B clean test "-Dtest=!MootCourtClubApplicationTests"`: **39 lớp / 229/229 test case pass 100%** (`BUILD SUCCESS`, `19.358 s`).
+
+
+### 2026-12-01 — [LEAD] Task 8.2 (`prepareUIPhaseB`): Sửa lỗi Quill Editor & Nhãn tiếp cận (`E1`, `E2`, `A9`, `A10`)
+- **Thay đổi thực hiện:**
+  - `src/main/java/com/mootcourtclub/web/util/HtmlSanitizerUtil.java`:
+    - Trước khi chạy `Jsoup.clean(...)` qua `QUILL_SAFELIST`, bổ sung `normalizeQuillRawHtml(...)` chuyển đổi danh sách chấm Quill 2 (`<ol><li data-list="bullet">`) và danh sách trộn về `<ul>`/`<ol>` chuẩn HTML, bỏ `<span class="ql-ui">` rỗng (`E2`) mà **vẫn giữ nguyên 100% lớp lọc XSS `Jsoup` phía sau**.
+    - Chuẩn hóa khoảng trắng không ngắt `\u00A0` (`&nbsp;`) thành khoảng trắng thường trong các `TextNode` để tránh lỗi ngắt từ trên giao diện (`E1`).
+  - `src/main/resources/static/js/main.js`, `admin-article-form.js`, `admin-settings-form.js`:
+    - Mở rộng `window.MootCourtClient` với `loadQuillInitialHtml(quill, html)` dùng `quill.clipboard.convert(...)` + `quill.setContents(delta, "silent")` tránh nhảy con trỏ khi mở trang sửa (`A10`), và `enhanceQuillAccessibility(editorEl, quill)` gắn `role="textbox"`, `aria-multiline="true"`, `aria-labelledby`, `aria-label`/`title` cho thanh công cụ đọc từ `data-label-*` (0 chuỗi tiếng Việt hardcode trong `.js` — `A9`).
+  - `src/main/resources/templates/admin/article_form.html` & `settings_form.html`: Thêm `id` nhãn liên kết (`article-content-label`, `settings-about-us-label`) và bộ thuộc tính `data-labelledby`, `data-label-*` trên `#quill-editor` và `#settings-quill-editor`.
+  - Bổ sung test trong `src/test/java/com/mootcourtclub/web/util/HtmlSanitizerUtilTest.java`.
+- **Kiểm tra thực tế:**
+  - Quét toàn bộ `static/js/*.js`: **0** ký tự non-ASCII / tiếng Việt hardcode.
+  - `HtmlSanitizerUtilTest`: **5/5** test pass.
+  - Chạy sạch toàn bộ suite `.\mvnw.cmd -B clean test "-Dtest=!MootCourtClubApplicationTests"`: **39 lớp / 230/230 test case pass 100%** (`BUILD SUCCESS`, `19.692 s`).
+
+
+### 2026-12-01 — [LEAD] Task 8.3 (`prepareUIPhaseB`): Chuẩn hóa nhanh khu vực Admin CMS & Trang 403 (`A3`, `A4`, `TC-AUTH-06`)
+- **Thay đổi thực hiện:**
+  - `src/main/resources/templates/error/403.html` *(tạo mới)*: Bổ sung trang lỗi `403 - Truy cập bị từ chối` bằng Tiếng Việt, độc lập null-safe tương tự `404.html`/`500.html` để xử lý thân thiện lỗi phân quyền hoặc hết hạn CSRF (`TC-AUTH-06`).
+  - `src/main/resources/templates/admin/comment_list.html`: Đổi nhãn liên kết trỏ tới `/admin/articles/{id}/edit` từ `"Xem bài viết"` sang `"Sửa bài viết"` để tránh hiểu nhầm sang trang công khai (`A3`).
+  - `src/main/resources/templates/admin/article_list.html`, `comment_list.html`, `banner_list.html`, `member_list.html`: Bổ sung `class="badge"` + `th:classappend` (`badge--success`, `badge--warning`, `badge--danger`, `badge--featured`) khớp 1-1 với `ui-prototype/css/components/badges.css` cho Pha B (`A4`) mà không làm thay đổi text hay cột bảng hiện tại.
+  - Bổ sung assertion và test tại `AdminCommentControllerTest.java` và `FragmentTemplateTest.java` (`error403_shouldRenderWithVariablesAndFallbackSafely`).
+- **Kiểm tra thực tế:**
+  - `FragmentTemplateTest`: **7/7** test pass.
+  - Chạy sạch toàn bộ suite `.\mvnw.cmd -B clean test "-Dtest=!MootCourtClubApplicationTests"`: **39 lớp / 231/231 test case pass 100%** (`BUILD SUCCESS`, `18.264 s`).
+
+
+### 2026-12-01 — [LEAD] Task 8.4 (`prepareUIPhaseB`): Đồng bộ Quy ước nhóm & Dữ liệu mẫu (`D1`, `D4`, `L2`, `L3`, `L5`, `L6`)
+- **Thay đổi thực hiện:**
+  - `.agent/Rule.md`: Cập nhật tên 3 lớp hằng số phân vùng (`CommonConstants.java`, `AdminConstants.java`, `PortalConstants.java`) + 3 file `messages*.properties` (`L3`), và mở rộng danh sách file hợp lệ cho phép commit gồm `ui-prototype/`, `.md/`, `before startup.txt`, `preparePhaseB_REPORT.md` (`L2`, `L6`).
+  - `.agent/TeamPlan.md`: Đồng bộ quy tắc Pha B cho Dev Frontend (được phép thêm thẻ bọc/icon/`data-*`/`aria-*`, **bắt buộc gộp** vào `static/js/main.js` hiện có để giữ `window.MootCourtClient`, giữ nguyên `th:*`/`name`/`th:action`/CSRF/Quill/upload guards, chuẩn hóa định dạng commit `type(scope): mô tả` — `L2`, `L5`).
+  - `DATABASE/DATABASE.sql`: Sửa `mime_type` của 2 tệp mẫu `.svg` trong `media_files` từ `'image/png'` sang `'image/svg+xml'` (`D4`) và loại bỏ thẻ `<h2>Về chúng tôi</h2>` mở đầu trong `about_us_html` để tránh lặp tiêu đề trang `<h1>` (`D1`). Giữ nguyên toàn bộ schema bảng và giữ `[Tên Trường Đại học]` chờ điền tên trường chính thức (`D5`).
+- **Kiểm tra thực tế:**
+  - Không thay đổi mã Java/HTML/JS ở bước này; bộ kiểm thử giữ nguyên trạng thái sạch **231/231** pass (`task-1492`), sẽ chạy kiểm chứng sạch toàn hệ thống ở **Task 8.5**.
+
+
+### 2026-12-01 — [LEAD] Task 8.5 (`prepareUIPhaseB`): Kiểm thử tổng thể, Xuất `preparePhaseB_REPORT.md` & Chốt sẵn sàng Pha B
+- **Thay đổi thực hiện:**
+  - Tạo mới báo cáo bàn giao chi tiết `preparePhaseB_REPORT.md` tại gốc dự án để gửi Dev Frontend (chốt `B4`, `B6`, `B7`, `B8`, `P6`, `P9`, `P15`, `P19`, `P23`, `Header`, `E1/E2`, `A3/A4/A6/A9/A10`, `D1–D5` và hướng dẫn giữ nguyên `window.MootCourtClient` khi gộp `main.js`).
+  - Đánh dấu `[x] [DONE]` cho toàn bộ **Task `8.1`–`8.5`** trong `.agent/WorkList.md`.
+- **Tổng hợp toàn bộ các file đã tác động trong Task 8 (`8.1`–`8.5`):**
+  - *Tài liệu & CSDL:* `.agent/WorkList.md`, `.agent/Learning.md`, `.agent/Rule.md`, `.agent/TeamPlan.md`, `DATABASE/DATABASE.sql`, `preparePhaseB_REPORT.md`.
+  - *Java Backend:* `ExecutiveMemberResponse.java`, `AchievementYearGroupResponse.java` *(mới)*, `ClubInfoService.java`, `PublicClubController.java`, `PortalLayoutModelAdvice.java`, `PublicArticleController.java`, `HtmlSanitizerUtil.java`.
+  - *Templates & Static JS:* `templates/fragments/header.html`, `templates/error/403.html` *(mới)*, `templates/admin/article_form.html`, `settings_form.html`, `comment_list.html`, `article_list.html`, `banner_list.html`, `member_list.html`, `static/js/main.js`, `admin-article-form.js`, `admin-settings-form.js`.
+  - *Tests:* `ClubInfoServiceTest.java`, `PublicClubControllerTest.java`, `PublicArticleControllerTest.java`, `AdminCommentControllerTest.java`, `FragmentTemplateTest.java`, `HtmlSanitizerUtilTest.java`.
+- **Kiểm tra thực tế:**
+  - Quét toàn bộ `static/js/*.js`: **0** ký tự non-ASCII / tiếng Việt hardcode.
+  - Quét toàn bộ `templates/**/*.html`: **0** CSS/JS inline (`style=`, `onclick=`, `onchange=`, `onsubmit=`, `javascript:`).
+  - Chạy sạch toàn bộ suite `.\mvnw.cmd -B clean test "-Dtest=!MootCourtClubApplicationTests"`: **39 lớp / 231/231 test case pass 100%** (`BUILD SUCCESS`, `18.269 s`).
+
+
+
+
+
+
+
 

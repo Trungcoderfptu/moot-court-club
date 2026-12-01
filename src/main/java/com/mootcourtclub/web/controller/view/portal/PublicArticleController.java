@@ -203,6 +203,7 @@ public class PublicArticleController {
         model.addAttribute("currentUrl", currentUrl);
         model.addAttribute("ogImage", ogImage);
         model.addAttribute("commentsPage", commentsPage);
+        model.addAttribute("hideHeaderFlash", Boolean.TRUE);
 
         return VIEW_ARTICLE_DETAIL;
     }

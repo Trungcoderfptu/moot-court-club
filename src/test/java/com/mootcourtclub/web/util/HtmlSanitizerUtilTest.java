@@ -54,4 +54,22 @@ class HtmlSanitizerUtilTest {
         assertTrue(HtmlSanitizerUtil.hasVisibleContent("<p>Nội dung hợp lệ</p>"));
         assertTrue(HtmlSanitizerUtil.hasVisibleContent("<p><img src=\"/uploads/articles/pic.png\"></p>"));
     }
+
+    @Test
+    void sanitize_shouldConvertQuillBulletListAndMixedListsWhileStrippingXssAndNbsp() {
+        String quillHtml = "<ol>"
+                + "<li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span>Ý&nbsp;chính 1<script>alert(1)</script></li>"
+                + "<li data-list=\"bullet\" class=\"ql-indent-1\"><span class=\"ql-ui\" contenteditable=\"false\"></span>Ý phụ</li>"
+                + "<li data-list=\"ordered\"><span class=\"ql-ui\" contenteditable=\"false\"></span>Bước 1</li>"
+                + "</ol>";
+
+        String cleaned = HtmlSanitizerUtil.sanitize(quillHtml);
+
+        assertFalse(cleaned.contains("<script"));
+        assertFalse(cleaned.contains("data-list"));
+        assertFalse(cleaned.contains("ql-ui"));
+        assertFalse(cleaned.contains("&nbsp;"));
+        assertTrue(cleaned.contains("<ul><li>Ý chính 1</li><li class=\"ql-indent-1\">Ý phụ</li></ul>"));
+        assertTrue(cleaned.contains("<ol><li>Bước 1</li></ol>"));
+    }
 }

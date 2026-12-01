@@ -32,6 +32,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -396,8 +397,21 @@ class PublicArticleControllerTest {
                         )))
                 .andExpect(status().isOk())
                 .andExpect(view().name("public/article_detail"))
+                .andExpect(model().attribute("activeMenu", "articles"))
+                .andExpect(model().attribute("hideHeaderFlash", Boolean.TRUE))
                 .andExpect(content().string(containsString("class=\"is-invalid\"")))
                 .andExpect(content().string(containsString("comment-author-name-error")))
                 .andExpect(content().string(containsString("comment-content-error")));
+
+        String successBannerText = "Cảm ơn bạn đã gửi bình luận.";
+        String htmlWithSuccess = mockMvc.perform(get("/tin-tuc/huong-dan-chuan-bi-ho-so-moot-court")
+                        .flashAttr(CommonConstants.FLASH_SUCCESS_MESSAGE, successBannerText))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        int firstIdx = htmlWithSuccess.indexOf(successBannerText);
+        assertTrue(firstIdx >= 0);
+        assertEquals(-1, htmlWithSuccess.indexOf(successBannerText, firstIdx + 1));
     }
 }
