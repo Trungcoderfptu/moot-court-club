@@ -31,6 +31,8 @@
 .site-footer__about > p {
     margin: 0;
     color: var(--color-text-muted);
+    /* anywhere (không phải break-word) mới thu được bề rộng tối thiểu: chuỗi dài không khoảng trắng sẽ xuống dòng */
+    overflow-wrap: anywhere;
 }
 
 .site-footer__title {
