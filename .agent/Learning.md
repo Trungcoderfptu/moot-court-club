@@ -685,3 +685,19 @@ Khi deploy
   - Template render với dữ liệu mẫu (10 bản ở 375/768/1280): không tràn ngang, chữ ≥ 16px, tương phản đạt, không lỗi console; `main.js` đạt 27 tình huống. Header cũ và trang chưa làm giao diện còn vùng bấm nhỏ hơn 44px.
   - Ứng dụng thật với Neon: trang chủ, giới thiệu, tin tức, liên hệ ở 375 và 1280 trả về 200, không lỗi console, log máy chủ không có cảnh báo. Người dùng xác nhận ổn.
   - Chưa thử: khu vực admin trên ứng dụng thật, điện thoại thật, trình duyệt khác.
+
+
+### 2026-12-01 — [UI] Pha B, Task 7.2: Trang chủ và 4 trang giới thiệu
+- **Thay đổi thực hiện:**
+  - `public/home.html`, `about.html`, `members.html`, `achievements.html`, `contact.html`: thêm khung, class và component; giữ nguyên `th:*` có sẵn.
+  - `achievements.html` đổi vòng lặp phẳng sang `achievementGroups`; `members.html` in `initials` khi thiếu ảnh.
+  - CSS: viết lại `hero.css` cho một danh sách banner (banner đầu hiển thị lớn), `base.css` (token nền tối cho banner đầu), `cards.css`, `contact.css`, `empty-state.css`.
+  - Chép 9 ảnh trung tính sang `static/images/placeholders/` (D3).
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Template in một danh sách banner còn bản tĩnh tách hai khối → chọn banner lớn bằng `:first-child` trong CSS, không sửa `th:each`.
+  - Chỉ có một banner nhỏ thì ở desktop chỉ chiếm 1/4 hàng, nhìn như vỡ → cho nằm ngang cả hàng bằng `:nth-child(2):last-child`.
+  - Card của template có thêm link danh mục ngoài link tiêu đề → link danh mục cần `position: relative; z-index: 1` và vùng bấm 44px để không bị lớp phủ của card che.
+  - Chạy app riêng ở cổng 8081 với `--spring.thymeleaf.cache=false`, trỏ templates và static vào `src/`: sửa giao diện thấy ngay, không đụng bản đang chạy ở 8080. Không chạy `mvnw clean` khi bản kia còn chạy.
+  - Trạng thái trống và dữ liệu dài: test `@WebMvcTest` tạm ghi HTML ra `target/render/`, Playwright dùng `page.route` để mở kèm CSS thật; không phải ghi vào cơ sở dữ liệu.
+  - Render dữ liệu hai trang bình luận lộ lỗi có sẵn ở `article_detail.html` (`NOTES-PHA-B.md` mục Q1, chưa sửa).
+- **Kiểm tra:** Playwright ở 375 và 1280 trên ứng dụng thật (Neon) cho 5 trang, thêm 768 cho trang chủ, và 10 bản trống/dữ liệu dài: không tràn ngang, chữ ≥ 16px, vùng bấm ≥ 44px, tương phản đạt, không lỗi console (không tính header cũ). `.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`: **231/231** pass. Chưa thử điện thoại thật và trình duyệt khác.
