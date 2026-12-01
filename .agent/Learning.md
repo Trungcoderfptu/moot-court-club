@@ -735,3 +735,12 @@ Khi deploy
   - Đã thử: menu điện thoại, hộp xác nhận (Hủy, Esc, bấm nền, Enter, đồng ý), tắt JavaScript, lỗi từng trường (bài viết, danh mục, banner, mật khẩu), tải ảnh (sai loại, quá 5MB, hợp lệ), sao chép đường dẫn, Quill danh sách chấm lưu rồi mở lại, duyệt bình luận, đăng xuất.
   - Dữ liệu thử có tiền tố `[TEST]` đã xóa hết (bình luận, bài viết, danh mục, thẻ, thành viên, thành tựu, 2 ảnh); không lưu trang Cài đặt, không đổi mật khẩu.
   - **231/231** test pass. Chưa thử điện thoại thật, trình duyệt khác, trình đọc màn hình.
+
+### 2026-12-01 — [UI] Pha B, Task 7.5 (phần Frontend): Lazy loading và hồi quy responsive
+- **Thay đổi thực hiện:** thêm `loading="lazy"` cho ảnh trong lưới tin, thành tựu, thành viên và ảnh trong bảng quản trị (thư viện ảnh và modal đã có sẵn); banner và ảnh bìa vẫn tải ngay (QA-05).
+- **Kiểm tra:**
+  - Playwright (Chromium) ở 360, 390, 430, 768, 1024, 1280: 11 trang public, 17 trang quản trị, 2 trạng thái đăng nhập, 404, 23 bản render trống/dữ liệu dài; menu, hộp xác nhận, modal ảnh ở 360, 430, 768, 1023. Không tràn ngang, chữ ≥ 16px, vùng bấm ≥ 44px, tương phản đạt (không tính header public chưa làm). Lỗi console chỉ có mã 404 của chính trang 404 và ảnh hỏng cố ý trong dữ liệu thử.
+  - Cuộn trang ở 375 và 1280: ảnh lazy tải đủ.
+  - `.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`: **231/231** test pass.
+  - Phần của Lead (TTFB, thời gian tải, đóng gói, HTTPS) chưa làm nên Task 7.5 chưa đánh `[DONE]`.
+  - Chưa thử điện thoại thật, Firefox, Safari.

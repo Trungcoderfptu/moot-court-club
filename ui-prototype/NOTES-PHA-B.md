@@ -2,21 +2,23 @@
 
 Gom các vấn đề Dev Frontend phát hiện khi dựng giao diện tĩnh (Pha A). Phát hiện mới được ghi thêm vào đúng nhóm, đánh số tiếp. Xử lý xong thì ghi **[Xong]** ở đầu cột "Vấn đề"; mới xong một phần thì ghi **[Một phần]** và nêu việc còn lại.
 
-Cập nhật lần cuối: 01/12/2026. Đã đối chiếu với `preparePhaseB_REPORT.md` và code trên `main` tại commit `deb92af`. Pha B làm trên nhánh `feat/ui-integration`; đã chạy ứng dụng trên nhánh này với cơ sở dữ liệu mẫu và mở trang chủ, giới thiệu, tin tức, liên hệ. Các mục khác chỉ đối chiếu bằng đọc code, trừ khi dòng đó ghi khác.
+Cập nhật lần cuối: 01/12/2026. Task 7.2 đến 7.5 (phần Frontend) đã làm trên nhánh `feat/ui-integration`, chưa push. Đã chạy ứng dụng trên nhánh này với cơ sở dữ liệu mẫu và mở mọi trang public, quản trị, đăng nhập, 403, 404; trang 500 và các trạng thái trống, dữ liệu dài kiểm bằng test render tạm. Header public chưa làm.
 
 ## Tóm tắt cho Lead
 
-Các mục còn mở sau báo cáo bàn giao, xếp theo ưu tiên. Mã trong ngoặc trỏ tới dòng chi tiết ở các bảng bên dưới.
+Các mục còn mở, xếp theo ưu tiên. Mã trong ngoặc trỏ tới dòng chi tiết ở các bảng bên dưới. Mục cần quyết định mang nhãn **[CẦN HỎI]**.
 
-1. **Header** (Lead, BA): để làm sau. Báo cáo chốt 6 mục phẳng, chưa nhắc dải menu navy, biểu tượng ngôi nhà và breadcrumb mà khách muốn. (H3, mục 7)
-2. **Xóa an toàn** (Lead): chốt có khóa "Xuất bản", "Ẩn", "Chuyển nháp", "Đăng xuất" khi không có JavaScript không. (A8)
-3. **Màu nhãn "Đã ẩn"** (Lead, trước Task 7.4). (A11)
-4. **Trình soạn thảo** (Lead và Dev Public): tiêu đề h1 và khối mã, `alt` của ảnh, nút chèn ảnh ở trang Cài đặt, cảnh báo xóa ảnh đang dùng. (E3, E4, E6, E7)
-5. **Giới hạn nhập liệu ở admin** (Dev Public): banner, ảnh thành viên, năm đạt giải. (B1, B2, B5, B7)
-6. **Câu chữ và trạng thái public** (Dev Public): trang liên hệ, tóm tắt kết quả lọc, vòng lặp số trang. (B9, P12, P7)
-7. **Lỗi bỏ trống ở trang đăng nhập** (Lead). (A2)
-8. **Dữ liệu mẫu** (Lead): đuôi "(Moot Court Club)", tên trường chưa điền. (D2, D5)
-9. **Tài liệu và mã thông báo** (Lead): `CONTRIBUTING.md`, tên lớp `Constants`, `cmd.txt`, thông báo viết cứng trong DTO. (L2, L3, L6, L7)
+1. **Lỗi làm hỏng trang** (Dev Public, nên sửa trước khi phát hành): bài có hơn 20 bình luận đã duyệt không mở được. (Q1)
+2. **Header** (Lead, BA): để làm sau; trên điện thoại menu chưa thu gọn (EI-01) và vùng bấm còn nhỏ. Khách còn muốn dải menu navy, biểu tượng ngôi nhà và breadcrumb. (H3, mục 7)
+3. **Xóa an toàn** (Lead): nút Xóa đã khóa khi không có JavaScript; chốt có khóa thêm các nút khác không. (A8)
+4. **Màu nhãn "Đã ẩn"** (Lead). (A11)
+5. **Quản trị** (Lead): lỗi bỏ trống ở trang đăng nhập, link bỏ qua menu, chữ tiếng Anh trong trình soạn thảo. (A2, Q2, Q3)
+6. **Câu chữ và trạng thái public** (Lead, Dev Public): hero khi không có banner, mục liên hệ thiếu thông tin, câu tóm tắt kết quả lọc, nút số trang. (P2, B9, P12, P7)
+7. **Trình soạn thảo** (Lead và Dev Public): tiêu đề h1 và khối mã, `alt` của ảnh, nút chèn ảnh ở trang Cài đặt, cảnh báo xóa ảnh đang dùng. (E3, E4, E6, E7)
+8. **Giới hạn nhập liệu ở admin** (Dev Public): banner, ảnh thành viên, năm đạt giải. (B1, B2, B5, B7)
+9. **Dữ liệu mẫu** (Lead): đuôi "(Moot Court Club)", tên trường chưa điền. (D2, D5)
+10. **Triển khai** (Lead): đo TTFB và thời gian tải, đóng gói, HTTPS, `server.forward-headers-strategy`. (P17, Task 7.5)
+11. **Tài liệu và mã thông báo** (Lead): `CONTRIBUTING.md`, tên lớp `Constants`, `cmd.txt`, thông báo viết cứng trong DTO. (L2, L3, L6, L7)
 
 ## 1. Backend
 
@@ -139,7 +141,7 @@ Lead đã chốt 6 mục phẳng theo EI-01 trong `preparePhaseB_REPORT.md` và 
 |---|---|---|---|
 | H1 | **[Xong]** Lead chốt giữ 6 mục phẳng theo EI-01, không làm menu con ở đợt này; mục thứ hai đổi thành "Giới thiệu". | mọi trang public, `fragments/header.html` | Làm cùng header (H3). |
 | H2 | **[Xong]** Không gom nhóm menu. | mọi trang public, SRS | Không cần làm thêm. |
-| H3 | Header chưa làm giao diện (Lead bảo làm sau Task 7.1 phần còn lại). Menu trên `main` còn ghi "Về chúng tôi" (L4). | `fragments/header.html`, `static/css/transition.css` | Khi làm: thêm khung `.site-header`, nút menu, logo, đổi chữ "Giới thiệu"; giữ `th:href`, `th:aria-current`, `th:action`, `name="keyword"`, `th:value`, hai khối thông báo với `hideHeaderFlash`; chạy `FragmentTemplateTest`; bỏ phần header trong `transition.css`. |
+| H3 | Header chưa làm giao diện (Lead bảo làm sau). Menu trên `main` còn ghi "Về chúng tôi" (L4). Vì chưa có khung nên trên điện thoại menu không thu gọn và các link, nút của header nhỏ hơn 44px (EI-01, EI-03). | `fragments/header.html`, `static/css/transition.css` | Khi làm: thêm khung `.site-header`, nút menu, logo, đổi chữ "Giới thiệu"; giữ `th:href`, `th:aria-current`, `th:action`, `name="keyword"`, `th:value`, hai khối thông báo với `hideHeaderFlash`; chạy `FragmentTemplateTest`; xóa `transition.css`. |
 
 ## 8. Cần hỏi (phát hiện khi ráp Pha B)
 
