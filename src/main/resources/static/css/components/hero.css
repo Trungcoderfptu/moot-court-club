@@ -3,16 +3,54 @@
  * dạng thẻ nhỏ (tổng tối đa 5, FR-01.01). Template in chung một danh sách nên banner lớn
  * được chọn theo vị trí (:first-child). Token nền tối của banner lớn khai báo ở base.css.
  * Chữ không đè lên ảnh. Cần base.css và buttons.css.
+ * Không có banner đang bật: .hero__fallback là khối chữ nền navy (kèm .on-dark).
  *
  *   <section class="hero">
  *     <ul class="container hero__list">
  *       <li><div class="hero__media"><img></div>
  *           <div class="hero__body"><h3 class="hero__title"></h3><p class="hero__subtitle"></p>
  *                                   <a class="btn btn--primary hero__action"></a></div></li>
+ *     <div class="container hero__fallback on-dark"><h3 class="hero__title"></h3><p class="hero__subtitle"></p></div>
  */
 
 .hero {
     padding-top: var(--space-4);
+}
+
+/* ---------- Hero dự phòng: tên và giới thiệu ngắn của CLB ---------- */
+
+.hero__fallback {
+    padding: var(--space-6) var(--space-4);
+    border-radius: var(--radius-lg);
+    overflow-wrap: anywhere;
+}
+
+.hero__fallback > * {
+    margin: 0;
+}
+
+.hero__fallback > .hero__title {
+    font-size: var(--text-h1);
+    line-height: var(--leading-h1);
+}
+
+/* Giới thiệu dài chỉ hiện 4 dòng (lớp .hero__subtitle), bản đầy đủ nằm ở khối giới thiệu bên dưới */
+.hero__fallback > .hero__subtitle {
+    margin-top: var(--space-4);
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+}
+
+@media (min-width: 48em) {
+    .hero__fallback {
+        padding: var(--space-8) var(--space-6);
+    }
+}
+
+@media (min-width: 75em) {
+    .hero__fallback > .hero__title {
+        font-size: 2.5rem;
+    }
 }
 
 /* ---------- Khung chung: dưới 1024px banner nhỏ chia hai cột, số lẻ thì banner cuối giãn đầy hàng ---------- */
