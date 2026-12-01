@@ -1,95 +1,102 @@
 # Ghi chú Pha B: việc cần Lead và Dev Public xử lý
 
-Gom các vấn đề Dev Frontend phát hiện khi dựng giao diện tĩnh (Pha A). Phát hiện mới được ghi thêm vào đúng nhóm, đánh số tiếp. Xử lý xong thì ghi **[Xong]** ở đầu cột "Vấn đề".
+Gom các vấn đề Dev Frontend phát hiện khi dựng giao diện tĩnh (Pha A). Phát hiện mới được ghi thêm vào đúng nhóm, đánh số tiếp. Xử lý xong thì ghi **[Xong]** ở đầu cột "Vấn đề"; mới xong một phần thì ghi **[Một phần]** và nêu việc còn lại.
 
-Cập nhật lần cuối: 29/11/2026.
+Cập nhật lần cuối: 01/12/2026. Đã đối chiếu với code trên `main` tại commit `ba9e50a` (đọc code, chưa chạy ứng dụng). Task 6.2 đã chốt, HTML thô đã đóng băng để bắt đầu Pha B.
 
 ## Tóm tắt cho Lead
 
-Mười mục cần quyết định sớm, xếp theo ưu tiên (mục trên cần trước). Mã trong ngoặc trỏ tới dòng chi tiết ở các bảng bên dưới.
+Các mục còn mở, xếp theo ưu tiên (mục trên cần trước). Mã trong ngoặc trỏ tới dòng chi tiết ở các bảng bên dưới.
 
-1. **Dữ liệu cho trang public** (Dev Public, trước Task 3.1–3.2): chốt trường của card, `initials`, biến `activeMenu` và `clubInfo`. (P5, B4, P9, P10)
-2. **Trình soạn thảo Quill** (Lead, trước Task 4.3): chốt phiên bản, cách lấy HTML và thanh công cụ, nếu không danh sách chấm có thể thành danh sách số (chưa thử thực tế). (E1–E3)
-3. **Phân trang và lọc** (Dev Public, trước Task 3.3–3.4): chốt tên trường `PageResponse`, cách ghép lọc trên URL và giữ tham số khi chuyển trang. (P7, P11)
-4. **Tác giả bài viết** (Lead, trước Task 3.5): SRS 3.2.2 có nhắc, FR-02.04 không có; giao diện đang không hiện. (P19)
-5. **Form bình luận** (Dev Public, trước Task 5.1): xác nhận tên trường `authorName`, `authorEmail`, `content` và honeypot `website`. (P13)
-6. **Giải nổi bật** (Lead, trước Task 4.5): duyệt thêm cột `is_featured` hay bỏ nhãn. (B6)
-7. **Giới hạn banner** (Lead và Dev Public, trước Task 4.4): tiêu đề khoảng 40 ký tự, phụ đề khoảng 130, ảnh 16:9. (B1, B2)
-8. **Trang lỗi** (Dev Public, trước Task 6.1): header và footer tĩnh không truy vấn CSDL, đường dẫn tài nguyên tính từ gốc. (P20, P21)
-9. **Quy tắc nhóm** (Lead, trước Pha B): ghi quyết định 29/11 vào `Rule.md` và `TeamPlan.md`; mục 3.3 vẫn ghi chỉ thêm thẻ bọc và `class`. (L2)
-10. **File dùng chung** (Lead và Dev Public, trước khi sửa `header.html`, `footer.html`): chốt ai sửa trước và thứ tự merge. (P8)
+1. **Danh sách chấm** (Lead): theo code, danh sách chấm trong bài viết và trang Về chúng tôi sẽ thành danh sách số sau khi lưu (chưa chạy thử). Cần thử, rồi chốt cách lấy HTML hoặc sửa bộ lọc. (E1–E3)
+2. **Gộp `main.js` và `global.css`** (Frontend, báo Lead): hai bản dùng chung cờ khởi tạo, chép đè sẽ làm hỏng trang admin. (P22)
+3. **Thông báo hiện hai lần** (Dev Public): trang chi tiết bài viết in thông báo ở cả header và khu bình luận. (P15)
+4. **Dữ liệu còn thiếu cho giao diện** (Dev Public): `activeMenu`, `initials`, vòng lặp số trang. (P9, B4, P7)
+5. **Trạng thái trống và câu chữ** (Dev Public): trang chủ, liên hệ, danh sách tin khác bản tĩnh. (P1, P2, P6, P12, B9)
+6. **Quy tắc nhóm** (Lead): ghi quyết định 29/11 vào `Rule.md` và `TeamPlan.md`; báo nhau trước khi sửa `header.html`, `footer.html`. (L2, P8)
+7. **Giới hạn nhập liệu ở admin** (Dev Public): banner, ảnh thành viên, năm đạt giải. (B1, B2, B5, B7)
+8. **Dữ liệu mẫu** (Lead): tiêu đề trùng, đuôi "(Moot Court Club)", tên trường chưa điền, ảnh nền đậm. (D1–D5)
+9. **Giải nổi bật và tác giả** (Lead): chốt có làm hay bỏ. (B6, P19)
+10. **Dọn repo và mã thông báo** (Lead): file thừa ở gốc, thông báo viết cứng trong DTO. (L6, L7)
 
 ## 1. Backend
 
 | # | Vấn đề | Trang liên quan | Đề xuất |
 |---|---|---|---|
-| B1 | CSDL cho tiêu đề banner 200 ký tự, phụ đề 500. Giao diện chỉ hiện tiêu đề 2 dòng trên desktop và phụ đề 4 dòng, phần thừa bị cắt "…". Trên điện thoại tiêu đề không bị cắt nên hero rất cao. | `home.html`; form `/admin/banners` (Task 4.4) | Dev Public giới hạn trong form và validate: tiêu đề tối đa khoảng 40 ký tự, phụ đề khoảng 130 ký tự (ước tính theo ảnh chụp ở 375px và 1280px). |
-| B2 | Ảnh banner được hiển thị theo khung 16:9. Ảnh rộng hơn bị cắt hai bên; khi khối chữ cao, ảnh còn bị cắt thêm. | `home.html`; form banner | Ghi hướng dẫn ở form: ảnh tỉ lệ 16:9, nên rộng từ 1280px. |
-| B3 | Bảng `banners` không có trường nhãn nút. Giao diện viết cố định "Xem chi tiết" và chỉ hiện nút khi có `target_url`. | `home.html` | Giữ như hiện tại. Nếu muốn nhãn riêng thì Lead duyệt thêm cột mới. |
-| B4 | Thành viên thiếu ảnh hiện 2 chữ cái đầu của họ và tên (Lê Hoàng Nam là "LN"). Không nên tính chuỗi này trong template. | `members.html` | Dev Public thêm trường `initials` vào `ExecutiveMemberResponse`, tính ở Service (Task 3.1). |
-| B5 | Ảnh thành viên hiển thị khung vuông 1:1; ảnh khác tỉ lệ bị cắt. `bio` không giới hạn độ dài trong CSDL. | `members.html`; form `/admin/members` (Task 4.5) | Ghi hướng dẫn tải ảnh vuông, đầu người ở giữa; giới hạn mô tả khoảng 200 ký tự. |
-| B6 | Giao diện có nhãn vàng "Giải nổi bật" nhưng bảng `achievements` không có cột đánh dấu. | `achievements.html`; form `/admin/achievements` (Task 4.5) | Lead thêm cột `is_featured` (thay đổi bổ sung). Chưa có cột thì Pha B không in nhãn. |
-| B7 | `achieved_year` là chuỗi tự do (tối đa 50 ký tự), khó nhóm và sắp xếp "mới nhất trước". | `achievements.html` (Task 3.1) | Service nhóm theo giá trị `achieved_year`, sắp giảm dần; form nên yêu cầu nhập năm 4 chữ số. |
-| B8 | SRS FR-01.05 yêu cầu "các liên kết mạng xã hội khác", nhưng `club_settings` chỉ có `contact_facebook`. | `contact.html`, footer | Nếu CLB có kênh khác, Lead thêm khóa cấu hình và ô nhập ở `/admin/settings`; chưa có thì chỉ hiện Facebook. |
-| B9 | Trang liên hệ không có form gửi tin nhắn (theo SRS FR-01.05). Thiếu một thông tin nào thì không in thẻ tương ứng. | `contact.html` (Task 3.2) | Dev Public đặt `th:if` cho từng thẻ; thiếu cả ba thì in `.empty-state`. |
+| B1 | CSDL và `BannerSaveRequest` cho tiêu đề 200 ký tự, phụ đề 500. Giao diện chỉ hiện tiêu đề 2 dòng trên desktop và phụ đề 4 dòng, phần thừa bị cắt "…". Trên điện thoại tiêu đề không bị cắt nên hero rất cao. | `home.html`; `admin/banner_form.html` | Dev Public giới hạn trong form và validate: tiêu đề tối đa khoảng 40 ký tự, phụ đề khoảng 130 ký tự (ước tính theo ảnh chụp ở 375px và 1280px). |
+| B2 | Ảnh banner được hiển thị theo khung 16:9. Ảnh rộng hơn bị cắt hai bên; khi khối chữ cao, ảnh còn bị cắt thêm. Form banner chưa có hướng dẫn. | `home.html`; `admin/banner_form.html` | Ghi hướng dẫn ở form: ảnh tỉ lệ 16:9, nên rộng từ 1280px. |
+| B3 | **[Xong]** Bảng `banners` không có trường nhãn nút. Template trên `main` viết cố định "Xem chi tiết" và chỉ hiện khi có `targetUrl`. | `public/home.html` | Không cần làm thêm. |
+| B4 | Thành viên thiếu ảnh hiện 2 chữ cái đầu của họ và tên (Lê Hoàng Nam là "LN"). `ExecutiveMemberResponse` chưa có `initials`, template không in gì khi thiếu ảnh. | `public/members.html` | Dev Public thêm trường `initials`, tính ở `ClubInfoService`. |
+| B5 | Ảnh thành viên hiển thị khung vuông 1:1; ảnh khác tỉ lệ bị cắt. `bio` không giới hạn độ dài ở CSDL lẫn `ExecutiveMemberSaveRequest`. | `public/members.html`; `admin/member_form.html` | Ghi hướng dẫn tải ảnh vuông, đầu người ở giữa; giới hạn mô tả khoảng 200 ký tự. |
+| B6 | Giao diện có nhãn vàng "Giải nổi bật" nhưng bảng `achievements` không có cột đánh dấu. | `public/achievements.html`; `admin/achievement_form.html` | Lead thêm cột `is_featured` (thay đổi bổ sung). Chưa có cột thì Pha B không in nhãn. |
+| B7 | **[Một phần]** Service đã sắp thành tựu theo `achievedYear` giảm dần. Chưa nhóm theo năm; `achievedYear` vẫn là chuỗi tự do (tối đa 50 ký tự). | `public/achievements.html`; `admin/achievement_form.html` | Form yêu cầu năm 4 chữ số. Nếu cần nhóm theo năm thì Service trả dữ liệu đã nhóm. |
+| B8 | SRS FR-01.05 yêu cầu "các liên kết mạng xã hội khác", nhưng `club_settings` chỉ có `contact_facebook`. | `public/contact.html`, footer | Nếu CLB có kênh khác, Lead thêm khóa cấu hình và ô nhập ở `/admin/settings`; chưa có thì chỉ hiện Facebook. |
+| B9 | **[Một phần]** Trang liên hệ không có form gửi tin nhắn (đúng SRS FR-01.05). Mục thiếu thông tin hiện "Đang cập nhật", bản tĩnh thì ẩn cả thẻ. | `public/contact.html` | Chốt một cách. Nếu giữ "Đang cập nhật" thì Pha B thêm kiểu cho trạng thái này; nếu ẩn thẻ thì phải sửa `th:if`. |
+| B10 | **[Xong]** Bốn trang `/admin/banners`, `/admin/members`, `/admin/achievements`, `/admin/settings` đã có controller và template. | `fragments/admin_layout.html` | Không cần làm thêm. |
 
 ## 2. Trình soạn thảo
 
-Quill chưa được tích hợp trong repo. E2, E3, E4 và nguyên nhân ở E1 dựa trên hiểu biết về Quill, cần thử lại khi làm Task 4.3 (Lead) và Task 4.6 (Dev Public).
+Quill 2.0.3 dùng cho form bài viết (`admin-article-form.js`) và trang Cài đặt CLB (`admin-settings-form.js`). Cả hai lấy nội dung bằng `quill.root.innerHTML`, rồi Service lọc qua `HtmlSanitizerUtil`. Phần hành vi của Quill chưa chạy thử. E1 chỉ xảy ra nếu đổi sang `getSemanticHTML()` hoặc người soạn dán nội dung có `&nbsp;`.
 
 | # | Vấn đề | Trang liên quan | Đề xuất |
 |---|---|---|---|
-| E1 | Nội dung có khoảng trắng bị đổi thành `&nbsp;` sẽ bị ngắt giữa từ (đã thấy khi thử dữ liệu xấu). Một số bản Quill 2 có thể sinh ra như vậy qua `getSemanticHTML()`. CSS chỉ ngăn được tràn trang. | `about.html`, `article_detail.html` | Kiểm HTML lấy từ trình soạn thảo; nếu có thì đổi `&nbsp;` thành khoảng trắng thường ở Service trước khi lưu. |
-| E2 | Danh sách chấm có thể thành danh sách số: Quill 2 ghi cả hai loại bằng `<ol>` kèm `data-list`, mà `HtmlSanitizerUtil` bỏ mọi `data-*`. | `about.html`, `article_detail.html` | Lấy HTML bằng `getSemanticHTML()` (xem E1) hoặc dùng Quill 1.3.7; cách khác là Lead cho phép `data-list` trong bộ lọc. |
-| E3 | Màu, cỡ chữ, font, video bị bộ lọc bỏ; khối mã có thể mất định dạng. Admin sẽ thấy trong trình soạn thảo nhưng không thấy trên trang. | form bài viết, form giới thiệu | Thanh công cụ chỉ gồm: h2, h3, đậm, nghiêng, gạch chân, gạch bỏ, trích dẫn, danh sách, thụt lề, canh lề, link, ảnh. |
-| E4 | Ảnh chèn qua Quill thường không có `alt`, người dùng trình đọc màn hình không biết nội dung ảnh. | form bài viết, form giới thiệu | Modal chọn ảnh yêu cầu nhập mô tả và ghi vào `alt`. |
-| E5 | Trang canh lề ảnh theo class `ql-align-*` trên đoạn chứa ảnh (không class: trái; giữa: ảnh được rộng hơn cột chữ; phải; đều hai bên). Thuộc tính `style` và class trên `<img>` bị bộ lọc bỏ. | `about.html`, `article_detail.html` | Giữ canh lề kiểu class mặc định của Quill, không chuyển sang kiểu `style`. |
-| E6 | Ảnh hỏng nhưng còn `width`, `height` sẽ chừa một khoảng trống lớn bằng cỡ ảnh. | `about.html`, `article_detail.html`; thư viện ảnh | Cảnh báo khi xóa ảnh đang được dùng trong nội dung. |
+| E1 | Nội dung có khoảng trắng bị đổi thành `&nbsp;` sẽ bị ngắt giữa từ (đã thấy khi thử dữ liệu xấu). Một số bản Quill 2 có thể sinh ra như vậy qua `getSemanticHTML()`. CSS chỉ ngăn được tràn trang. | `public/about.html`, `public/article_detail.html` | Kiểm HTML lấy từ trình soạn thảo; nếu có thì đổi `&nbsp;` thành khoảng trắng thường ở Service trước khi lưu. |
+| E2 | Danh sách chấm sẽ thành danh sách số: cả hai thanh công cụ có danh sách chấm, Quill 2 ghi cả hai loại bằng `<ol>` kèm `data-list` trong `innerHTML`, mà `HtmlSanitizerUtil` bỏ `data-list`. Mở ra sửa cũng thành danh sách số. Chưa chạy thử. | form bài viết, form cài đặt, `public/about.html`, `public/article_detail.html` | Lead tạo thử một bài và một nội dung giới thiệu có danh sách chấm, lưu rồi mở lại. Nếu lỗi: lấy HTML bằng `getSemanticHTML()` (xem E1), hoặc cho phép `data-list` trong bộ lọc (khi đó CSS trang public và việc nạp lại vào trình soạn thảo phải xử lý theo). |
+| E3 | **[Một phần]** Hai thanh công cụ đã không có màu, cỡ chữ, font, video. Còn h1 (trùng cấp với tiêu đề trang) và khối mã có thể mất định dạng sau khi lọc. | form bài viết, form cài đặt | Bỏ h1, chỉ giữ h2, h3; thử khối mã, nếu mất định dạng thì bỏ nút. |
+| E4 | Ảnh chèn bằng `insertEmbed` chỉ có đường dẫn, không có `alt`, người dùng trình đọc màn hình không biết nội dung ảnh. | form bài viết | Modal chọn ảnh yêu cầu nhập mô tả và ghi vào `alt`. |
+| E5 | Trang canh lề ảnh theo class `ql-align-*` trên đoạn chứa ảnh (không class: trái; giữa: ảnh được rộng hơn cột chữ; phải; đều hai bên). Thuộc tính `style` và class trên `<img>` bị bộ lọc bỏ. | `public/about.html`, `public/article_detail.html` | Giữ canh lề kiểu class mặc định của Quill, không chuyển sang kiểu `style`. |
+| E6 | Xóa ảnh trong thư viện không kiểm tra ảnh đang được dùng. Ảnh hỏng nhưng còn `width`, `height` sẽ chừa khoảng trống lớn bằng cỡ ảnh. | `public/about.html`, `public/article_detail.html`; thư viện ảnh | Cảnh báo khi xóa ảnh đang được dùng trong nội dung. |
+| E7 | Thanh công cụ ở trang Cài đặt CLB không có nút chèn ảnh (chỉ có liên kết), nên admin không thêm được ảnh vào trang Về chúng tôi như bản tĩnh. | `admin/settings_form.html`, `public/about.html` | Lead chốt; nếu cần ảnh thì dùng chung modal chọn ảnh của form bài viết. |
 
 ## 3. Dữ liệu mẫu
 
-File `DATABASE/DATABASE.sql` và ảnh mẫu trong `src/` (Lead).
+File `DATABASE/DATABASE.sql` và ảnh mẫu trong `src/` (Lead). Chưa có thay đổi nào ở các mục này.
 
 | # | Vấn đề | Trang liên quan | Đề xuất |
 |---|---|---|---|
-| D1 | `about_us_html` mở đầu bằng `<h2>Về chúng tôi</h2>`, lặp tiêu đề trang. | `about.html` | Bỏ dòng này; nội dung bắt đầu từ phần đầu tiên. |
-| D2 | Tiêu đề banner đầu còn đuôi "(Moot Court Club)", dài 3 dòng trên desktop. | `home.html` | Đổi thành "Câu lạc bộ Phiên tòa Giả định". |
-| D3 | Ảnh trong `static/images/placeholders/` nền đậm (navy, đỏ), làm trang tối và đỏ. | `home.html`, các trang có ảnh | Thay bằng bản trung tính cùng tên trong `ui-prototype/images/` (đã có `article-*`, `achievement-*`, `banner-1`; chưa có `member-*`). |
+| D1 | `about_us_html` mở đầu bằng `<h2>Về chúng tôi</h2>`, lặp tiêu đề trang. | `public/about.html` | Bỏ dòng này; nội dung bắt đầu từ phần đầu tiên. |
+| D2 | Tiêu đề banner đầu và `club_name` còn đuôi "(Moot Court Club)"; tiêu đề banner dài 3 dòng trên desktop. | `public/home.html` | Đổi thành "Câu lạc bộ Phiên tòa Giả định". |
+| D3 | Ảnh trong `static/images/placeholders/` nền đậm (navy, đỏ), làm trang tối và đỏ. | `public/home.html`, các trang có ảnh | Thay bằng bản trung tính cùng tên trong `ui-prototype/images/` (đủ cả `article-*`, `achievement-*`, `banner-1`, `member-*`). |
 | D4 | `media_files` ghi `mime_type` là `image/png` cho các file `.svg`. | thư viện ảnh | Sửa thành `image/svg+xml` hoặc dùng ảnh mẫu đúng định dạng. |
-| D5 | Địa chỉ liên hệ còn `[Tên Trường Đại học]`. | footer, `contact.html` | Điền tên trường thật. |
+| D5 | Địa chỉ liên hệ còn `[Tên Trường Đại học]` (cả trong `footer.html`). | footer, `public/contact.html` | Điền tên trường thật. |
 
 ## 4. Cần thống nhất với Dev Public
 
+Tên class và thuộc tính trong cột "Đề xuất" là phần Pha B sẽ làm theo code trên `main`.
+
 | # | Vấn đề | Trang liên quan | Đề xuất |
 |---|---|---|---|
-| P1 | Trạng thái trống của trang chủ do template quyết định. | `home.html` (mẫu: `home-empty.html`) | Không có tin nổi bật: `<p class="empty-state">Hiện chưa có tin nổi bật.</p>`. Không có tin mới: `<p class="empty-state">Chưa có tin mới. Mời bạn quay lại sau.</p>` và ẩn link "Xem tất cả tin tức". |
-| P2 | Không có banner nào đang bật. | `home.html` | Hero chỉ còn khối chữ với tên CLB và giới thiệu ngắn; bỏ `.hero__media`, nút và hàng banner nhỏ. |
-| P3 | `about_us_html` rỗng. | `about.html` | Hiện `<p class="empty-state">Nội dung giới thiệu đang được cập nhật.</p>` trong `.prose`. |
-| P4 | Bài không có ảnh đại diện. | các trang có card | Luôn in `<div class="card__media">`, đặt `th:if` trên `<img>` bên trong. |
-| P5 | Card cần đủ dữ liệu. | `home.html`, `article_list.html` | `ArticleCardResponse` có: `title`, `slug`, `summary`, `thumbnailUrl`, `categoryName`, `publishedAt`, `viewCount`. |
-| P6 | "Tin mới nhất" có thể lặp bài đã ở "Tin nổi bật". | `home.html` | Loại bài nổi bật đang hiển thị khỏi danh sách mới nhất. |
-| P7 | Nút số trang cần vòng lặp Thymeleaf; cần thống nhất tên biến. | `article_list.html`, bình luận ở `article_detail.html` | `PageResponse<T>` dùng cùng tên trường như `AdminPageResponse`: `content`, `page` (từ 0), `totalPages`, `hasNext`, `hasPrevious`. Tên trong model: `articlePage`, `commentPage`. |
-| P8 | `header.html` và `footer.html` cả hai người đều sửa. Pha B thêm thẻ bọc, nút menu, icon, logo (Lead đã duyệt). | mọi trang public | Báo trước khi sửa và chốt thứ tự merge. |
-| P9 | Menu cần `aria-current="page"` đúng trang. | mọi trang public | Thống nhất một biến (ví dụ `activeMenu`) do controller hoặc advice đưa vào model. |
-| P10 | Footer cần thông tin CLB động. | footer mọi trang public | Chốt tên biến do `PortalLayoutModelAdvice` (Task 3.2) đưa vào, ví dụ `clubInfo`. |
-| P11 | Bộ lọc có đường dẫn riêng (`/danh-muc/{slug}`, `/the/{slug}`, `?keyword=`), trong khi Service hỗ trợ lọc kết hợp. | `article_list.html` (Task 3.3, 3.4) | Chốt cách ghép lọc trên URL; link phân trang phải giữ nguyên `keyword`, danh mục, thẻ. |
-| P12 | Khi đang lọc, trang hiện một câu tóm tắt ("Kết quả cho từ khóa …"); không có kết quả thì hiện thông báo kèm link về `/tin-tuc` (FR-02.03). | `article_list.html` | Controller đưa `keyword`, tên danh mục, tên thẻ vào model; in bằng `th:text`. |
-| P13 | Tên trường của form bình luận chưa chốt vì `CommentCreateRequest` chưa có. Giao diện dùng `authorName`, `authorEmail`, `content`; honeypot tên `website`. | `article_detail.html` (Task 5.1) | Dev Public dùng đúng các tên này hoặc báo tên khác trước Pha B. Honeypot có giá trị thì từ chối (`E205`). |
-| P14 | Nội dung bình luận giữ xuống dòng bằng CSS `white-space: pre-line`. | `article_detail.html` | In bằng `th:text` ngay trong thẻ `.comment__content`, không chèn xuống dòng hay thụt lề thừa trong template. |
-| P15 | Thông báo `S201`, `E204` hiển thị ở vùng flash trong header; lỗi từng trường nằm trong form. | `article_detail.html` | Dùng flash PRG có sẵn; lỗi trường in `<span class="field__error">` ngay sau ô nhập, form cần giữ lại dữ liệu đã nhập. |
-| P16 | Nút sao chép link dùng `data-copy-link`, `data-copy-success`, `data-copy-error` (không dùng `data-toast-message`); trang cần phần tử `.toast`. Trình duyệt chỉ cho sao chép trên HTTPS hoặc localhost. | `article_detail.html` | Thêm ba thuộc tính và `.toast` vào template; triển khai thật phải dùng HTTPS (Task 7.5). |
-| P17 | Link chia sẻ Facebook và `og:image` cần địa chỉ tuyệt đối của bài viết. | `article_detail.html` (Task 3.5) | Controller đưa URL đầy đủ của bài và ảnh vào model. |
-| P18 | Không có bài liên quan, không có thẻ hoặc không có ảnh bìa. | `article_detail.html` | Dùng `th:if` để ẩn cả khối "Bài liên quan", khối "Thẻ" và `.article-cover`. |
-| P19 | SRS mục 3.2.2 nhắc hiển thị tác giả, nhưng FR-02.04 và `ArticleDetailResponse` (Task 3.5) không có. Giao diện đang không hiện tác giả. | `article_detail.html` | Lead chốt; nếu hiện thì thêm trường tên tác giả vào DTO. |
-| P20 | Trang lỗi hiện ở mọi đường dẫn, kể cả đường dẫn nhiều cấp, nên CSS, JS, ảnh và link phải là đường dẫn từ gốc. | `error/404.html`, `error/500.html` (Task 6.1) | Dùng `th:href="@{/...}"`, `th:src="@{/...}"`, `th:action="@{/tin-tuc}"`. |
-| P21 | Trang 500 đang có footer với thông tin CLB. Nếu footer lấy dữ liệu từ CSDL và lỗi do CSDL, trang lỗi cũng hỏng theo. | `error/500.html` (Task 6.1) | Trang 500 dùng header và footer tĩnh, không gọi `PortalLayoutModelAdvice` hay truy vấn nào; không in chi tiết lỗi (QA-11). |
+| P1 | **[Một phần]** Template đã có câu cho trạng thái trống ("Hiện chưa có tin tức nổi bật.", "Hiện chưa có tin tức mới nhất."), khác bản tĩnh; link "Xem tất cả tin tức" luôn hiện. | `public/home.html` | Pha B thêm class `.empty-state` vào hai thẻ `<p>`. Chốt có ẩn link khi trống không (cần `th:if` mới). |
+| P2 | Không có banner thì trang chủ hiện "Hiện chưa có banner hiển thị." dưới mục "Tiêu điểm hoạt động"; tiêu đề trang là "Trang chủ". Bản tĩnh dùng hero chữ với tên CLB. | `public/home.html` | Chốt cách làm: hero chữ lấy `clubInfo.clubName`, `clubInfo.clubShortIntro`. |
+| P3 | **[Xong]** Template hiện "Thông tin giới thiệu đang được cập nhật." khi `aboutUsHtml` rỗng. | `public/about.html` | Pha B thêm class `.prose` cho thẻ chứa nội dung và `.empty-state` cho câu trống. |
+| P4 | **[Xong]** Ảnh đại diện đã có `th:if` trên `<img>`. | các trang có card | Pha B thêm thẻ bọc `.card__media` quanh `<img>`. |
+| P5 | **[Xong]** `ArticleCardResponse` có đủ `title`, `slug`, `summary`, `thumbnailUrl`, `categoryName`, `publishedAt`, `viewCount`, thêm `id`, `categorySlug`. | `public/home.html`, `public/article_list.html` | Không cần làm thêm. |
+| P6 | `getLatestArticles` không loại bài nổi bật, "Tin mới nhất" có thể lặp "Tin nổi bật". | `public/home.html` | Loại bài nổi bật đang hiển thị khỏi danh sách mới nhất. |
+| P7 | **[Một phần]** `PageResponse<T>` có `content`, `page` (từ 0), `currentPage` (từ 1), `totalPages`, `totalElements`, `hasNext`, `hasPrevious`. Model dùng `pageData` và `commentsPage`; URL đếm trang từ 1 (`page`, `commentPage`). Mới có trang trước, trang sau, chưa có số trang. | `public/article_list.html`, bình luận ở `public/article_detail.html` | Pha B dùng đúng các tên này. Muốn có nút số trang thì thống nhất vòng lặp với Dev Public; chưa có thì hiện "n / tổng". |
+| P8 | `header.html`, `footer.html`, `public_layout.html` chưa đổi từ khi dựng khung. Pha B sẽ thêm thẻ bọc, nút menu, icon, logo (Lead đã duyệt). | mọi trang public | Báo trước khi sửa và chốt thứ tự merge. |
+| P9 | Menu cần `aria-current="page"` đúng trang; chưa có biến nào cho việc này. | mọi trang public | Thống nhất một biến (ví dụ `activeMenu`) do controller hoặc advice đưa vào model. |
+| P10 | **[Xong]** `PortalLayoutModelAdvice` đưa `clubInfo` vào model. Footer chưa dùng; trang lỗi và view từ trình xử lý lỗi có thể không có biến này. | footer mọi trang public | Pha B in thông tin từ `clubInfo` và luôn xử lý trường hợp `null`. |
+| P11 | **[Xong]** Lọc theo `/danh-muc/{slug}`, `/the/{slug}`, thêm `?keyword=`; link phân trang giữ `keyword` qua `baseUrl`. | `public/article_list.html` | Không cần làm thêm. |
+| P12 | **[Một phần]** Model có `keyword`, `currentCategory`, `currentTag`. Template chưa có câu tóm tắt "Kết quả cho từ khóa …"; thông báo không có kết quả chưa kèm link về `/tin-tuc` (link "Tất cả bài viết" nằm ở form tìm kiếm). | `public/article_list.html` | Chốt ai thêm câu tóm tắt (cần `th:text`) và link. |
+| P13 | **[Xong]** Form bình luận dùng `authorName`, `authorEmail`, `content`; honeypot tên **`honeypot`**, có giá trị thì trả `E205`. | `public/article_detail.html` | Pha B giữ `th:field` của template; bản tĩnh đang dùng tên `website`, không chép sang. |
+| P14 | **[Xong]** Nội dung bình luận in bằng `th:text` ngay trong thẻ `<p>`. | `public/article_detail.html` | Pha B thêm class `.comment__content`, không chèn xuống dòng hay thụt lề thừa trong thẻ. |
+| P15 | **[Một phần]** Lỗi từng trường đã có (`commentFieldErrors`, `.field-error`, `.is-invalid`), form giữ dữ liệu. Nhưng `SUCCESS_MESSAGE`, `ERROR_MESSAGE` được in ở cả `header.html` và khu bình luận nên hiện hai lần (suy từ template, chưa chạy thử). | `public/article_detail.html`, `fragments/header.html` | Dev Public chốt giữ một chỗ. Pha B viết kiểu cho `.field-error`, `.is-invalid`; bản tĩnh đang dùng `.field__error`. |
+| P16 | **[Xong]** Nút sao chép dùng `.js-copy-btn`, `data-copy-text`, `data-msg-copied`, `data-msg-copy-error`, thông báo ở `.copy-feedback`; có cách dự phòng khi không có HTTPS. | `public/article_detail.html` | Pha B dùng bộ tên này, bỏ `data-copy-link`, `data-copy-success`, `data-copy-error` của bản tĩnh; không cần `.toast` cho nút này. |
+| P17 | **[Xong]** Controller đưa `currentUrl` và `ogImage` dạng địa chỉ tuyệt đối vào model. | `public/article_detail.html` | Khi triển khai sau proxy, kiểm lại hai địa chỉ này (Task 7.5). |
+| P18 | **[Xong]** Bài liên quan, thẻ, ảnh bìa đều có `th:if`. | `public/article_detail.html` | Không cần làm thêm. |
+| P19 | SRS mục 3.2.2 nhắc hiển thị tác giả, nhưng FR-02.04 không có. `ArticleDetailResponse` trên `main` không có tác giả, khớp giao diện. | `public/article_detail.html` | Lead xác nhận không hiện tác giả. |
+| P20 | **[Xong]** Trang lỗi dùng `th:href="@{/...}"` cho CSS và link. | `error/404.html`, `error/500.html` | Pha B giữ đường dẫn dạng này khi thêm ảnh, JS. |
+| P21 | **[Xong]** Trang lỗi đứng riêng, không dùng header, footer hay truy vấn CSDL; thông báo lấy từ file messages, không in chi tiết kỹ thuật. | `error/404.html`, `error/500.html` | Bản tĩnh có header và footer: nếu đưa vào ở Pha B thì viết thẳng vào trang lỗi, không nhúng fragment cần dữ liệu. |
+| P22 | `static/js/main.js` trên `main` và `ui-prototype/js/main.js` cùng dùng cờ `window.__appInitialized`. Bản `main` có `window.MootCourtClient`, hộp xác nhận, chống bấm đúp, nút sao chép, kiểm tra ảnh mà trang admin đang dùng. `global.css` có `.is-hidden`, `.is-invalid`, `.field-error`, `.required-mark`, `.honeypot-field`. | `static/js/`, `static/css/` | Pha B gộp phần của bản tĩnh vào `main.js` hiện có, không chép đè; giữ nguyên các class trên. |
 
 ## 5. Tài liệu và Git (Lead)
 
 | # | Vấn đề | Trang liên quan | Đề xuất |
 |---|---|---|---|
 | L1 | **[Xong]** Push `feat/ui-prototype` bị từ chối (403) với tài khoản `duongduong4192-tech`. | Git | Đã được cấp quyền và push ngày 29/11. |
-| L2 | `Rule.md` và `TeamPlan.md` chưa ghi các quyết định ngày 29/11 (được commit `ui-prototype/`, bỏ qua `CONTRIBUTING.md`, phạm vi sửa template ở Pha B). | `.agent/` | Cập nhật hai file để cả nhóm cùng theo. |
+| L2 | `Rule.md` và `TeamPlan.md` chưa ghi các quyết định ngày 29/11 (được commit `ui-prototype/`, bỏ qua `CONTRIBUTING.md`, phạm vi sửa template ở Pha B). `CONTRIBUTING.md` mới chỉ cho phép ảnh mẫu trong `ui-prototype/`. | `.agent/` | Cập nhật hai file để cả nhóm cùng theo. |
 | L3 | `Rule.md` còn nhắc một lớp `Constants`, code dùng `CommonConstants`, `AdminConstants`, `PortalConstants`. | `.agent/Rule.md` | Sửa cho khớp code. |
 | L4 | SRS (EI-01) gọi mục menu là "Giới thiệu", template đang dùng "Về chúng tôi". | menu public | Chốt một tên; giao diện hiện dùng "Về chúng tôi". |
-| L5 | `TeamPlan.md` không quy định định dạng commit. | Git | Ghi rõ; nhánh UI đang dùng `type(scope): mô tả`. |
+| L5 | `TeamPlan.md` không quy định định dạng commit (`CONTRIBUTING.md` có, nhưng đang được bỏ qua). | Git | Ghi rõ trong `TeamPlan.md`; nhánh UI đang dùng `type(scope): mô tả`. |
+| L6 | **[Một phần]** `repomix-output.xml` đã gỡ và thêm vào `.gitignore`. Còn `cmd.txt`, `before startup.txt` và thư mục `.md/` trên `main`, ngoài danh sách được commit trong `Rule.md`. | Git | Chuyển hoặc xóa, hoặc bổ sung vào danh sách trong `Rule.md`. |
+| L7 | Thông báo validate viết cứng trong 9 request DTO (8 trong `dto/admin/`, thêm `CommentCreateRequest`), trái `Rule.md` (mã thông báo tập trung). | `dto/admin/`, `dto/portal/` | Chuyển sang mã trong các lớp hằng số và nội dung trong file messages. |
