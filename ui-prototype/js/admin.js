@@ -162,6 +162,10 @@
         });
         /* Dong bang nut Huy, phim Esc hoac bam nen mo: bo yeu cau va tra focus */
         dialog.addEventListener("close", function () {
+            /* Su kien close den tre: neu hop da mo lai cho lan hoi moi thi khong duoc xoa yeu cau moi */
+            if (dialog.open) {
+                return;
+            }
             if (pendingRequest && pendingRequest.submitter) {
                 pendingRequest.submitter.focus();
             }

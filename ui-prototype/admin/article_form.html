@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh sửa bài viết | CMS Moot Court Club</title>
+    <link rel="icon" href="../images/logo-mark.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components/buttons.css">
+    <link rel="stylesheet" href="../css/components/forms.css">
+    <link rel="stylesheet" href="../css/components/empty-state.css">
+    <link rel="stylesheet" href="../css/components/feedback.css">
+    <link rel="stylesheet" href="../css/components/modal.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="stylesheet" href="../css/components/admin-shell.css">
+    <link rel="stylesheet" href="../css/components/confirm-dialog.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+    <link rel="stylesheet" href="../css/components/editor.css">
+    <link rel="stylesheet" href="../css/components/media-picker.css">
+</head>
+<body class="admin" data-prototype-submit="Bản tĩnh: biểu mẫu đã sẵn sàng gửi nhưng không có máy chủ.">
+<a class="skip-link" href="#admin-main">Bỏ qua đến nội dung chính</a>
+
+<header class="admin-header">
+    <div class="admin-topbar">
+        <a class="brand" href="dashboard.html">
+            <img src="../images/logo-mark.svg" alt="" width="40" height="40">
+            <span class="brand__name">CMS Moot Court Club</span>
+        </a>
+        <button type="button" class="site-header__toggle admin-header__toggle" aria-label="Menu" aria-expanded="false" aria-controls="admin-menu">
+            <span class="site-header__icon" aria-hidden="true"></span>
+        </button>
+    </div>
+    <nav class="admin-nav" id="admin-menu" aria-label="Điều hướng quản trị CMS">
+        <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="article_list.html" aria-current="page">Bài viết</a></li>
+            <li><a href="admin_layout.html">Danh mục</a></li>
+            <li><a href="admin_layout.html">Thẻ</a></li>
+            <li><a href="admin_layout.html">Thư viện ảnh</a></li>
+            <li><a href="admin_layout.html">Bình luận</a></li>
+            <li><a href="admin_layout.html">Banner</a></li>
+            <li><a href="admin_layout.html">Ban chủ nhiệm</a></li>
+            <li><a href="admin_layout.html">Thành tựu</a></li>
+            <li><a href="admin_layout.html">Cài đặt CLB</a></li>
+            <li class="admin-nav__separated"><a href="admin_layout.html">Đổi mật khẩu</a></li>
+            <li><a href="../home.html" target="_blank" rel="noopener noreferrer">Xem trang công khai</a></li>
+            <li>
+                <form action="/admin/logout" method="post" data-confirm="Bạn có chắc chắn muốn đăng xuất khỏi hệ thống quản trị?">
+                    <button type="submit">Đăng xuất</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+    <div class="admin-flash">
+        <p class="confirm-notice">Nút xóa đang bị khóa vì trang chưa tải được JavaScript. Hãy bật JavaScript rồi tải lại trang.</p>
+    </div>
+</header>
+
+<main class="admin-main" id="admin-main">
+    <section class="admin-page">
+        <div class="admin-page__header">
+            <h1 class="page-title">Chỉnh sửa bài viết</h1>
+        </div>
+
+        <p><a class="link-more" href="article_list.html">Quay lại danh sách bài viết</a></p>
+
+        <p>Các trường có dấu <span class="required-mark" aria-hidden="true">*</span> là bắt buộc.</p>
+
+        <form id="article-form" class="form editor-form" action="/admin/articles/10/edit" method="post" data-confirm="Bạn có chắc chắn muốn cập nhật bài viết này?" data-submit-state novalidate>
+            <input type="hidden" name="id" value="10">
+
+            <div id="article-form-error-summary" class="form-error-summary is-hidden" role="alert" data-msg-summary="Vui lòng điền đầy đủ các trường bắt buộc được đánh dấu (*)."></div>
+
+            <div class="field">
+                <label class="field__label" for="article-title">Tiêu đề <span class="required-mark" aria-hidden="true">*</span></label>
+                <input class="field__control" id="article-title" type="text" name="title" value="Tổng quan kỹ năng chuẩn bị hồ sơ tranh tụng Moot Court 2026" aria-invalid="false" aria-describedby="article-title-error" required maxlength="255">
+                <p id="article-title-error" class="field-error is-hidden" role="alert" data-field-error="title"></p>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="article-slug">Đường dẫn (Slug - để trống sẽ tự sinh từ tiêu đề)</label>
+                <input class="field__control" id="article-slug" type="text" name="slug" value="tong-quan-ky-nang-chuan-bi-ho-so-tranh-tung-moot-court-2026" aria-invalid="false" aria-describedby="article-slug-error" maxlength="255">
+                <p id="article-slug-error" class="field-error is-hidden" role="alert" data-field-error="slug"></p>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="article-category">Danh mục <span class="required-mark" aria-hidden="true">*</span></label>
+                <select class="field__control" id="article-category" name="categoryId" aria-invalid="false" aria-describedby="article-category-error" required>
+                        <option value="">-- Chọn danh mục --</option>
+                        <option value="1">Phân tích án lệ &amp; Pháp lý</option>
+                        <option value="2" selected>Kỹ năng Tranh tụng</option>
+                        <option value="3">Hoạt động Câu lạc bộ</option>
+                </select>
+                <p id="article-category-error" class="field-error is-hidden" role="alert" data-field-error="categoryId"></p>
+            </div>
+
+            <fieldset class="field-group">
+                <legend>Thẻ (Tags)</legend>
+                <div class="check-grid">
+                    <div>
+                        <label class="check" for="tag-1">
+                            <input id="tag-1" type="checkbox" name="tagIds" value="1" checked>
+                            <span>Moot Court</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="check" for="tag-2">
+                            <input id="tag-2" type="checkbox" name="tagIds" value="2" checked>
+                            <span>Tranh tụng</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="check" for="tag-3">
+                            <input id="tag-3" type="checkbox" name="tagIds" value="3">
+                            <span>Pháp luật Dân sự</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="check" for="tag-4">
+                            <input id="tag-4" type="checkbox" name="tagIds" value="4">
+                            <span>Hội thảo</span>
+                        </label>
+                    </div>
+                </div>
+                <p id="article-tags-error" class="field-error is-hidden" role="alert" data-field-error="tagIds"></p>
+            </fieldset>
+
+            <div class="field">
+                <label class="field__label" for="article-summary">Tóm tắt ngắn</label>
+                <textarea class="field__control" id="article-summary" name="summary" aria-describedby="article-summary-error" rows="3" maxlength="500">Hướng dẫn tiếp cận đề thi giả định, bóc tách sự kiện pháp lý và xây dựng lập luận chặt chẽ.</textarea>
+                <p id="article-summary-error" class="field-error is-hidden" role="alert" data-field-error="summary"></p>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="article-thumbnail-url">Ảnh đại diện (URL)</label>
+                <div class="input-action">
+                    <input class="field__control" id="article-thumbnail-url" type="text" name="thumbnailUrl" value="../images/article-1.svg" aria-invalid="false" aria-describedby="article-thumbnail-error" maxlength="500">
+                    <button type="button" class="btn btn--secondary" id="open-media-for-thumbnail" data-media-target="thumbnail">Chọn / Tải ảnh đại diện</button>
+                </div>
+                <p id="article-thumbnail-error" class="field-error is-hidden" role="alert" data-field-error="thumbnailUrl"></p>
+                <div class="thumbnail-box">
+                    <img id="thumbnail-preview" src="../images/article-1.svg" alt="Xem trước ảnh đại diện" width="320" height="180">
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="field__label" id="article-content-label" for="article-content-input">Nội dung bài viết <span class="required-mark" aria-hidden="true">*</span></label>
+                <div>
+                    <button type="button" class="btn btn--secondary btn--compact" id="open-media-for-editor" data-media-target="editor">Chèn ảnh từ thư viện</button>
+                </div>
+                <div class="editor">
+                    <div id="quill-editor" data-placeholder="Nhập nội dung bài viết tại đây..." data-labelledby="article-content-label" data-label-header="Kiểu đoạn văn" data-label-align="Canh lề" data-label-bold="In đậm" data-label-italic="In nghiêng" data-label-underline="Gạch chân" data-label-strike="Gạch ngang chữ" data-label-quote="Trích dẫn" data-label-code="Khối mã" data-label-ordered="Danh sách đánh số" data-label-bullet="Danh sách chấm" data-label-outdent="Giảm thụt lề" data-label-indent="Tăng thụt lề" data-label-link="Chèn liên kết" data-label-image="Chèn ảnh" data-label-clean="Xóa định dạng"></div>
+                </div>
+                <textarea id="article-content-input" name="content" class="sr-only" aria-hidden="true" tabindex="-1">&lt;p&gt;Trong các cuộc thi Phiên tòa Giả định, việc đọc hiểu và hệ thống hóa dữ kiện vụ án là bước nền tảng quyết định chất lượng bản lập luận.&lt;/p&gt;&lt;h2&gt;Đọc đề và lập bảng sự kiện&lt;/h2&gt;&lt;p&gt;Hãy đọc đề ít nhất hai lần. Lần đầu để nắm câu chuyện, lần sau để đánh dấu mốc thời gian, chủ thể và những chi tiết còn tranh cãi.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Ghi sự kiện theo trình tự thời gian.&lt;/li&gt;&lt;li&gt;Tách sự kiện đã được thừa nhận khỏi sự kiện đang tranh chấp.&lt;/li&gt;&lt;/ul&gt;&lt;blockquote&gt;Một vấn đề được đặt đúng đã đi được nửa đường tới một lập luận chặt chẽ.&lt;/blockquote&gt;</textarea>
+                <p id="article-content-error" class="field-error is-hidden" role="alert" data-field-error="content"></p>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="article-status">Trạng thái <span class="required-mark" aria-hidden="true">*</span></label>
+                <select class="field__control" id="article-status" name="status" aria-describedby="article-status-error" required>
+                        <option value="DRAFT">Bản nháp</option>
+                        <option value="PUBLISHED" selected>Đã xuất bản</option>
+                        <option value="HIDDEN">Đã ẩn</option>
+                </select>
+                <p id="article-status-error" class="field-error is-hidden" role="alert" data-field-error="status"></p>
+            </div>
+
+            <div>
+                <label class="check" for="article-featured">
+                    <input id="article-featured" type="checkbox" name="isFeatured" value="true" checked>
+                    Đánh dấu Tin nổi bật (hiển thị tại Trang chủ)
+                </label>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="article-meta-description">Mô tả SEO (Meta Description)</label>
+                <textarea class="field__control" id="article-meta-description" name="metaDescription" aria-describedby="article-meta-error" rows="2" maxlength="300">Cách đọc đề, lập bảng sự kiện và xây dựng lập luận cho cuộc thi Phiên tòa Giả định.</textarea>
+                <p id="article-meta-error" class="field-error is-hidden" role="alert" data-field-error="metaDescription"></p>
+            </div>
+
+            <div class="btn-row editor-form__submit">
+                <button type="submit" class="btn btn--primary" data-loading-text="Đang lưu…">Cập nhật bài viết</button>
+                <a class="btn btn--secondary" href="article_list.html">Hủy</a>
+            </div>
+        </form>
+
+        <dialog class="modal media-picker" id="media-picker-dialog" aria-labelledby="media-picker-title"
+                data-api-list-url="/api/admin/media"
+                data-api-upload-url="/api/admin/media/upload"
+                data-subfolder="articles"
+                data-msg-loading="Đang tải thư viện ảnh..."
+                data-msg-empty="Thư viện hiện chưa có ảnh nào."
+                data-msg-load-error="Không thể tải danh sách ảnh. Vui lòng thử lại."
+                data-msg-upload-error="Không thể tải ảnh lên. Vui lòng kiểm tra định dạng và dung lượng (<= 5MB)."
+                data-msg-no-file="Vui lòng chọn một tệp ảnh để tải lên."
+                data-msg-uploading="Đang tải ảnh lên..."
+                data-msg-select-btn="Chọn ảnh này"
+                data-msg-page-prefix="Trang">
+            <div class="modal__header">
+                <h2 class="modal__title" id="media-picker-title">Thư viện ảnh</h2>
+            </div>
+            <div class="modal__body">
+                <section class="media-picker__upload" aria-label="Tải nhanh ảnh mới">
+                    <h3>Tải nhanh ảnh mới</h3>
+                    <input class="field__control" id="modal-media-file" type="file" accept=".jpg,.jpeg,.png,.webp" aria-label="Chọn tệp ảnh" aria-describedby="modal-media-status">
+                    <button type="button" class="btn btn--primary" id="modal-media-upload-btn">Tải lên và sử dụng</button>
+                </section>
+                <p class="media-picker__status" id="modal-media-status" role="status"></p>
+                <div class="media-grid" id="modal-media-grid"></div>
+                <nav class="media-picker__pager" aria-label="Phân trang thư viện ảnh">
+                    <button type="button" class="btn btn--secondary btn--compact" id="modal-media-prev">Trang trước</button>
+                    <span id="modal-media-page-info"></span>
+                    <button type="button" class="btn btn--secondary btn--compact" id="modal-media-next">Trang sau</button>
+                </nav>
+            </div>
+            <div class="modal__footer btn-row">
+                <button type="button" class="btn btn--secondary" id="modal-media-close">Đóng</button>
+            </div>
+        </dialog>
+
+        <template id="media-demo-items">
+            <img src="../images/article-1.svg" alt="phien-toa-dien-an-thang-11.svg">
+            <img src="../images/article-2.svg" alt="tap-huan-viet-ban-bien-ho.svg">
+            <img src="../images/article-3.svg" alt="toa-dam-an-le.svg">
+            <img src="../images/banner-1.svg" alt="banner-cuoc-thi-mo-rong-2026.svg">
+            <img src="../images/achievement-1.svg" alt="giai-nhi-moot-court-toan-quoc.svg">
+            <img src="../images/achievement-2.svg" alt="giai-luan-cu-xuat-sac.svg">
+            <img src="../images/member-1.svg" alt="chan-dung-chu-nhiem.svg">
+            <img src="../images/member-2.svg" alt="anhchandungthanhvienbanchuyenmonnhiemky20252026ban-goc-chua-doi-ten.svg">
+        </template>
+    </section>
+</main>
+
+<dialog class="modal confirm-dialog" id="confirm-dialog" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal__header">
+        <h2 class="modal__title" id="confirm-title">Xác nhận thao tác</h2>
+    </div>
+    <div class="modal__body">
+        <p class="confirm-dialog__message" id="confirm-message" data-confirm-message></p>
+    </div>
+    <div class="modal__footer btn-row">
+        <button type="button" class="btn btn--secondary" data-confirm-cancel autofocus>Hủy</button>
+        <button type="button" class="btn btn--primary" data-confirm-accept data-default-label="Đồng ý">Đồng ý</button>
+    </div>
+</dialog>
+
+<div class="toast" data-toast-duration="5000">
+    <p class="toast__message" role="status"></p>
+    <button type="button" class="toast__close" aria-label="Đóng thông báo"><span aria-hidden="true">×</span></button>
+</div>
+
+<script src="../js/admin.js"></script>
+<script src="../js/main.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script src="../js/admin-prototype.js"></script>
+</body>
+</html>
