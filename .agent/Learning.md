@@ -554,5 +554,32 @@ Khi deploy
   - Quét toàn bộ `static/js/*.js`: **0** ký tự non-ASCII / tiếng Việt hardcode.
   - Chạy sạch toàn bộ suite `.\mvnw.cmd -B clean test "-Dtest=!MootCourtClubApplicationTests"`: **39 lớp / 227/227 test case pass 100%** (`BUILD SUCCESS`).
 
+### 2026-12-01 — [UI] Pha A lượt 2: 5 màn hình quản trị `ui-prototype/admin/`
+- **Thay đổi thực hiện:**
+  - Trước đó đã merge `origin/main` (`71bc2bf`) vào `feat/ui-prototype` và đồng bộ `NOTES-PHA-B.md` với code trên `main`.
+  - Tạo `admin/admin_layout.html`, `login.html`, `dashboard.html`, `article_list.html`, `article_form.html`; tên trường, `id`, action và chữ theo template trong `templates/admin/`.
+  - Component mới trong `css/components/`: `admin-shell`, `confirm-dialog`, `auth`, `stat-card`, `data-table`, `toolbar`, `editor`, `media-picker`.
+  - Sửa phần dùng chung: `buttons.css` (`.btn--danger`, `.btn--compact`), `forms.css` (`.field-error`, `.is-invalid`, `.is-hidden`, `.required-mark`, `.form-error-summary`, `.check`).
+  - `js/admin.js` (menu thu gọn, hộp xác nhận) chuyển được sang Pha B; `js/admin-prototype.js` (chặn gửi form, dựng Quill và modal ảnh) chỉ dùng cho bản tĩnh.
+  - Bổ sung mục "Khu vực quản trị" (A1–A10) trong `NOTES-PHA-B.md`.
+- **Quyết định đã chốt:** hộp xác nhận tự dựng bằng `<dialog>`, dự phòng bằng `confirm` của trình duyệt, tuyệt đối không xóa khi chưa hỏi; bảng trên khung hẹp xếp thành thẻ; nhãn trạng thái tô màu (chờ đồng ý `th:classappend`); giữ chữ và cột theo template, đề xuất đổi để Lead quyết; chỉ làm 5 màn hình, component đủ dùng cho các trang admin còn lại.
+- **Chuẩn bị Pha B:**
+  - Gộp `admin.js` vào `main.js` hiện có, không chép đè; thay phần gọi `window.confirm` (P22, A8). Bản tĩnh tải `admin.js` trước `main.js` để hỏi xác nhận chạy trước trạng thái đang gửi.
+  - Nút xóa cần `disabled data-needs-confirm`; layout cần `<dialog id="confirm-dialog">` và dòng `.confirm-notice`. "Xuất bản", "Ẩn", "Chuyển nháp", "Đăng xuất" chưa bị khóa khi không có JavaScript (chờ Lead).
+  - Bảng cần `.data-table-wrap`, `data-label` cho từng `<td>` và `role` cho bảng, nhóm hàng, hàng, ô.
+  - Danh sách bài viết khi đủ rộng đặt hàng nút dưới từng bài (`.data-table--actions-below`).
+  - Lưới ảnh trong modal được tạo bằng JS, không có class: CSS bám theo `article > img, p, button` (A7).
+  - Các trang admin tĩnh được ghép từ khung `admin_layout.html` bằng script trong `_refs/tools/` (không commit): sửa khung thì phải sửa cả các trang còn lại.
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Khi JavaScript không chạy thì `confirm` cũng không chạy → khóa nút xóa sẵn trong HTML, chỉ mở sau khi đã gắn xong hộp xác nhận.
+  - Gọi `requestSubmit` ngay trong sự kiện `submit` bị trình duyệt bỏ qua (đường dự phòng khi `showModal` lỗi) → hoãn bằng `setTimeout`.
+  - `confirm` ném lỗi thì form vẫn gửi → đặt `preventDefault` trong `finally` khi chưa được đồng ý.
+  - Sự kiện `close` của lần hủy trước đến muộn (tab chưa vẽ khung hình) làm mất yêu cầu mới, nút đồng ý vô tác dụng → bỏ qua khi `dialog.open`.
+  - `th:class` ghi đè toàn bộ class (`#thumbnail-preview`) → viết kiểu qua thẻ bọc.
+  - Quy tắc chung `p { max-width }` làm `.btn-row` và đoạn văn trong Quill bị bó hẹp → đặt `max-width: none`.
+  - Bảng 9 cột với nút xếp chồng làm dòng quá cao → đưa ô thao tác xuống hàng riêng.
+  - Playwright treo khi tab nằm nền (không có khung hình), ảnh chụp modal bị mờ → gọi `page.bringToFront()` và đặt thời gian chờ mặc định.
+- **Kiểm tra:** Playwright (Chromium, server tĩnh cục bộ) ở 375/768/1280 cho 5 trang chính và 8 bản phụ: tràn ngang, chữ ≥ 16px, vùng bấm ≥ 44px, tương phản, lỗi console, CSS/JS inline đạt, trừ bản dữ liệu xấu của trang soạn bài (ảnh hỏng cố ý, hai thẻ `h1` do nội dung bài). Hộp xác nhận đã thử Hủy, Esc, bấm nền, Enter, đồng ý, ba đường dự phòng, tắt JavaScript và chặn `admin.js` (không có yêu cầu POST). 11 trang public kiểm lại, chỉ báo nhầm ô honeypot ẩn. Người dùng xác nhận kết quả ổn. Chưa thử điện thoại thật, trình duyệt khác, trình đọc màn hình, backend và mở bằng `file://`.
+
 
 
