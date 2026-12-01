@@ -4,7 +4,8 @@
  * Xóa file này khi làm xong header, Task 7.2 và Task 7.3. Cần variables.css đứng trước.
  */
 
+/* Thẳng mép trái với .container, kể cả trên màn hình rộng */
 body > header:not(.site-header),
 body > main:not(:has(.container)) {
-    padding-inline: var(--gutter);
+    padding-inline: max(var(--gutter), calc((100% - var(--container-max)) / 2));
 }

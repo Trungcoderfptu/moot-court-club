@@ -16,14 +16,46 @@
     <meta property="og:image"
           th:if="${!#strings.isEmpty(ogImage)}"
           th:content="${ogImage}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap">
     <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/variables.css}">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/components/buttons.css}">
+    <link rel="stylesheet" th:href="@{/css/components/forms.css}">
+    <link rel="stylesheet" th:href="@{/css/components/badges.css}">
+    <link rel="stylesheet" th:href="@{/css/components/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/components/hero.css}">
+    <link rel="stylesheet" th:href="@{/css/components/empty-state.css}">
+    <link rel="stylesheet" th:href="@{/css/components/pagination.css}">
+    <link rel="stylesheet" th:href="@{/css/components/prose.css}">
+    <link rel="stylesheet" th:href="@{/css/components/breadcrumb.css}">
+    <link rel="stylesheet" th:href="@{/css/components/article.css}">
+    <link rel="stylesheet" th:href="@{/css/components/comments.css}">
+    <link rel="stylesheet" th:href="@{/css/components/person.css}">
+    <link rel="stylesheet" th:href="@{/css/components/timeline.css}">
+    <link rel="stylesheet" th:href="@{/css/components/contact.css}">
+    <link rel="stylesheet" th:href="@{/css/components/feedback.css}">
+    <link rel="stylesheet" th:href="@{/css/components/modal.css}">
+    <link rel="stylesheet" th:href="@{/css/components/header.css}">
+    <link rel="stylesheet" th:href="@{/css/components/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/transition.css}">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
 <div th:replace="~{fragments/header :: siteHeader}"></div>
 
 <main id="main-content" th:insert="${content}"></main>
 
 <div th:replace="~{fragments/footer :: siteFooter}"></div>
+
+<div class="toast" data-toast-duration="5000">
+    <p class="toast__message" role="status"></p>
+    <button type="button" class="toast__close" aria-label="Đóng thông báo"><span aria-hidden="true">×</span></button>
+</div>
 
 <script th:src="@{/js/main.js}"></script>
 </body>
