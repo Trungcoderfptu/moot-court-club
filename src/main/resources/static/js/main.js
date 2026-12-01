@@ -3,6 +3,11 @@
     var DEFAULT_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
     var ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
     var ALLOWED_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+    var PUBLIC_DESKTOP_QUERY = "(min-width: 75em)";
+    var ADMIN_DESKTOP_QUERY = "(min-width: 64em)";
+    var DEFAULT_TOAST_DURATION = 5000;
+    var confirmApproved = false;
+    var pendingRequest = null;
 
     function parsePositiveInt(rawValue, fallback) {
         var parsed = Number(rawValue);
@@ -208,27 +213,14 @@
         }, 0);
     }
 
+    /* Thu tu bao ve: <dialog> -> window.confirm -> nut co data-needs-confirm bi khoa san khi script khong chay */
     function bindConfirmAndSubmitGuard() {
+        var dialog = document.getElementById("confirm-dialog");
+        if (canUseDialog(dialog)) {
+            bindConfirmDialog(dialog);
+        }
         document.addEventListener("submit", function (event) {
-            if (event.defaultPrevented) {
-                return;
-            }
-            var form = event.target;
-            if (!form || typeof form.getAttribute !== "function") {
-                return;
-            }
-            var submitter = event.submitter;
-            var confirmMessage = (submitter && typeof submitter.getAttribute === "function"
-                ? submitter.getAttribute("data-confirm")
-                : null) || form.getAttribute("data-confirm");
-            if (confirmMessage && !window.confirm(confirmMessage)) {
-                event.preventDefault();
-                return;
-            }
-            var method = (form.getAttribute("method") || "get").toLowerCase();
-            if (method === "post") {
-                lockSubmitterTemporarily(submitter);
-            }
+            guardSubmit(event, dialog);
         });
 
         window.addEventListener("pageshow", function () {
@@ -237,6 +229,178 @@
                 btn.disabled = false;
                 btn.removeAttribute("data-submit-locked");
             });
+        });
+        unlockGuardedButtons();
+    }
+
+    function guardSubmit(event, dialog) {
+        if (event.defaultPrevented) {
+            return;
+        }
+        var form = event.target;
+        if (!form || typeof form.getAttribute !== "function") {
+            return;
+        }
+        /* Lan gui da duoc dong y trong hop thoai: khong hoi lai nhung van khoa nut */
+        if (!confirmApproved && !mayProceed(event, dialog)) {
+            return;
+        }
+        var method = (form.getAttribute("method") || "get").toLowerCase();
+        if (method === "post") {
+            lockSubmitterTemporarily(event.submitter);
+        }
+    }
+
+    function readConfirmMessage(form, submitter) {
+        var fromButton = submitter && typeof submitter.getAttribute === "function"
+            ? submitter.getAttribute("data-confirm")
+            : null;
+        return fromButton || form.getAttribute("data-confirm");
+    }
+
+    /* Tra ve true khi duoc gui ngay; false khi da chan hoac dang cho nguoi dung tra loi */
+    function mayProceed(event, dialog) {
+        var message = readConfirmMessage(event.target, event.submitter);
+        if (!message) {
+            return true;
+        }
+        if (!canUseDialog(dialog)) {
+            return askBrowser(event, message);
+        }
+        /* Chan truoc, chi gui lai khi nguoi dung dong y: co loi giua chung thi van khong gui */
+        event.preventDefault();
+        openConfirm(dialog, { form: event.target, submitter: event.submitter, message: message });
+        return false;
+    }
+
+    /* Chi cho gui khi confirm tra ve true; confirm loi thi cung chan */
+    function askBrowser(event, message) {
+        var agreed = false;
+        try {
+            agreed = window.confirm(message) === true;
+        } finally {
+            if (!agreed) {
+                event.preventDefault();
+            }
+        }
+        return agreed;
+    }
+
+    /* ---------- Hop xac nhan <dialog id="confirm-dialog"> ---------- */
+
+    function canUseDialog(dialog) {
+        return Boolean(dialog
+            && typeof dialog.showModal === "function"
+            && typeof HTMLFormElement.prototype.requestSubmit === "function"
+            && dialog.querySelector("[data-confirm-message]")
+            && dialog.querySelector("[data-confirm-accept]")
+            && dialog.querySelector("[data-confirm-cancel]"));
+    }
+
+    function openConfirm(dialog, request) {
+        try {
+            fillConfirm(dialog, request);
+            pendingRequest = request;
+            dialog.showModal();
+        } catch (error) {
+            pendingRequest = null;
+            /* Doi su kien submit hien tai ket thuc, neu khong trinh duyet bo qua requestSubmit */
+            window.setTimeout(function () {
+                if (window.confirm(request.message)) {
+                    submitApproved(request);
+                }
+            }, 0);
+        }
+    }
+
+    /* Nut dong y mang dung chu cua nut vua bam (Xoa, Xuat ban, Dang xuat...) */
+    function fillConfirm(dialog, request) {
+        dialog.querySelector("[data-confirm-message]").textContent = request.message;
+        var accept = dialog.querySelector("[data-confirm-accept]");
+        var label = request.submitter ? request.submitter.textContent.trim() : "";
+        accept.textContent = label || accept.getAttribute("data-default-label");
+    }
+
+    function bindConfirmDialog(dialog) {
+        dialog.querySelector("[data-confirm-accept]").addEventListener("click", function () {
+            var request = pendingRequest;
+            pendingRequest = null;
+            dialog.close();
+            if (request) {
+                submitApproved(request);
+            }
+        });
+        dialog.querySelector("[data-confirm-cancel]").addEventListener("click", function () {
+            dialog.close();
+        });
+        /* Dong bang nut Huy, phim Esc hoac bam nen mo: bo yeu cau va tra focus */
+        dialog.addEventListener("close", function () {
+            /* Su kien close den tre: neu hop da mo lai cho lan hoi moi thi khong duoc xoa yeu cau moi */
+            if (dialog.open) {
+                return;
+            }
+            if (pendingRequest && pendingRequest.submitter) {
+                pendingRequest.submitter.focus();
+            }
+            pendingRequest = null;
+        });
+    }
+
+    /* requestSubmit phat su kien submit ngay lap tuc, nen co chi mo trong dung lan gui nay */
+    function submitApproved(request) {
+        confirmApproved = true;
+        try {
+            if (request.submitter) {
+                request.form.requestSubmit(request.submitter);
+            } else {
+                request.form.requestSubmit();
+            }
+        } finally {
+            confirmApproved = false;
+        }
+    }
+
+    /* Chi mo khoa SAU KHI da gan xong phan hoi xac nhan */
+    function unlockGuardedButtons() {
+        var buttons = document.querySelectorAll("[data-needs-confirm]");
+        buttons.forEach(function (button) {
+            button.disabled = false;
+        });
+        document.body.classList.add("is-confirm-ready");
+    }
+
+    /* ---------- Trang thai dang gui cho form co data-submit-state ---------- */
+
+    function initSubmitState() {
+        document.addEventListener("submit", function (event) {
+            if (!event.defaultPrevented && event.target.matches("form[data-submit-state]")) {
+                setSubmitting(event.target.querySelector("[data-loading-text]"));
+            }
+        });
+        /* Quay lai bang nut Back thi trinh duyet giu nguyen trang, can mo khoa nut */
+        window.addEventListener("pageshow", restoreSubmitButtons);
+    }
+
+    function setSubmitting(button) {
+        if (!button) {
+            return;
+        }
+        button.setAttribute("data-idle-text", button.textContent);
+        button.textContent = button.getAttribute("data-loading-text");
+        button.setAttribute("aria-busy", "true");
+        /* Khoa sau khi trinh duyet da lay du lieu form, de khong mat name/value cua nut gui */
+        window.setTimeout(function () {
+            button.disabled = true;
+        }, 0);
+    }
+
+    function restoreSubmitButtons() {
+        var buttons = document.querySelectorAll("[data-idle-text]");
+        buttons.forEach(function (button) {
+            button.textContent = button.getAttribute("data-idle-text");
+            button.removeAttribute("data-idle-text");
+            button.removeAttribute("aria-busy");
+            button.disabled = false;
         });
     }
 
@@ -296,6 +460,204 @@
         });
     }
 
+    /* ---------- Menu thu gon: header public (.site-header) va khu quan tri (.admin-header) ---------- */
+
+    function initNavToggle() {
+        var header = document.querySelector(".site-header");
+        if (!header) {
+            return;
+        }
+        var menu = {
+            header: header,
+            toggle: header.querySelector(".site-header__toggle"),
+            panel: header.querySelector(".site-header__panel"),
+            search: header.querySelector(".site-header__search"),
+            desktop: window.matchMedia(PUBLIC_DESKTOP_QUERY)
+        };
+        if (!menu.toggle || !menu.panel) {
+            return;
+        }
+        bindMenuToggle(menu);
+        bindPublicMenu(menu);
+        placeSearch(menu);
+    }
+
+    function initAdminMenu() {
+        var header = document.querySelector(".admin-header");
+        var toggle = header ? header.querySelector(".admin-header__toggle") : null;
+        if (!toggle) {
+            return;
+        }
+        var menu = { header: header, toggle: toggle };
+        bindMenuToggle(menu);
+        window.matchMedia(ADMIN_DESKTOP_QUERY).addEventListener("change", function () {
+            setMenuOpen(menu, false);
+        });
+    }
+
+    /* Phan chung cua hai menu: bam nut de mo/dong, Esc de dong */
+    function bindMenuToggle(menu) {
+        menu.toggle.addEventListener("click", function () {
+            setMenuOpen(menu, !isMenuOpen(menu));
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && isMenuOpen(menu)) {
+                setMenuOpen(menu, false);
+                menu.toggle.focus();
+            }
+        });
+    }
+
+    function bindPublicMenu(menu) {
+        menu.panel.addEventListener("click", function (event) {
+            if (event.target.closest("a")) {
+                setMenuOpen(menu, false);
+            }
+        });
+        menu.desktop.addEventListener("change", function () {
+            setMenuOpen(menu, false);
+            placeSearch(menu);
+        });
+    }
+
+    function isMenuOpen(menu) {
+        return menu.header.classList.contains("is-open");
+    }
+
+    function setMenuOpen(menu, open) {
+        if (open) {
+            window.scrollTo({ top: 0, behavior: "instant" });
+        }
+        menu.header.classList.toggle("is-open", open);
+        menu.toggle.setAttribute("aria-expanded", String(open));
+        setPageInert(open);
+    }
+
+    function setPageInert(inert) {
+        var regions = document.querySelectorAll("main, .site-footer");
+        regions.forEach(function (region) {
+            region.inert = inert;
+        });
+    }
+
+    /* Tren man hinh nho, o tim kiem dung truoc menu; doi trong DOM de thu tu Tab khop voi thu tu nhin thay */
+    function placeSearch(menu) {
+        if (!menu.search) {
+            return;
+        }
+        if (menu.desktop.matches) {
+            menu.panel.appendChild(menu.search);
+        } else {
+            menu.panel.insertBefore(menu.search, menu.panel.firstElementChild);
+        }
+    }
+
+    /* ---------- Modal: data-modal-open, data-modal-close ---------- */
+
+    function initModal() {
+        document.addEventListener("click", function (event) {
+            var opener = event.target.closest("[data-modal-open]");
+            if (opener) {
+                openModal(document.getElementById(opener.getAttribute("data-modal-open")), opener);
+                return;
+            }
+            var closer = event.target.closest("[data-modal-close]");
+            if (closer) {
+                closeModal(closer.closest("dialog"));
+            }
+        });
+        initBackdropClose();
+    }
+
+    /* Chi dong khi ca luc nhan va luc tha chuot deu o nen mo, tranh dong nham khi boi den chu */
+    function initBackdropClose() {
+        var pressedOn = null;
+        document.addEventListener("pointerdown", function (event) {
+            pressedOn = event.target;
+        });
+        document.addEventListener("click", function (event) {
+            if (event.target === pressedOn && event.target.matches("dialog.modal")) {
+                closeModal(event.target);
+            }
+        });
+    }
+
+    function openModal(dialog, opener) {
+        if (!dialog || dialog.open) {
+            return;
+        }
+        dialog.addEventListener("close", function () {
+            opener.focus();
+        }, { once: true });
+        dialog.showModal();
+    }
+
+    function closeModal(dialog) {
+        if (dialog && dialog.open) {
+            dialog.close();
+        }
+    }
+
+    /* ---------- Toast: noi dung lay tu thuoc tinh data-toast-message ---------- */
+
+    function initToast() {
+        var element = document.querySelector(".toast");
+        var message = element ? element.querySelector(".toast__message") : null;
+        if (!message) {
+            return;
+        }
+        bindToastEvents({
+            element: element,
+            message: message,
+            duration: Number(element.getAttribute("data-toast-duration")) || DEFAULT_TOAST_DURATION,
+            timer: null
+        });
+    }
+
+    function bindToastEvents(toast) {
+        document.addEventListener("click", function (event) {
+            var trigger = event.target.closest("[data-toast-message]");
+            if (trigger) {
+                showToast(toast, trigger.getAttribute("data-toast-message"));
+            }
+        });
+        var closeButton = toast.element.querySelector(".toast__close");
+        if (closeButton) {
+            closeButton.addEventListener("click", function () {
+                hideToast(toast);
+            });
+        }
+    }
+
+    function showToast(toast, text) {
+        toast.element.classList.add("is-open");
+        toast.message.textContent = text;
+        scheduleToastHide(toast);
+    }
+
+    /* Khong tu an khi nguoi dung dang re chuot hoac dat focus vao toast */
+    function scheduleToastHide(toast) {
+        window.clearTimeout(toast.timer);
+        toast.timer = window.setTimeout(function () {
+            if (isToastInUse(toast)) {
+                scheduleToastHide(toast);
+            } else {
+                hideToast(toast);
+            }
+        }, toast.duration);
+    }
+
+    function isToastInUse(toast) {
+        return toast.element.matches(":hover") || toast.element.contains(document.activeElement);
+    }
+
+    function hideToast(toast) {
+        window.clearTimeout(toast.timer);
+        toast.element.classList.remove("is-open");
+        toast.message.textContent = "";
+    }
+
+    /* Phan nao thieu phan tu tren trang thi tu bo qua. Hoi xac nhan phai dang ky truoc trang thai dang gui */
     function initMainApp() {
         if (window.__appInitialized) {
             return;
@@ -303,7 +665,12 @@
         window.__appInitialized = true;
         bindImageUploadForms();
         bindConfirmAndSubmitGuard();
+        initSubmitState();
         bindCopyButtons();
+        initNavToggle();
+        initAdminMenu();
+        initModal();
+        initToast();
     }
 
     if (document.readyState === "loading") {
