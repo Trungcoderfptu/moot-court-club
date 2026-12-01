@@ -659,9 +659,29 @@ Khi deploy
   - Chạy sạch toàn bộ suite `.\mvnw.cmd -B clean test "-Dtest=!MootCourtClubApplicationTests"`: **39 lớp / 231/231 test case pass 100%** (`BUILD SUCCESS`, `18.269 s`).
 
 
-
-
-
-
-
-
+### 2026-12-01 — [UI] Pha B, Task 7.1 (trừ header): Design system, `main.js`, Layout & Footer public
+- **Thay đổi thực hiện** (nhánh `feat/ui-integration`, tách từ `main` tại `deb92af`):
+  - Chép `variables.css`, `base.css`, 27 component và `logo-mark.svg` từ `ui-prototype/` sang `static/`; giữ nguyên `global.css`.
+  - Thêm `static/css/transition.css` (tạm): lề trái phải cho header cũ và trang chưa có khung; xóa khi xong header, Task 7.2 và 7.3.
+  - Gộp `static/js/main.js`, không chép đè: giữ kiểm tra ảnh, các hàm Quill, `window.MootCourtClient`, chống bấm đúp, `.js-copy-btn`; thêm menu thu gọn (public và admin), modal, toast, trạng thái đang gửi, hộp xác nhận `<dialog>` dự phòng bằng `confirm`; chỉ thay phần thân `bindConfirmAndSubmitGuard`.
+  - `public_layout.html`: font Be Vietnam Pro, biểu tượng tab, 18 component public, link bỏ qua, phần tử `.toast`.
+  - `footer.html`: khối nhận diện và liên hệ lấy từ `clubInfo` (an toàn khi `null`, ẩn mục trống), chỉ Facebook, đổi chữ "Giới thiệu".
+  - Cập nhật `ui-prototype/NOTES-PHA-B.md` theo `preparePhaseB_REPORT.md` và code.
+- **Quyết định đã chốt:** header làm sau theo Lead nên Task 7.1 chưa đánh `[DONE]`; admin và trang lỗi chưa nạp CSS mới (Task 7.4); nối nút sao chép với toast ở Task 7.3.
+- **Chạy ứng dụng trên máy:**
+  - Dự án Neon riêng `moot-court-dev` (Singapore, PostgreSQL 18), đã nạp `DATABASE/DATABASE.sql`; cấu hình ở `application-local.properties` (Git bỏ qua), dùng pooler host kèm `sslmode=require`.
+  - Java trên PATH là 1.8, cần đặt `JAVA_HOME` trước: `$env:JAVA_HOME = "C:\Program Files\Java\jdk-17"; .\mvnw.cmd spring-boot:run`.
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Báo cáo bàn giao ghi đã xử lý nhưng code mới xong một phần (`B4`, `L2`, `L3`, `L6`) → đối chiếu code rồi mới ghi [Xong].
+  - Hộp xác nhận: lần gửi đã đồng ý bỏ qua câu hỏi nhưng vẫn phải đi tiếp tới phần khóa nút; đăng ký hỏi xác nhận trước trạng thái đang gửi.
+  - Khóa nút ngay trong sự kiện `submit` có thể làm mất `name`/`value` của nút gửi → khóa trễ bằng `setTimeout`.
+  - CSS tạm chỉ dùng `--gutter` thì lệch mép footer trên màn rộng → `max(var(--gutter), calc((100% - var(--container-max)) / 2))`.
+  - Dùng `body > main:not(:has(.container))` để CSS tạm tự hết tác dụng khi trang đã có khung.
+  - Muốn xem template thật khi chưa có cơ sở dữ liệu: viết test `@WebMvcTest` tạm, giả lập Service, ghi HTML ra `target/`, xóa test sau khi kiểm.
+  - Ảnh chụp toàn trang của Playwright bị cắt đúng phần thanh cuộn, nhìn như mất lề phải → đo bằng DOM, không kết luận từ ảnh.
+  - Ghi thông tin kết nối: kiểm `git check-ignore` trước khi ghi mật khẩu, không in ra màn hình, xóa file tạm.
+- **Kiểm tra:**
+  - `.\mvnw.cmd -B clean test "-Dtest=!MootCourtClubApplicationTests"`: **231/231** test pass.
+  - Template render với dữ liệu mẫu (10 bản ở 375/768/1280): không tràn ngang, chữ ≥ 16px, tương phản đạt, không lỗi console; `main.js` đạt 27 tình huống. Header cũ và trang chưa làm giao diện còn vùng bấm nhỏ hơn 44px.
+  - Ứng dụng thật với Neon: trang chủ, giới thiệu, tin tức, liên hệ ở 375 và 1280 trả về 200, không lỗi console, log máy chủ không có cảnh báo. Người dùng xác nhận ổn.
+  - Chưa thử: khu vực admin trên ứng dụng thật, điện thoại thật, trình duyệt khác.

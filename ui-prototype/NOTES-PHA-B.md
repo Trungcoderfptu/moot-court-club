@@ -2,7 +2,7 @@
 
 Gom các vấn đề Dev Frontend phát hiện khi dựng giao diện tĩnh (Pha A). Phát hiện mới được ghi thêm vào đúng nhóm, đánh số tiếp. Xử lý xong thì ghi **[Xong]** ở đầu cột "Vấn đề"; mới xong một phần thì ghi **[Một phần]** và nêu việc còn lại.
 
-Cập nhật lần cuối: 01/12/2026. Đã đối chiếu với `preparePhaseB_REPORT.md` và code trên `main` tại commit `deb92af` (đọc code, chưa chạy ứng dụng). Pha B làm trên nhánh `feat/ui-integration`.
+Cập nhật lần cuối: 01/12/2026. Đã đối chiếu với `preparePhaseB_REPORT.md` và code trên `main` tại commit `deb92af`. Pha B làm trên nhánh `feat/ui-integration`; đã chạy ứng dụng trên nhánh này với cơ sở dữ liệu mẫu và mở trang chủ, giới thiệu, tin tức, liên hệ. Các mục khác chỉ đối chiếu bằng đọc code, trừ khi dòng đó ghi khác.
 
 ## Tóm tắt cho Lead
 
@@ -74,7 +74,7 @@ Tên class và thuộc tính trong cột "Đề xuất" là phần Pha B sẽ l�
 | P7 | **[Một phần]** `PageResponse<T>` có `content`, `page` (từ 0), `currentPage` (từ 1), `totalPages`, `totalElements`, `hasNext`, `hasPrevious`. Model dùng `pageData` và `commentsPage`; URL đếm trang từ 1 (`page`, `commentPage`). Mới có trang trước, trang sau, chưa có số trang. | `public/article_list.html`, bình luận ở `public/article_detail.html` | Pha B dùng đúng các tên này. Muốn có nút số trang thì thống nhất vòng lặp với Dev Public; chưa có thì hiện "n / tổng". |
 | P8 | **[Một phần]** Task 7.1 trên `feat/ui-integration` đã sửa `footer.html` và `public_layout.html`; `header.html` chưa sửa. | mọi trang public | Báo Dev Public trước khi mở PR; làm header sau (H3). |
 | P9 | **[Xong]** `PortalLayoutModelAdvice` truyền `activeMenu`; `header.html` đã có `th:aria-current`. | mọi trang public | Giữ nguyên khi làm giao diện header (H3). |
-| P10 | **[Xong]** `PortalLayoutModelAdvice` đưa `clubInfo` vào model. Footer chưa dùng; trang lỗi và view từ trình xử lý lỗi có thể không có biến này. | footer mọi trang public | Pha B in thông tin từ `clubInfo` và luôn xử lý trường hợp `null`. |
+| P10 | **[Xong]** `PortalLayoutModelAdvice` đưa `clubInfo` vào model; footer đã dùng và xử lý trường hợp `null`. Trang lỗi và view từ trình xử lý lỗi có thể không có biến này. | footer mọi trang public | Trang lỗi giữ đứng riêng (P21). |
 | P11 | **[Xong]** Lọc theo `/danh-muc/{slug}`, `/the/{slug}`, thêm `?keyword=`; link phân trang giữ `keyword` qua `baseUrl`. | `public/article_list.html` | Không cần làm thêm. |
 | P12 | **[Một phần]** Model có `keyword`, `currentCategory`, `currentTag`. Template chưa có câu tóm tắt "Kết quả cho từ khóa …"; thông báo không có kết quả chưa kèm link về `/tin-tuc` (link "Tất cả bài viết" nằm ở form tìm kiếm). | `public/article_list.html` | Chốt ai thêm câu tóm tắt (cần `th:text`) và link. |
 | P13 | **[Xong]** Form bình luận dùng `authorName`, `authorEmail`, `content`; honeypot tên **`honeypot`**, có giá trị thì trả `E205`. Bản tĩnh đã dùng cùng tên. | `public/article_detail.html` | Pha B giữ `th:field` của template. |
@@ -87,7 +87,7 @@ Tên class và thuộc tính trong cột "Đề xuất" là phần Pha B sẽ l�
 | P20 | **[Xong]** Trang lỗi dùng `th:href="@{/...}"` cho CSS và link. | `error/404.html`, `error/500.html` | Pha B giữ đường dẫn dạng này khi thêm ảnh, JS. |
 | P21 | **[Xong]** Trang lỗi đứng riêng, không dùng header, footer hay truy vấn CSDL; thông báo lấy từ file messages, không in chi tiết kỹ thuật. | `error/404.html`, `error/500.html` | Bản tĩnh có header và footer: nếu đưa vào ở Pha B thì viết thẳng vào trang lỗi, không nhúng fragment cần dữ liệu. |
 | P22 | **[Xong]** Task 7.1 đã gộp phần của bản tĩnh vào `static/js/main.js`, giữ `window.MootCourtClient`, chống bấm đúp, nút sao chép, kiểm tra ảnh; `global.css` giữ nguyên. | `static/js/`, `static/css/` | Không cần làm thêm. |
-| P23 | **[Xong]** Footer đã có giới thiệu ngắn, email, Facebook, địa chỉ lấy từ `clubInfo`, ẩn mục trống (chưa chạy với cơ sở dữ liệu thật). | `fragments/footer.html` | Không cần làm thêm. |
+| P23 | **[Xong]** Footer đã có giới thiệu ngắn, email, Facebook, địa chỉ lấy từ `clubInfo`, ẩn mục trống (đã thử trên ứng dụng thật với dữ liệu mẫu). | `fragments/footer.html` | Không cần làm thêm. |
 
 ## 5. Tài liệu và Git (Lead)
 
