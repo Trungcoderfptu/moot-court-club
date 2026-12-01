@@ -8,10 +8,25 @@
     <section aria-label="Tải ảnh mới">
         <h2>Tải hình ảnh lên</h2>
         <p>Chấp nhận định dạng JPG, JPEG, PNG, WEBP. Dung lượng tối đa 5MB.</p>
-        <form th:action="@{/admin/media/upload}" method="post" enctype="multipart/form-data">
+        <form id="media-upload-form"
+              class="js-image-upload-form"
+              th:action="@{/admin/media/upload}"
+              method="post"
+              enctype="multipart/form-data"
+              novalidate>
             <div>
                 <label for="media-file-input">Chọn tệp ảnh</label>
-                <input id="media-file-input" type="file" name="file" accept=".jpg,.jpeg,.png,.webp" required>
+                <input id="media-file-input"
+                       type="file"
+                       name="file"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       aria-describedby="media-file-error"
+                       data-max-size-bytes="5242880"
+                       data-msg-no-file="Vui lòng chọn một tệp hình ảnh để tải lên."
+                       data-msg-too-large="Dung lượng tệp hình ảnh không được vượt quá 5MB."
+                       data-msg-invalid-type="Chỉ chấp nhận tệp hình ảnh hợp lệ định dạng JPG, JPEG, PNG hoặc WEBP."
+                       required>
+                <small id="media-file-error" class="field-error is-hidden" role="alert"></small>
             </div>
             <div>
                 <button type="submit">Tải lên</button>
@@ -45,13 +60,22 @@
                 <td th:text="${item.fileName}"></td>
                 <td>
                     <code th:text="${item.filePath}"></code>
+                    <br>
+                    <button type="button"
+                            class="js-copy-btn"
+                            th:attr="data-copy-text=${item.filePath}"
+                            data-msg-copied="Đã sao chép đường dẫn."
+                            data-msg-copy-error="Không thể tự sao chép, vui lòng sao chép thủ công.">Sao chép đường dẫn</button>
+                    <span class="copy-feedback" role="status" aria-live="polite"></span>
                 </td>
                 <td th:text="${item.mimeType}"></td>
                 <td th:text="${item.fileSize}"></td>
                 <td th:text="${item.uploadedByUsername}"></td>
                 <td th:text="${item.createdAt != null ? #temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm') : ''}"></td>
                 <td>
-                    <form th:action="@{/admin/media/{id}/delete(id=${item.id})}" method="post">
+                    <form th:action="@{/admin/media/{id}/delete(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn xóa hình ảnh này khỏi thư viện và ổ lưu trữ?">
                         <button type="submit">Xóa</button>
                     </form>
                 </td>

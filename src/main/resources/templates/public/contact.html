@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/public_layout :: layout('Liên hệ', null, null, ~{::section})}">
+<body>
+<section aria-label="Nội dung liên hệ">
+    <nav aria-label="Breadcrumb">
+        <ol>
+            <li><a th:href="@{/}">Trang chủ</a></li>
+            <li aria-current="page">Liên hệ</li>
+        </ol>
+    </nav>
+
+    <header>
+        <h1>Thông tin liên hệ</h1>
+        <p>Kênh liên hệ chính thức của Câu lạc bộ Phiên tòa Giả định.</p>
+    </header>
+
+    <dl>
+        <dt>Địa chỉ Gmail:</dt>
+        <dd>
+            <a th:if="${!#strings.isEmpty(clubInfo?.contactEmail)}"
+               th:href="${'mailto:' + clubInfo.contactEmail}"
+               th:text="${clubInfo.contactEmail}">contact@mootcourtclub.edu.vn</a>
+            <span th:if="${#strings.isEmpty(clubInfo?.contactEmail)}">Đang cập nhật</span>
+        </dd>
+
+        <dt>Fanpage Facebook:</dt>
+        <dd>
+            <a th:if="${!#strings.isEmpty(clubInfo?.contactFacebook)}"
+               th:href="${clubInfo.contactFacebook}"
+               target="_blank"
+               rel="noopener noreferrer">Fanpage Câu lạc bộ</a>
+            <span th:if="${#strings.isEmpty(clubInfo?.contactFacebook)}">Đang cập nhật</span>
+        </dd>
+
+        <dt>Địa chỉ phòng sinh hoạt:</dt>
+        <dd>
+            <span th:if="${!#strings.isEmpty(clubInfo?.contactAddress)}"
+                  th:text="${clubInfo.contactAddress}">Phòng sinh hoạt CLB</span>
+            <span th:if="${#strings.isEmpty(clubInfo?.contactAddress)}">Đang cập nhật</span>
+        </dd>
+    </dl>
+</section>
+</body>
+</html>

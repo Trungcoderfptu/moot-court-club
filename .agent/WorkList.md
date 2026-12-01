@@ -123,7 +123,7 @@ Muc tieu: Khoa chat khu vuc `/admin/**` theo chuan bao mat SRS va xay dung tang 
 
 Muc tieu: Hien thi day du du lieu tu PostgreSQL cho Khach truy cap va kiem chung toan bo chuc nang doc, loc, tim kiem, phan trang, SEO.
 
-- [ ] **Task 3.1: [OWNER: PUBLIC] DTO & Service cho Trang chu va Thong tin Gioi thieu CLB (`FR-01.01` - `FR-01.05`)**
+- [x] **Task 3.1: [OWNER: PUBLIC] DTO & Service cho Trang chu va Thong tin Gioi thieu CLB (`FR-01.01` - `FR-01.05`) [DONE]**
   - Tao Response DTO trong `dto/portal/`: `BannerResponse`, `ExecutiveMemberResponse`, `AchievementResponse`, `ClubInfoResponse`, `ArticleCardResponse`.
   - Tao `service/portal/ClubInfoService.java`:
     - Lay toi da 5 banner `is_active = true` sap xep theo `display_order` (dung `PortalConstants.HOME_BANNER_LIMIT`).
@@ -131,7 +131,7 @@ Muc tieu: Hien thi day du du lieu tu PostgreSQL cho Khach truy cap va kiem chung
     - Lay danh sach Thanh tuu sap xep moi nhat truoc.
     - Doc va gom nhom cac khoa tu `ClubSetting` (`club_name`, `club_short_intro`, `about_us_html`, `contact_email`, `contact_facebook`, `contact_address`).
 
-- [ ] **Task 3.2: [OWNER: PUBLIC] Controller & View tho so cho Trang chu va 4 trang Gioi thieu (`FR-01.01` - `FR-01.05`)**
+- [x] **Task 3.2: [OWNER: PUBLIC] Controller & View tho so cho Trang chu va 4 trang Gioi thieu (`FR-01.01` - `FR-01.05`) [DONE]**
   - Tao `controller/view/portal/PublicClubController.java`: xu ly `/`, `/ve-chung-toi`, `/ban-chu-nhiem`, `/thanh-tuu`, `/lien-he` (tuyet doi khong import Entity/Repository).
   - Tao `controller/view/portal/PortalLayoutModelAdvice.java` (`@ControllerAdvice(basePackages = "com.mootcourtclub.web.controller.view.portal")`) de tu dong do thong tin CLB vao `templates/fragments/header.html` va `footer.html`.
   - Tao cac View HTML tho so trong `templates/public/` (ke thua `templates/fragments/public_layout.html`):
@@ -141,18 +141,18 @@ Muc tieu: Hien thi day du du lieu tu PostgreSQL cho Khach truy cap va kiem chung
     - `achievements.html` (danh sach Thanh tuu).
     - `contact.html` (hien thi Gmail dang `mailto:`, link Facebook `target="_blank"`, dia chi phong sinh hoat; KHONG co form gui tin nhan).
 
-- [ ] **Task 3.3: [OWNER: PUBLIC] DTO & Service cho Cong Tin tuc - Danh sach, Loc, Tim kiem & Phan trang (`FR-02.01` - `FR-02.03`, `QA-05`)**
+- [x] **Task 3.3: [OWNER: PUBLIC] DTO & Service cho Cong Tin tuc - Danh sach, Loc, Tim kiem & Phan trang (`FR-02.01` - `FR-02.03`, `QA-05`) [DONE]**
   - Tao Response DTO trong `dto/portal/`: `CategoryResponse`, `TagResponse`, `PageResponse<T>`.
   - Tao `service/portal/ArticlePublicService.java`:
     - Chi truy van bai viet trang thai `PUBLISHED`, sap xep theo `published_at` moi nhat truoc.
     - Phan trang tai tang CSDL bang `Pageable` (dung `PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE`).
     - Ho tro loc ket hop theo `categorySlug`, `tagSlug`, va tim kiem tu khoa khong phan biet hoa thuong tren `title` va `summary` qua `Specification` cua `ArticleRepository`.
 
-- [ ] **Task 3.4: [OWNER: PUBLIC] Controller & View tho so cho Danh sach Tin tuc, Danh muc, The & Tim kiem (`FR-02.01` - `FR-02.03`)**
+- [x] **Task 3.4: [OWNER: PUBLIC] Controller & View tho so cho Danh sach Tin tuc, Danh muc, The & Tim kiem (`FR-02.01` - `FR-02.03`) [DONE]**
   - Tao `controller/view/portal/PublicArticleController.java` xu ly `/tin-tuc`, `/danh-muc/{slug}`, `/the/{slug}` (ho tro query param `keyword` va `page`).
   - Tao View tho so: `templates/public/article_list.html` (ke thua `templates/fragments/public_layout.html`; danh sach danh muc/the co danh dau trang thai dang chon, form tim kiem, danh sach bai viet, thong bao than thien khi rong, thanh phan trang so trang truoc/sau).
 
-- [ ] **Task 3.5: [OWNER: PUBLIC] Chi tiet Bai viet, Dem luot xem theo Phien, The SEO & Chia se (`FR-02.04` - `FR-02.06`, `FR-03.04`)**
+- [x] **Task 3.5: [OWNER: PUBLIC] Chi tiet Bai viet, Dem luot xem theo Phien, The SEO & Chia se (`FR-02.04` - `FR-02.06`, `FR-03.04`) [DONE]**
   - Tao Response DTO trong `dto/portal/`: `ArticleDetailResponse` (chua tieu de, slug, danh muc, ngay dang, luot xem, noi dung HTML, danh sach The, meta description, thumbnail, toi da 4 bai lien quan cung danh muc).
   - Bo sung vao `service/portal/ArticlePublicService.java`: lay chi tiet theo `slug` (nem `AppException` 404 voi `PortalConstants.E_PUBLIC_ARTICLE_NOT_FOUND` -> `messages_portal.properties` neu khong ton tai hoac khong phai `PUBLISHED`) va ham tang `view_count` co kiem tra danh sach ID bai da xem trong `HttpSession` (`CommonConstants.SESSION_VIEWED_ARTICLES`) de chong tang ao khi F5.
   - Bo sung endpoint `/tin-tuc/{slug}` trong `controller/view/portal/PublicArticleController.java`.
@@ -172,7 +172,7 @@ Muc tieu: Hoan thien toan bo chuc nang them/sua/xoa cua Quan tri vien de thay do
   - Tao `controller/view/admin/AdminCategoryController.java` va `controller/view/admin/AdminTagController.java` (chuan PRG Flash Message).
   - Tao View tho so: `templates/admin/category_list.html`, `templates/admin/tag_list.html` (ke thua `templates/fragments/admin_layout.html`).
 
-- [ ] **Task 4.2: [OWNER: LEAD] Quan ly Bai viet - Danh sach, Loc, Chuyen trang thai & Xoa (`/admin/articles` - `FR-04.03`)**
+- [x] **Task 4.2: [OWNER: LEAD] Quan ly Bai viet - Danh sach, Loc, Chuyen trang thai & Xoa (`/admin/articles` - `FR-04.03`) [DONE]**
   - Tao Response DTO trong `dto/admin/`: `AdminArticleRowResponse`.
   - Tao `service/admin/ArticleAdminService.java`:
     - Danh sach bai viet phan trang (`Pageable`), loc theo `categoryId`, `status` (`DRAFT`, `PUBLISHED`, `HIDDEN`) va tu khoa.
@@ -181,7 +181,7 @@ Muc tieu: Hoan thien toan bo chuc nang them/sua/xoa cua Quan tri vien de thay do
   - Tao `controller/view/admin/AdminArticleController.java` (phan xem danh sach, doi trang thai, xoa).
   - Tao View tho so: `templates/admin/article_list.html` (ke thua `templates/fragments/admin_layout.html`, bo loc, bang danh sach, nut chuyen trang thai, nut xoa co xac nhan).
 
-- [ ] **Task 4.3: [OWNER: LEAD] Quan ly Bai viet - Tao moi & Chinh sua kem Rich Text Editor (`FR-04.03`, `EI-07`, `QA-08`)**
+- [x] **Task 4.3: [OWNER: LEAD] Quan ly Bai viet - Tao moi & Chinh sua kem Rich Text Editor (`FR-04.03`, `EI-07`, `QA-08`)** [DONE]
   - Tao Request DTO trong `dto/admin/`: `ArticleSaveRequest` (kem annotation Validation tang 1).
   - Bo sung vao `service/admin/ArticleAdminService.java`:
     - `createArticle` va `updateArticle` boc `@Transactional`.
@@ -191,22 +191,22 @@ Muc tieu: Hoan thien toan bo chuc nang them/sua/xoa cua Quan tri vien de thay do
   - Bo sung endpoint `/admin/articles/create` va `/admin/articles/{id}/edit` trong `controller/view/admin/AdminArticleController.java`.
   - Tao View tho so: `templates/admin/article_form.html` (tich hop trinh soan thao **Quill** qua CDN, kem Modal chon nhanh anh tu Thu vien anh va ho tro upload truc tiep qua `controller/api/admin/AdminMediaApiController`).
 
-- [ ] **Task 4.4: [OWNER: PUBLIC] Quan ly Banner trang chu (`/admin/banners` - `FR-04.07`)** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
+- [x] **Task 4.4: [OWNER: PUBLIC] Quan ly Banner trang chu (`/admin/banners` - `FR-04.07`) [DONE]** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
   - Tao Request/Response DTO trong `dto/admin/` (`BannerSaveRequest`, ...), `service/admin/BannerAdminService.java`, `controller/view/admin/AdminBannerController.java`.
   - Ho tro CRUD, bat/tat `is_active`, chinh `display_order` (dung ma trong `AdminConstants` & `messages_admin.properties`).
   - Tao View tho so: `templates/admin/banner_list.html` va `templates/admin/banner_form.html` (ke thua `templates/fragments/admin_layout.html`).
 
-- [ ] **Task 4.5: [OWNER: PUBLIC] Quan ly Ban chu nhiem & Thanh tuu (`/admin/members`, `/admin/achievements` - `FR-04.07`)** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
+- [x] **Task 4.5: [OWNER: PUBLIC] Quan ly Ban chu nhiem & Thanh tuu (`/admin/members`, `/admin/achievements` - `FR-04.07`) [DONE]** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
   - Tao DTO trong `dto/admin/` (`ExecutiveMemberSaveRequest`, `AchievementSaveRequest`, ...), `service/admin/ExecutiveMemberAdminService.java`, `service/admin/AchievementAdminService.java`.
   - Tao Controller trong `controller/view/admin/`: `AdminMemberController.java`, `AdminAchievementController.java`.
   - Tao View tho so (ke thua `templates/fragments/admin_layout.html`): `templates/admin/member_list.html`, `member_form.html`, `achievement_list.html`, `achievement_form.html`.
 
-- [ ] **Task 4.6: [OWNER: PUBLIC] Quan ly Trang Ve chung toi & Thong tin Lien he (`/admin/settings` - `FR-04.07`)** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
+- [x] **Task 4.6: [OWNER: PUBLIC] Quan ly Trang Ve chung toi & Thong tin Lien he (`/admin/settings` - `FR-04.07`) [DONE]** *(Dot 2 - sau khi Lead merge 2.2-2.4)*
   - Tao Request DTO trong `dto/admin/`: `ClubSettingsUpdateRequest`.
   - Tao `service/admin/ClubSettingsAdminService.java`: cap nhat cac khoa `club_name`, `club_short_intro`, `about_us_html` (bat buoc loc XSS qua `HtmlSanitizerUtil` truoc khi luu), `contact_email`, `contact_facebook`, `contact_address`.
   - Tao `controller/view/admin/AdminSettingsController.java` va View tho so `templates/admin/settings_form.html` (ke thua `templates/fragments/admin_layout.html`).
 
-- [ ] **Task 4.7: [OWNER: LEAD] Bang dieu khien Tong quan CMS (`/admin` Dashboard - `FR-04.02`, `DR-01`)**
+- [x] **Task 4.7: [OWNER: LEAD] Bang dieu khien Tong quan CMS (`/admin` Dashboard - `FR-04.02`, `DR-01`)** [DONE]
   - Tao Response DTO trong `dto/admin/`: `DashboardStatsResponse`.
   - Tao `service/admin/DashboardService.java`: truy van thoi gian thuc tong so bai viet (theo trang thai `PUBLISHED`, `DRAFT`, `HIDDEN`), so binh luan `PENDING`, va Top 5 bai viet `PUBLISHED` co `view_count` cao nhat.
   - Tao `controller/view/admin/AdminDashboardController.java` va View tho so `templates/admin/dashboard.html` (ke thua `templates/fragments/admin_layout.html`).
@@ -217,14 +217,14 @@ Muc tieu: Hoan thien toan bo chuc nang them/sua/xoa cua Quan tri vien de thay do
 
 Muc tieu: Hoan thien tinh nang binh luan co chong spam va quy trinh kiem duyet khep kin.
 
-- [ ] **Task 5.1: [OWNER: PUBLIC] Gui & Hien thi Binh luan phia Khach truy cap (`FR-03.01` - `FR-03.03`, `BR-01`)**
+- [x] **Task 5.1: [OWNER: PUBLIC] Gui & Hien thi Binh luan phia Khach truy cap (`FR-03.01` - `FR-03.03`, `BR-01`) [DONE]**
   - Tao `util/RateLimiterUtil.java`: luu moc thoi gian gui binh luan theo `clientIp` / `sessionId` trong bo nho (khong sua schema CSDL), chan neu vuot qua **3 binh luan / 5 phut** (theo `PortalConstants`).
   - Tao DTO trong `dto/portal/`: `CommentCreateRequest` (Ten 2-80 ky tu bat buoc; Email tuy chon kiem tra dinh dang; Noi dung 5-1000 ky tu bat buoc; truong honeypot an chong bot), `PublicCommentResponse` (tuyet doi KHONG chua `author_email` va `client_ip`).
   - Tao `service/portal/CommentPublicService.java`: lay danh sach binh luan `APPROVED` phan trang (`Pageable`, 20 binh luan/trang, `createdAt DESC`); luu binh luan moi mac dinh `PENDING` sau khi kiem tra honeypot + rate-limit + ton tai bai viet `PUBLISHED` (dung ma `PortalConstants` & `messages_portal.properties`).
   - Tao `controller/view/portal/PublicCommentController.java` (endpoint POST gui binh luan kem PRG Flash Message).
   - Cap nhat View tho so `templates/public/article_detail.html`: hien thi danh sach binh luan da duyet (thoat ma HTML chong XSS bang `th:text`, tuyet doi khong dung `th:utext`) va bieu mau gui binh luan (honeypot dung class `.honeypot-field` trong `static/css/global.css`).
 
-- [ ] **Task 5.2: [OWNER: LEAD] Kiem duyet Binh luan trong CMS (`/admin/comments` - `FR-04.06`)**
+- [x] **Task 5.2: [OWNER: LEAD] Kiem duyet Binh luan trong CMS (`/admin/comments` - `FR-04.06`)** [DONE]
   - Tao Response DTO trong `dto/admin/`: `AdminCommentResponse` (co hien thi `author_email` rieng tu cho Admin va tieu de/duong dan bai viet tuong ung).
   - Tao `service/admin/CommentAdminService.java`: danh sach binh luan phan trang (`Pageable`) loc theo trang thai (`PENDING`, `APPROVED`, `HIDDEN`); cac thao tac `approve`, `hide`, `delete`.
   - Tao `controller/view/admin/AdminCommentController.java` va View tho so `templates/admin/comment_list.html` (ke thua `templates/fragments/admin_layout.html`).
@@ -236,11 +236,11 @@ Muc tieu: Hoan thien tinh nang binh luan co chong spam va quy trinh kiem duyet k
 
 Muc tieu: Dam bao toan bo he thong chay dung 100% nghiep vu va tuan thu tuyet doi `Rule.md` truoc khi chuyen sang lam dep giao dien.
 
-- [ ] **Task 6.1: [OWNER: PUBLIC] Trang bao loi than thien 404 & 500 (HTML tho so - `QA-11`)**
+- [x] **Task 6.1: [OWNER: PUBLIC] Trang bao loi than thien 404 & 500 (HTML tho so - `QA-11`) [DONE]**
   - Tao `templates/error/404.html` va `templates/error/500.html` bang Tieng Viet kem lien ket quay ve Trang chu `/` (khop view name `error/404`, `error/500` trong `exception/GlobalViewExceptionHandler.java`).
   - Xac nhan `application.properties` da tat hien thi stack trace/whitelabel error page de khong lo thong tin ky thuat ra trinh duyet.
 
-- [ ] **Task 6.2: [OWNER: LEAD] Ra soat toan dien Kien truc & Bao mat (Code Audit - `QA-06` - `QA-12`)** *(Moc dong bang HTML tho de Frontend bat dau Pha B)*
+- [x] **Task 6.2: [OWNER: LEAD] Ra soat toan dien Kien truc & Bao mat (Code Audit - `QA-06` - `QA-12`) [DONE]** *(Moc dong bang HTML tho de Frontend bat dau Pha B)*
   - Quet toan bo package `controller/`: dam bao 0 import `entity.*` hoac `repository.*`, 0 `PrintWriter`.
   - Quet toan bo `src/main/java/`: dam bao 0 `System.out.println`, 0 bien mutable `static` ngoai `util/`, 0 cau truy van noi chuoi SQL.
   - Kiem thu cheo tat ca luong nghiep vu tren giao dien tho so va bo sung Unit/MockMvc Test cho cac diem trong yeu (Validation 2 tang, quy tac `BR-02` chan xoa danh muc co bai viet, rate-limit binh luan 3 lan/5 phut, chan Path Traversal, phan quyen `/admin/**`).

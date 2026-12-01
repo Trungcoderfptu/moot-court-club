@@ -44,3 +44,6 @@ moot-court-uploads/
 *.log
 .DS_Store
 Thumbs.db
+
+### Repomix ###
+repomix-output.*

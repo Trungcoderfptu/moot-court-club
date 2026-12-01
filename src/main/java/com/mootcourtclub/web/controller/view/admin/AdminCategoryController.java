@@ -1,12 +1,14 @@
 package com.mootcourtclub.web.controller.view.admin;
 
 import com.mootcourtclub.web.dto.admin.CategorySaveRequest;
+import com.mootcourtclub.web.exception.AppException;
 import com.mootcourtclub.web.service.admin.CategoryService;
 import com.mootcourtclub.web.util.AdminConstants;
 import com.mootcourtclub.web.util.CommonConstants;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -54,11 +56,26 @@ public class AdminCategoryController {
             RedirectAttributes redirectAttributes
     ) {
         if (bindingResult.hasErrors()) {
+            model.addAttribute(CommonConstants.FLASH_ERROR_MESSAGE, resolveMessage(CommonConstants.E_VALIDATION_FAILED));
             model.addAttribute("categories", categoryService.getAllCategories());
             return VIEW_CATEGORY_LIST;
         }
 
-        categoryService.saveCategory(categoryForm);
+        try {
+            categoryService.saveCategory(categoryForm);
+        } catch (AppException ex) {
+            if (ex.getHttpStatus() == HttpStatus.NOT_FOUND
+                    && AdminConstants.E_CATEGORY_NOT_FOUND.equals(ex.getErrorCode())) {
+                throw ex;
+            }
+            String resolvedMessage = resolveMessage(ex.getErrorCode(), ex.getArgs());
+            String field = CommonConstants.E_REQUIRED_FIELD.equals(ex.getErrorCode()) ? "name" : "slug";
+            bindingResult.rejectValue(field, ex.getErrorCode(), resolvedMessage);
+            model.addAttribute(CommonConstants.FLASH_ERROR_MESSAGE, resolvedMessage);
+            model.addAttribute("categories", categoryService.getAllCategories());
+            return VIEW_CATEGORY_LIST;
+        }
+
         redirectAttributes.addFlashAttribute(
                 CommonConstants.FLASH_SUCCESS_MESSAGE,
                 resolveMessage(AdminConstants.S_CATEGORY_SAVED)
@@ -76,7 +93,7 @@ public class AdminCategoryController {
         return "redirect:/admin/categories";
     }
 
-    private String resolveMessage(String code) {
-        return messageSource.getMessage(code, null, code, DEFAULT_LOCALE);
+    private String resolveMessage(String code, Object... args) {
+        return messageSource.getMessage(code, args, code, DEFAULT_LOCALE);
     }
 }

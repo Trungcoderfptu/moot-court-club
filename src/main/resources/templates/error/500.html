@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${(statusCode ?: (status ?: 500)) + ' - Lỗi máy chủ nội bộ | Moot Court Club'}">500 - Lỗi máy chủ nội bộ | Moot Court Club</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+</head>
+<body>
+    <main id="main-content">
+        <h1 th:text="${(statusCode ?: (status ?: 500)) + ' - Lỗi máy chủ nội bộ'}">500 - Lỗi máy chủ nội bộ</h1>
+        <p th:text="${errorMessage ?: 'Hệ thống đang gặp sự cố tạm thời. Vui lòng thử lại sau.'}">Hệ thống đang gặp sự cố tạm thời. Vui lòng thử lại sau.</p>
+        <nav aria-label="Điều hướng lỗi">
+            <ul>
+                <li><a th:href="@{/}">Quay về Trang chủ</a></li>
+                <li><a th:href="@{/lien-he}">Liên hệ Ban quản trị</a></li>
+            </ul>
+        </nav>
+    </main>
+</body>
+</html>

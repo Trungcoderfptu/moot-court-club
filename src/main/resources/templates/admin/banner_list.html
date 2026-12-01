@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin_layout :: layout('Quản lý banner', ~{::section})}">
+<body>
+<section>
+    <h1>Quản lý Banner</h1>
+
+    <div>
+        <a th:href="@{/admin/banners/create}">Thêm banner mới</a>
+    </div>
+
+    <p><small>Lưu ý: Trang chủ tự động lấy tối đa 5 banner đang kích hoạt có thứ tự hiển thị nhỏ nhất.</small></p>
+
+    <section aria-label="Danh sách banner">
+        <h2>Danh sách banner</h2>
+        <p th:if="${#lists.isEmpty(banners)}">Chưa có banner nào.</p>
+
+        <table th:if="${!#lists.isEmpty(banners)}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Hình ảnh</th>
+                <th>Tiêu đề &amp; Liên kết</th>
+                <th>Thứ tự</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${banners}">
+                <td th:text="${item.id}"></td>
+                <td>
+                    <img th:src="${item.imageUrl}" th:alt="${item.title}" width="120">
+                </td>
+                <td>
+                    <strong th:text="${item.title}"></strong>
+                    <p th:if="${!#strings.isEmpty(item.subtitle)}" th:text="${item.subtitle}"></p>
+                    <p th:if="${!#strings.isEmpty(item.targetUrl)}">
+                        <span>Đích: </span><code th:text="${item.targetUrl}"></code>
+                    </p>
+                </td>
+                <td th:text="${item.displayOrder}"></td>
+                <td>
+                    <span th:text="${item.isActive ? 'Đang hiển thị' : 'Đang ẩn'}"></span>
+                    <form th:action="@{/admin/banners/{id}/toggle-status(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn thay đổi trạng thái hiển thị của banner này?">
+                        <button type="submit" th:text="${item.isActive ? 'Tắt' : 'Bật'}">Tắt</button>
+                    </form>
+                </td>
+                <td>
+                    <a th:href="@{/admin/banners/{id}/edit(id=${item.id})}">Sửa</a>
+                    <form th:action="@{/admin/banners/{id}/delete(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn xóa banner này?">
+                        <button type="submit">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</body>
+</html>

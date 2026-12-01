@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${(statusCode ?: (status ?: 404)) + ' - Không tìm thấy trang | Moot Court Club'}">404 - Không tìm thấy trang | Moot Court Club</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+</head>
+<body>
+    <main id="main-content">
+        <h1 th:text="${(statusCode ?: (status ?: 404)) + ' - Không tìm thấy trang'}">404 - Không tìm thấy trang</h1>
+        <p th:text="${errorMessage ?: 'Nội dung yêu cầu không tồn tại hoặc đã được di chuyển.'}">Nội dung yêu cầu không tồn tại hoặc đã được di chuyển.</p>
+        <a th:href="@{/}">Quay về Trang chủ</a>
+    </main>
+</body>
+</html>

@@ -8,31 +8,56 @@
     <section aria-label="Biểu mẫu danh mục">
         <h2 th:text="${categoryForm.id != null ? 'Chỉnh sửa danh mục' : 'Thêm danh mục mới'}">Thêm danh mục mới</h2>
 
-        <form th:action="@{/admin/categories/save}" th:object="${categoryForm}" method="post">
+        <form th:action="@{/admin/categories/save}"
+              th:object="${categoryForm}"
+              method="post"
+              th:attr="data-confirm=${categoryForm.id != null ? 'Bạn có chắc chắn muốn lưu thay đổi cho danh mục này?' : null}">
             <input type="hidden" th:field="*{id}">
 
             <div>
-                <label for="cat-name">Tên danh mục</label>
-                <input id="cat-name" type="text" th:field="*{name}" required maxlength="100">
-                <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                <label for="cat-name">Tên danh mục <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="cat-name"
+                       type="text"
+                       th:field="*{name}"
+                       th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                       th:aria-invalid="${#fields.hasErrors('name')}"
+                       required
+                       maxlength="100">
+                <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
             </div>
 
             <div>
                 <label for="cat-slug">Đường dẫn (Slug - để trống sẽ tự sinh)</label>
-                <input id="cat-slug" type="text" th:field="*{slug}" maxlength="120">
-                <span th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}"></span>
+                <input id="cat-slug"
+                       type="text"
+                       th:field="*{slug}"
+                       th:classappend="${#fields.hasErrors('slug')} ? 'is-invalid'"
+                       th:aria-invalid="${#fields.hasErrors('slug')}"
+                       maxlength="120">
+                <span class="field-error" th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}"></span>
             </div>
 
             <div>
                 <label for="cat-desc">Mô tả</label>
-                <textarea id="cat-desc" th:field="*{description}" maxlength="500" rows="3"></textarea>
-                <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                <textarea id="cat-desc"
+                          th:field="*{description}"
+                          th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                          th:aria-invalid="${#fields.hasErrors('description')}"
+                          maxlength="500"
+                          rows="3"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
             </div>
 
             <div>
-                <label for="cat-order">Thứ tự hiển thị</label>
-                <input id="cat-order" type="number" th:field="*{displayOrder}" min="0" required>
-                <span th:if="${#fields.hasErrors('displayOrder')}" th:errors="*{displayOrder}"></span>
+                <label for="cat-order">Thứ tự hiển thị <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="cat-order"
+                       type="number"
+                       th:field="*{displayOrder}"
+                       th:classappend="${#fields.hasErrors('displayOrder')} ? 'is-invalid'"
+                       th:aria-invalid="${#fields.hasErrors('displayOrder')}"
+                       min="0"
+                       required>
+                <span class="field-error" th:if="${#fields.hasErrors('displayOrder')}" th:errors="*{displayOrder}"></span>
             </div>
 
             <div>
@@ -66,7 +91,9 @@
                 <td th:text="${item.displayOrder}"></td>
                 <td>
                     <a th:href="@{/admin/categories(editId=${item.id})}">Sửa</a>
-                    <form th:action="@{/admin/categories/{id}/delete(id=${item.id})}" method="post">
+                    <form th:action="@{/admin/categories/{id}/delete(id=${item.id})}"
+                          method="post"
+                          data-confirm="Bạn có chắc chắn muốn xóa danh mục này?">
                         <button type="submit">Xóa</button>
                     </form>
                 </td>

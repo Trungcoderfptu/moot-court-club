@@ -69,6 +69,15 @@ public final class HtmlSanitizerUtil {
         return fragment.body().html();
     }
 
+    public static boolean hasVisibleContent(String sanitizedHtml) {
+        if (sanitizedHtml == null || sanitizedHtml.isBlank()) {
+            return false;
+        }
+        Document doc = Jsoup.parseBodyFragment(sanitizedHtml, BASE_URI);
+        String visibleText = doc.text().replace('\u00A0', ' ').trim();
+        return !visibleText.isEmpty() || !doc.select("img").isEmpty();
+    }
+
     private static void filterElementClasses(Element element) {
         if (!element.hasAttr("class")) {
             return;

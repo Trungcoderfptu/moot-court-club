@@ -1,0 +1,1 @@
+repomix --ignore "ui-prototype/**,.mvn/**,mvnw*"

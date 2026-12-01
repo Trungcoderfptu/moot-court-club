@@ -19,6 +19,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasProperty;
+import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
@@ -89,5 +91,27 @@ class AdminCategoryControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/categories"))
                 .andExpect(flash().attributeExists(CommonConstants.FLASH_ERROR_MESSAGE));
+    }
+
+    @Test
+    void saveCategory_shouldPreserveInputsAndMarkSlugWhenDuplicateSlugThrown() throws Exception {
+        when(categoryService.getAllCategories()).thenReturn(List.of());
+        when(categoryService.saveCategory(any(CategorySaveRequest.class)))
+                .thenThrow(new AppException(AdminConstants.E_CATEGORY_SLUG_EXISTS, HttpStatus.CONFLICT));
+
+        mockMvc.perform(post("/admin/categories/save")
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .param("name", "Danh mục giữ lại")
+                        .param("slug", "trung-slug")
+                        .param("description", "Mô tả giữ lại")
+                        .param("displayOrder", "5"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/category_list"))
+                .andExpect(model().attributeHasFieldErrors("categoryForm", "slug"))
+                .andExpect(model().attributeExists(CommonConstants.FLASH_ERROR_MESSAGE))
+                .andExpect(model().attribute("categoryForm", hasProperty("name", is("Danh mục giữ lại"))))
+                .andExpect(model().attribute("categoryForm", hasProperty("displayOrder", is(5))))
+                .andExpect(content().string(containsString("trung-slug")));
     }
 }

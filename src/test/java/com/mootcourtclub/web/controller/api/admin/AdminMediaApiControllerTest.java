@@ -16,6 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -130,5 +131,29 @@ class AdminMediaApiControllerTest {
                 .andExpect(jsonPath("$.code").value("S103"));
 
         verify(mediaService).deleteMedia(5);
+    }
+
+    @Test
+    void listMedia_shouldReturn400JsonWhenPageTypeMismatch() throws Exception {
+        mockMvc.perform(get("/api/admin/media")
+                        .param("page", "abc")
+                        .with(user("admin").roles("ADMIN")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("E001"));
+    }
+
+    @Test
+    void uploadMedia_whenMaxUploadSizeExceeded_shouldReturn400JsonWithE009() throws Exception {
+        MockMultipartFile oversizedFile = new MockMultipartFile("file", "oversized.png", "image/png", new byte[]{1, 2, 3});
+        when(mediaService.uploadMedia(any(), eq("articles"), eq("admin")))
+                .thenThrow(new MaxUploadSizeExceededException(CommonConstants.MAX_IMAGE_SIZE_BYTES));
+
+        mockMvc.perform(multipart("/api/admin/media/upload")
+                        .file(oversizedFile)
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("E009"))
+                .andExpect(jsonPath("$.message").value("Dung lượng tệp hình ảnh không được vượt quá 5MB."));
     }
 }
