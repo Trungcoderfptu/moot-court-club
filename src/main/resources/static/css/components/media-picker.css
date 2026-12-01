@@ -107,5 +107,10 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: var(--space-3);
+    gap: var(--space-1);
+}
+
+/* Đệm và khe hẹp để hai nút và số trang nằm chung một hàng trên điện thoại */
+.media-picker__pager .btn {
+    padding-inline: var(--space-2);
 }

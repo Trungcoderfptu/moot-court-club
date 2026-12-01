@@ -93,6 +93,7 @@ textarea.field__control,
 .field__control[aria-invalid="true"],
 .field__control.is-invalid,
 .field:has(> .field__error) > .field__control,
+.field:has(> .field-error:not(.is-hidden)) > .field__control,
 .comment-form .field > [aria-invalid="true"],
 .comment-form .field > .is-invalid {
     border-color: var(--danger);

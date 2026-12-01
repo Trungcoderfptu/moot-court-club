@@ -58,6 +58,22 @@
     overflow-wrap: anywhere;
 }
 
+.thumbnail-box > p {
+    margin-bottom: var(--space-2);
+    color: var(--color-text-muted);
+}
+
+/* Đang ẩn ảnh xem trước thì ẩn luôn dòng dẫn */
+.thumbnail-box:has(> img.is-hidden) > p {
+    display: none;
+}
+
+/* Ảnh đại diện thành viên hiển thị khung vuông như ngoài trang công khai */
+.thumbnail-box--square > img {
+    width: min(100%, 12rem);
+    aspect-ratio: 1;
+}
+
 .editor-form__submit {
     margin-bottom: 0;
 }

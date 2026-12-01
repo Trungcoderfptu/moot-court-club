@@ -7,15 +7,42 @@
     <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
     <title th:text="${!#strings.isEmpty(pageTitle) ? pageTitle + ' | CMS Moot Court Club' : 'CMS Moot Court Club'}">CMS Moot Court Club</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap">
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link th:if="${useQuillEditor}" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+    <link rel="stylesheet" th:href="@{/css/variables.css}">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/components/buttons.css}">
+    <link rel="stylesheet" th:href="@{/css/components/forms.css}">
+    <link rel="stylesheet" th:href="@{/css/components/badges.css}">
+    <link rel="stylesheet" th:href="@{/css/components/empty-state.css}">
+    <link rel="stylesheet" th:href="@{/css/components/feedback.css}">
+    <link rel="stylesheet" th:href="@{/css/components/modal.css}">
+    <link rel="stylesheet" th:href="@{/css/components/header.css}">
+    <link rel="stylesheet" th:href="@{/css/components/admin-shell.css}">
+    <link rel="stylesheet" th:href="@{/css/components/confirm-dialog.css}">
+    <link rel="stylesheet" th:href="@{/css/components/pagination.css}">
+    <link rel="stylesheet" th:href="@{/css/components/toolbar.css}">
+    <link rel="stylesheet" th:href="@{/css/components/data-table.css}">
+    <link rel="stylesheet" th:href="@{/css/components/stat-card.css}">
+    <link rel="stylesheet" th:href="@{/css/components/editor.css}">
+    <link rel="stylesheet" th:href="@{/css/components/media-picker.css}">
 </head>
-<body>
-<header>
-    <div>
-        <a th:href="@{/admin}">CMS Moot Court Club</a>
+<body class="admin">
+<header class="admin-header">
+    <div class="admin-topbar">
+        <a class="brand" th:href="@{/admin}">
+            <img th:src="@{/images/logo-mark.svg}" alt="" width="40" height="40">
+            <span class="brand__name">CMS Moot Court Club</span>
+        </a>
+        <button type="button" class="site-header__toggle admin-header__toggle" aria-label="Menu" aria-expanded="false" aria-controls="admin-menu">
+            <span class="site-header__icon" aria-hidden="true"></span>
+        </button>
     </div>
-    <nav aria-label="Điều hướng quản trị CMS">
+    <nav class="admin-nav" id="admin-menu" aria-label="Điều hướng quản trị CMS">
         <ul>
             <li><a th:href="@{/admin}">Dashboard</a></li>
             <li><a th:href="@{/admin/articles}">Bài viết</a></li>
@@ -27,7 +54,7 @@
             <li><a th:href="@{/admin/members}">Ban chủ nhiệm</a></li>
             <li><a th:href="@{/admin/achievements}">Thành tựu</a></li>
             <li><a th:href="@{/admin/settings}">Cài đặt CLB</a></li>
-            <li><a th:href="@{/admin/change-password}">Đổi mật khẩu</a></li>
+            <li class="admin-nav__separated"><a th:href="@{/admin/change-password}">Đổi mật khẩu</a></li>
             <li><a th:href="@{/}" target="_blank" rel="noopener noreferrer">Xem trang công khai</a></li>
             <li>
                 <form th:action="@{/admin/logout}"
@@ -38,15 +65,31 @@
             </li>
         </ul>
     </nav>
-    <div th:if="${SUCCESS_MESSAGE != null}" role="status">
-        <p th:text="${SUCCESS_MESSAGE}"></p>
-    </div>
-    <div th:if="${ERROR_MESSAGE != null}" role="alert">
-        <p th:text="${ERROR_MESSAGE}"></p>
+    <div class="admin-flash">
+        <div class="flash flash--success" th:if="${SUCCESS_MESSAGE != null}" role="status">
+            <p th:text="${SUCCESS_MESSAGE}"></p>
+        </div>
+        <div class="flash flash--error" th:if="${ERROR_MESSAGE != null}" role="alert">
+            <p th:text="${ERROR_MESSAGE}"></p>
+        </div>
+        <p class="confirm-notice">Nút xóa đang bị khóa vì trang chưa tải được JavaScript. Hãy bật JavaScript rồi tải lại trang.</p>
     </div>
 </header>
 
-<main id="admin-main" th:insert="${content}"></main>
+<main id="admin-main" class="admin-main" th:insert="${content}"></main>
+
+<dialog class="modal confirm-dialog" id="confirm-dialog" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal__header">
+        <h2 class="modal__title" id="confirm-title">Xác nhận thao tác</h2>
+    </div>
+    <div class="modal__body">
+        <p class="confirm-dialog__message" id="confirm-message" data-confirm-message></p>
+    </div>
+    <div class="modal__footer btn-row">
+        <button type="button" class="btn btn--secondary" data-confirm-cancel autofocus>Hủy</button>
+        <button type="button" class="btn btn--primary" data-confirm-accept data-default-label="Đồng ý">Đồng ý</button>
+    </div>
+</dialog>
 
 <script th:src="@{/js/main.js}"></script>
 <script th:if="${useQuillEditor}" src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>

@@ -2,54 +2,61 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/admin_layout :: layout('Quản lý Thành tựu', ~{::section})}">
 <body>
-<section>
-    <h1>Quản lý Thành tựu</h1>
+<section class="admin-page">
+    <div class="admin-page__header">
+        <h1 class="page-title">Quản lý Thành tựu</h1>
 
-    <div>
-        <a th:href="@{/admin/achievements/create}">Thêm thành tựu mới</a>
+        <div>
+            <a class="btn btn--primary" th:href="@{/admin/achievements/create}">Thêm thành tựu mới</a>
+        </div>
     </div>
 
-    <section aria-label="Danh sách giải thưởng và thành tựu">
+    <section class="admin-panel" aria-label="Danh sách giải thưởng và thành tựu">
         <h2>Danh sách thành tựu</h2>
-        <p th:if="${#lists.isEmpty(achievements)}">Chưa có thành tựu nào.</p>
+        <p class="empty-state" th:if="${#lists.isEmpty(achievements)}">Chưa có thành tựu nào.</p>
 
-        <table th:if="${!#lists.isEmpty(achievements)}">
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Hình ảnh</th>
-                <th>Tên giải thưởng / Thành tựu</th>
-                <th>Năm đạt được</th>
-                <th>Mô tả</th>
-                <th>Thứ tự</th>
-                <th>Thao tác</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="item : ${achievements}">
-                <td th:text="${item.id}"></td>
-                <td>
-                    <img th:if="${!#strings.isEmpty(item.imageUrl)}"
-                         th:src="${item.imageUrl}"
-                         th:alt="${item.title}"
-                         width="60">
-                    <span th:if="${#strings.isEmpty(item.imageUrl)}">Chưa có ảnh</span>
-                </td>
-                <td><strong th:text="${item.title}"></strong></td>
-                <td th:text="${item.achievedYear}"></td>
-                <td th:text="${!#strings.isEmpty(item.description) ? #strings.abbreviate(item.description, 100) : '-'}"></td>
-                <td th:text="${item.displayOrder}"></td>
-                <td>
-                    <a th:href="@{/admin/achievements/{id}/edit(id=${item.id})}">Sửa</a>
-                    <form th:action="@{/admin/achievements/{id}/delete(id=${item.id})}"
-                          method="post"
-                          data-confirm="Bạn có chắc chắn muốn xóa thành tựu này?">
-                        <button type="submit">Xóa</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+        <div class="data-table-wrap">
+            <table class="data-table" role="table" th:if="${!#lists.isEmpty(achievements)}">
+                <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader">ID</th>
+                    <th role="columnheader">Hình ảnh</th>
+                    <th role="columnheader">Tên giải thưởng / Thành tựu</th>
+                    <th role="columnheader">Năm đạt được</th>
+                    <th role="columnheader">Mô tả</th>
+                    <th role="columnheader">Thứ tự</th>
+                    <th role="columnheader">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody role="rowgroup">
+                <tr role="row" th:each="item : ${achievements}">
+                    <td role="cell" data-label="ID" th:text="${item.id}"></td>
+                    <td role="cell" data-label="Hình ảnh">
+                        <img class="data-table__thumb"
+                             th:if="${!#strings.isEmpty(item.imageUrl)}"
+                             th:src="${item.imageUrl}"
+                             th:alt="${item.title}"
+                             width="60">
+                        <span th:if="${#strings.isEmpty(item.imageUrl)}">Chưa có ảnh</span>
+                    </td>
+                    <td role="cell" class="data-table__main"><strong th:text="${item.title}"></strong></td>
+                    <td role="cell" data-label="Năm đạt được" th:text="${item.achievedYear}"></td>
+                    <td role="cell" class="data-table__text" data-label="Mô tả" th:text="${!#strings.isEmpty(item.description) ? #strings.abbreviate(item.description, 100) : '-'}"></td>
+                    <td role="cell" data-label="Thứ tự" th:text="${item.displayOrder}"></td>
+                    <td role="cell" class="data-table__actions">
+                        <div class="row-actions">
+                            <a class="btn btn--secondary btn--compact" th:href="@{/admin/achievements/{id}/edit(id=${item.id})}">Sửa</a>
+                            <form th:action="@{/admin/achievements/{id}/delete(id=${item.id})}"
+                                  method="post"
+                                  data-confirm="Bạn có chắc chắn muốn xóa thành tựu này?">
+                                <button class="btn btn--danger btn--compact" type="submit" disabled data-needs-confirm>Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </section>
 </section>
 </body>

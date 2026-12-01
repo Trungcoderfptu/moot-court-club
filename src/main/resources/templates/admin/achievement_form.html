@@ -2,18 +2,21 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/admin_layout :: layout(${achievementForm.id != null ? 'Chỉnh sửa thành tựu' : 'Thêm thành tựu mới'}, ~{::section})}">
 <body>
-<section>
-    <h1 th:text="${achievementForm.id != null ? 'Chỉnh sửa thành tựu' : 'Thêm thành tựu mới'}">Thêm thành tựu mới</h1>
+<section class="admin-page">
+    <div class="admin-page__header">
+        <h1 class="page-title" th:text="${achievementForm.id != null ? 'Chỉnh sửa thành tựu' : 'Thêm thành tựu mới'}">Thêm thành tựu mới</h1>
+    </div>
 
-    <form th:action="@{/admin/achievements/save}"
+    <form class="form" th:action="@{/admin/achievements/save}"
           th:object="${achievementForm}"
           method="post"
-          th:attr="data-confirm=${achievementForm.id != null ? 'Bạn có chắc chắn muốn lưu thay đổi cho mục thành tựu này?' : null}">
+          th:attr="data-confirm=${achievementForm.id != null ? 'Bạn có chắc chắn muốn lưu thay đổi cho mục thành tựu này?' : null}"
+          data-submit-state>
         <input type="hidden" th:field="*{id}">
 
-        <div>
-            <label for="achievement-title">Tên giải thưởng / Thành tựu <span class="required-mark" aria-hidden="true">*</span></label>
-            <input id="achievement-title"
+        <div class="field">
+            <label class="field__label" for="achievement-title">Tên giải thưởng / Thành tựu <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="field__control" id="achievement-title"
                    type="text"
                    th:field="*{title}"
                    th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
@@ -23,9 +26,9 @@
             <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
         </div>
 
-        <div>
-            <label for="achievement-year">Năm hoặc mốc thời gian đạt được <span class="required-mark" aria-hidden="true">*</span></label>
-            <input id="achievement-year"
+        <div class="field">
+            <label class="field__label" for="achievement-year">Năm hoặc mốc thời gian đạt được <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="field__control" id="achievement-year"
                    type="text"
                    th:field="*{achievedYear}"
                    th:classappend="${#fields.hasErrors('achievedYear')} ? 'is-invalid'"
@@ -36,9 +39,9 @@
             <span class="field-error" th:if="${#fields.hasErrors('achievedYear')}" th:errors="*{achievedYear}"></span>
         </div>
 
-        <div>
-            <label for="achievement-image-url">Đường dẫn hình ảnh minh họa (URL)</label>
-            <input id="achievement-image-url"
+        <div class="field">
+            <label class="field__label" for="achievement-image-url">Đường dẫn hình ảnh minh họa (URL)</label>
+            <input class="field__control" id="achievement-image-url"
                    type="text"
                    th:field="*{imageUrl}"
                    th:classappend="${#fields.hasErrors('imageUrl')} ? 'is-invalid'"
@@ -46,7 +49,7 @@
                    maxlength="500"
                    placeholder="/images/placeholders/achievement-1.svg hoặc /uploads/... hoặc https://...">
             <span class="field-error" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}"></span>
-            <div>
+            <div class="thumbnail-box">
                 <p>Xem trước hình ảnh:</p>
                 <img id="achievement-image-preview"
                      th:src="${!#strings.isEmpty(achievementForm.imageUrl) ? achievementForm.imageUrl : ''}"
@@ -56,9 +59,9 @@
             </div>
         </div>
 
-        <div>
-            <label for="achievement-desc">Mô tả chi tiết</label>
-            <textarea id="achievement-desc"
+        <div class="field">
+            <label class="field__label" for="achievement-desc">Mô tả chi tiết</label>
+            <textarea class="field__control" id="achievement-desc"
                       th:field="*{description}"
                       th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
                       th:aria-invalid="${#fields.hasErrors('description')}"
@@ -66,9 +69,9 @@
             <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
         </div>
 
-        <div>
-            <label for="achievement-order">Thứ tự hiển thị <span class="required-mark" aria-hidden="true">*</span></label>
-            <input id="achievement-order"
+        <div class="field">
+            <label class="field__label" for="achievement-order">Thứ tự hiển thị <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="field__control" id="achievement-order"
                    type="number"
                    th:field="*{displayOrder}"
                    th:classappend="${#fields.hasErrors('displayOrder')} ? 'is-invalid'"
@@ -78,9 +81,9 @@
             <span class="field-error" th:if="${#fields.hasErrors('displayOrder')}" th:errors="*{displayOrder}"></span>
         </div>
 
-        <div>
-            <button type="submit" th:text="${achievementForm.id != null ? 'Cập nhật thành tựu' : 'Lưu thành tựu'}">Lưu thành tựu</button>
-            <a th:href="@{/admin/achievements}">Hủy bỏ</a>
+        <div class="btn-row">
+            <button class="btn btn--primary" type="submit" th:text="${achievementForm.id != null ? 'Cập nhật thành tựu' : 'Lưu thành tựu'}" data-loading-text="Đang lưu…">Lưu thành tựu</button>
+            <a class="btn btn--secondary" th:href="@{/admin/achievements}">Hủy bỏ</a>
         </div>
     </form>
     <script th:src="@{/js/admin-achievement-form.js}"></script>

@@ -25,8 +25,21 @@
     margin-top: var(--space-5);
 }
 
+.error-page__links {
+    padding: 0;
+    list-style: none;
+}
+
+.error-page__links > li {
+    max-width: none;
+}
+
 @media (min-width: 48em) {
     .error-page__title {
         font-size: 4rem;
+    }
+
+    .error-page__links .btn--block {
+        width: auto;
     }
 }

@@ -2,22 +2,26 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/admin_layout :: layout('Cài đặt thông tin CLB', ~{::section})}">
 <body>
-<section>
-    <h1>Cài đặt thông tin Câu lạc bộ</h1>
+<section class="admin-page">
+    <div class="admin-page__header">
+        <h1 class="page-title">Cài đặt thông tin Câu lạc bộ</h1>
+    </div>
 
     <p>Quản lý nội dung trang Về chúng tôi và thông tin liên hệ hiển thị công khai trên Cổng thông tin.</p>
     <p>Các trường có dấu <span class="required-mark" aria-hidden="true">*</span> là bắt buộc.</p>
 
     <form id="settings-form"
+          class="form editor-form"
           th:action="@{/admin/settings}"
           th:object="${settingsForm}"
           method="post"
           data-confirm="Bạn có chắc chắn muốn lưu thay đổi thông tin câu lạc bộ?"
+          data-submit-state
           novalidate>
 
-        <div>
-            <label for="settings-club-name">Tên câu lạc bộ <span class="required-mark" aria-hidden="true">*</span></label>
-            <input id="settings-club-name"
+        <div class="field">
+            <label class="field__label" for="settings-club-name">Tên câu lạc bộ <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="field__control" id="settings-club-name"
                    type="text"
                    th:field="*{clubName}"
                    th:classappend="${#fields.hasErrors('clubName')} ? 'is-invalid'"
@@ -27,9 +31,9 @@
             <span class="field-error" th:if="${#fields.hasErrors('clubName')}" th:errors="*{clubName}"></span>
         </div>
 
-        <div>
-            <label for="settings-short-intro">Giới thiệu ngắn gọn về CLB</label>
-            <textarea id="settings-short-intro"
+        <div class="field">
+            <label class="field__label" for="settings-short-intro">Giới thiệu ngắn gọn về CLB</label>
+            <textarea class="field__control" id="settings-short-intro"
                       th:field="*{clubShortIntro}"
                       th:classappend="${#fields.hasErrors('clubShortIntro')} ? 'is-invalid'"
                       th:aria-invalid="${#fields.hasErrors('clubShortIntro')}"
@@ -38,25 +42,27 @@
             <span class="field-error" th:if="${#fields.hasErrors('clubShortIntro')}" th:errors="*{clubShortIntro}"></span>
         </div>
 
-        <div>
-            <label id="settings-about-us-label" for="settings-about-us-input">Nội dung trang Về chúng tôi</label>
-            <div id="settings-quill-editor"
-                 data-placeholder="Nhập nội dung giới thiệu chi tiết về câu lạc bộ..."
-                 data-labelledby="settings-about-us-label"
-                 data-label-header="Kiểu đoạn văn"
-                 data-label-align="Canh lề"
-                 data-label-bold="In đậm"
-                 data-label-italic="In nghiêng"
-                 data-label-underline="Gạch chân"
-                 data-label-strike="Gạch ngang chữ"
-                 data-label-quote="Trích dẫn"
-                 data-label-code="Khối mã"
-                 data-label-ordered="Danh sách đánh số"
-                 data-label-bullet="Danh sách chấm"
-                 data-label-outdent="Giảm thụt lề"
-                 data-label-indent="Tăng thụt lề"
-                 data-label-link="Chèn liên kết"
-                 data-label-clean="Xóa định dạng"></div>
+        <div class="field">
+            <label class="field__label" id="settings-about-us-label" for="settings-about-us-input">Nội dung trang Về chúng tôi</label>
+            <div class="editor">
+                <div id="settings-quill-editor"
+                     data-placeholder="Nhập nội dung giới thiệu chi tiết về câu lạc bộ..."
+                     data-labelledby="settings-about-us-label"
+                     data-label-header="Kiểu đoạn văn"
+                     data-label-align="Canh lề"
+                     data-label-bold="In đậm"
+                     data-label-italic="In nghiêng"
+                     data-label-underline="Gạch chân"
+                     data-label-strike="Gạch ngang chữ"
+                     data-label-quote="Trích dẫn"
+                     data-label-code="Khối mã"
+                     data-label-ordered="Danh sách đánh số"
+                     data-label-bullet="Danh sách chấm"
+                     data-label-outdent="Giảm thụt lề"
+                     data-label-indent="Tăng thụt lề"
+                     data-label-link="Chèn liên kết"
+                     data-label-clean="Xóa định dạng"></div>
+            </div>
             <textarea id="settings-about-us-input"
                       th:field="*{aboutUsHtml}"
                       class="sr-only"
@@ -65,9 +71,9 @@
             <span class="field-error" th:if="${#fields.hasErrors('aboutUsHtml')}" th:errors="*{aboutUsHtml}"></span>
         </div>
 
-        <div>
-            <label for="settings-contact-email">Email liên hệ</label>
-            <input id="settings-contact-email"
+        <div class="field">
+            <label class="field__label" for="settings-contact-email">Email liên hệ</label>
+            <input class="field__control" id="settings-contact-email"
                    type="email"
                    th:field="*{contactEmail}"
                    th:classappend="${#fields.hasErrors('contactEmail')} ? 'is-invalid'"
@@ -77,9 +83,9 @@
             <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span>
         </div>
 
-        <div>
-            <label for="settings-contact-facebook">Đường dẫn Fanpage Facebook (URL)</label>
-            <input id="settings-contact-facebook"
+        <div class="field">
+            <label class="field__label" for="settings-contact-facebook">Đường dẫn Fanpage Facebook (URL)</label>
+            <input class="field__control" id="settings-contact-facebook"
                    type="url"
                    th:field="*{contactFacebook}"
                    th:classappend="${#fields.hasErrors('contactFacebook')} ? 'is-invalid'"
@@ -89,9 +95,9 @@
             <span class="field-error" th:if="${#fields.hasErrors('contactFacebook')}" th:errors="*{contactFacebook}"></span>
         </div>
 
-        <div>
-            <label for="settings-contact-address">Địa chỉ phòng sinh hoạt CLB</label>
-            <input id="settings-contact-address"
+        <div class="field">
+            <label class="field__label" for="settings-contact-address">Địa chỉ phòng sinh hoạt CLB</label>
+            <input class="field__control" id="settings-contact-address"
                    type="text"
                    th:field="*{contactAddress}"
                    th:classappend="${#fields.hasErrors('contactAddress')} ? 'is-invalid'"
@@ -100,9 +106,9 @@
             <span class="field-error" th:if="${#fields.hasErrors('contactAddress')}" th:errors="*{contactAddress}"></span>
         </div>
 
-        <div>
-            <button type="submit">Lưu cài đặt</button>
-            <a th:href="@{/admin}">Quay lại Dashboard</a>
+        <div class="btn-row editor-form__submit">
+            <button class="btn btn--primary" type="submit" data-loading-text="Đang lưu…">Lưu cài đặt</button>
+            <a class="btn btn--secondary" th:href="@{/admin}">Quay lại Dashboard</a>
         </div>
     </form>
 

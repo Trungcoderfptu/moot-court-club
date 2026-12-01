@@ -4,37 +4,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng nhập quản trị | CMS Moot Court Club</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap">
     <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/variables.css}">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/components/buttons.css}">
+    <link rel="stylesheet" th:href="@{/css/components/forms.css}">
+    <link rel="stylesheet" th:href="@{/css/components/feedback.css}">
+    <link rel="stylesheet" th:href="@{/css/components/header.css}">
+    <link rel="stylesheet" th:href="@{/css/components/auth.css}">
 </head>
-<body>
+<body class="auth">
 <main>
-    <section>
+    <section class="auth__panel">
+        <div class="brand">
+            <img th:src="@{/images/logo-mark.svg}" alt="" width="40" height="40">
+            <span class="brand__name">CMS Moot Court Club</span>
+        </div>
+
         <h1>Đăng nhập Quản trị CMS</h1>
 
-        <div th:if="${loginError != null}" role="alert">
+        <div class="flash flash--error" th:if="${loginError != null}" role="alert">
             <p th:text="${loginError}"></p>
         </div>
 
-        <div th:if="${logoutMessage != null}" role="status">
+        <div class="flash flash--success" th:if="${logoutMessage != null}" role="status">
             <p th:text="${logoutMessage}"></p>
         </div>
 
-        <form th:action="@{/admin/login}" method="post">
-            <div>
-                <label for="username">Tên đăng nhập hoặc Email</label>
-                <input id="username" type="text" name="username" required autofocus autocomplete="username">
+        <form class="form" th:action="@{/admin/login}" method="post" data-submit-state>
+            <div class="field">
+                <label class="field__label" for="username">Tên đăng nhập hoặc Email</label>
+                <input class="field__control" id="username" type="text" name="username" required autofocus autocomplete="username">
+            </div>
+            <div class="field">
+                <label class="field__label" for="password">Mật khẩu</label>
+                <input class="field__control" id="password" type="password" name="password" required autocomplete="current-password">
             </div>
             <div>
-                <label for="password">Mật khẩu</label>
-                <input id="password" type="password" name="password" required autocomplete="current-password">
-            </div>
-            <div>
-                <button type="submit">Đăng nhập</button>
+                <button class="btn btn--primary btn--block" type="submit" data-loading-text="Đang đăng nhập…">Đăng nhập</button>
             </div>
         </form>
 
         <p>
-            <a th:href="@{/}">Quay về trang chủ</a>
+            <a class="link-more" th:href="@{/}"><span class="link-more__label">Quay về trang chủ</span></a>
         </p>
     </section>
 </main>

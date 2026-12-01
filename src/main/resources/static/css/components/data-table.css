@@ -48,6 +48,40 @@
     font-weight: var(--weight-regular);
 }
 
+.data-table td p {
+    max-width: none;
+    margin: var(--space-1) 0 0;
+}
+
+/* Ô có nhiều phần tử (email và IP, đường dẫn và nút, trạng thái và nút) phải bọc lại thành một khối */
+.cell-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    align-content: start;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.cell-stack > * {
+    max-width: 100%;
+    margin: 0;
+}
+
+/* Nhãn trạng thái ngắn: không bẻ giữa chữ khi cột hẹp */
+.data-table .badge {
+    overflow-wrap: normal;
+    white-space: nowrap;
+}
+
+.data-table__thumb {
+    max-width: 100%;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-alt);
+    color: var(--color-text-muted);
+}
+
 /* Số, ngày giờ: không bẻ giữa chừng */
 .data-table__nowrap {
     overflow-wrap: normal;
@@ -170,6 +204,21 @@
     .data-table--actions-below td.data-table__actions {
         grid-column: 2 / -1;
         padding-top: 0;
+    }
+}
+
+/* Bảng bình luận (8 cột) và thành viên (9 cột) dùng cùng cách xếp, chỉ khác bề rộng cột */
+@container (min-width: 56.01rem) {
+    .data-table--comments.data-table--actions-below tr {
+        grid-template-columns: 2.5rem 8rem 12rem minmax(0, 1.4fr) minmax(0, 1fr) 7rem 7rem;
+    }
+
+    .data-table--members.data-table--actions-below tr {
+        grid-template-columns: 2.5rem 4rem minmax(0, 1fr) minmax(0, 1fr) 6.5rem minmax(0, 1.5fr) 4rem 9.5rem;
+    }
+
+    .data-table--members.data-table--actions-below td.data-table__actions {
+        grid-column: 3 / -1;
     }
 }
 

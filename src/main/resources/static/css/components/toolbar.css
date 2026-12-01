@@ -28,8 +28,14 @@
     gap: var(--space-2);
 }
 
-.row-actions > form {
+.row-actions > form,
+.cell-stack > form {
     margin: 0;
+}
+
+/* Link lọc nhanh theo trạng thái (kiểu chip ở badges.css) */
+.filter-links {
+    max-width: none;
 }
 
 @media (min-width: 48em) {

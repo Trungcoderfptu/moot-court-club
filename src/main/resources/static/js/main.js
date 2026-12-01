@@ -508,6 +508,23 @@
         });
     }
 
+    /* Danh dau muc menu quan tri khop duong dan dang mo; trang con (vd. .../edit) danh dau muc cha */
+    function initAdminCurrentPage() {
+        var links = document.querySelectorAll(".admin-nav a[href]:not([target])");
+        var path = window.location.pathname;
+        var best = null;
+        links.forEach(function (link) {
+            var linkPath = link.pathname;
+            var matches = path === linkPath || path.indexOf(linkPath + "/") === 0;
+            if (matches && (!best || linkPath.length > best.pathname.length)) {
+                best = link;
+            }
+        });
+        if (best) {
+            best.setAttribute("aria-current", best.pathname === path ? "page" : "true");
+        }
+    }
+
     /* Phan chung cua hai menu: bam nut de mo/dong, Esc de dong */
     function bindMenuToggle(menu) {
         menu.toggle.addEventListener("click", function () {
@@ -683,6 +700,7 @@
         bindCopyButtons();
         initNavToggle();
         initAdminMenu();
+        initAdminCurrentPage();
         initModal();
         initToast();
     }

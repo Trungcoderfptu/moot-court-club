@@ -2,114 +2,129 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/admin_layout :: layout('Kiểm duyệt bình luận', ~{::section})}">
 <body>
-<section>
-    <h1>Kiểm duyệt Bình luận</h1>
+<section class="admin-page">
+    <div class="admin-page__header">
+        <h1 class="page-title">Kiểm duyệt Bình luận</h1>
+    </div>
 
-    <section aria-label="Bộ lọc bình luận">
+    <section class="admin-panel" aria-label="Bộ lọc bình luận">
         <h2>Lọc theo trạng thái</h2>
-        <p>
-            <a th:href="@{/admin/comments}">Tất cả</a>
-            |
-            <a th:href="@{/admin/comments(status='PENDING')}">Chờ duyệt</a>
-            |
-            <a th:href="@{/admin/comments(status='APPROVED')}">Đã duyệt</a>
-            |
-            <a th:href="@{/admin/comments(status='HIDDEN')}">Đã ẩn</a>
+        <p class="chip-list filter-links">
+            <a class="chip" th:href="@{/admin/comments}"
+               th:aria-current="${#strings.isEmpty(selectedStatus) ? 'true' : null}">Tất cả</a>
+            <span class="sr-only" aria-hidden="true">|</span>
+            <a class="chip" th:href="@{/admin/comments(status='PENDING')}"
+               th:aria-current="${selectedStatus == 'PENDING' ? 'true' : null}">Chờ duyệt</a>
+            <span class="sr-only" aria-hidden="true">|</span>
+            <a class="chip" th:href="@{/admin/comments(status='APPROVED')}"
+               th:aria-current="${selectedStatus == 'APPROVED' ? 'true' : null}">Đã duyệt</a>
+            <span class="sr-only" aria-hidden="true">|</span>
+            <a class="chip" th:href="@{/admin/comments(status='HIDDEN')}"
+               th:aria-current="${selectedStatus == 'HIDDEN' ? 'true' : null}">Đã ẩn</a>
         </p>
 
-        <form th:action="@{/admin/comments}" method="get">
-            <label for="filter-comment-status">Trạng thái</label>
-            <select id="filter-comment-status" name="status">
-                <option value="">-- Tất cả trạng thái --</option>
-                <option th:each="st : ${statuses}"
-                        th:value="${st.name()}"
-                        th:text="${st.name() == 'PENDING' ? 'Chờ duyệt' : (st.name() == 'APPROVED' ? 'Đã duyệt' : 'Đã ẩn')}"
-                        th:selected="${selectedStatus == st.name()}">
-                </option>
-            </select>
-            <button type="submit">Lọc</button>
-            <a th:href="@{/admin/comments}">Đặt lại</a>
+        <form class="toolbar" th:action="@{/admin/comments}" method="get">
+            <div class="field">
+                <label class="field__label" for="filter-comment-status">Trạng thái</label>
+                <select class="field__control" id="filter-comment-status" name="status">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st.name()}"
+                            th:text="${st.name() == 'PENDING' ? 'Chờ duyệt' : (st.name() == 'APPROVED' ? 'Đã duyệt' : 'Đã ẩn')}"
+                            th:selected="${selectedStatus == st.name()}">
+                    </option>
+                </select>
+            </div>
+            <div class="toolbar__actions">
+                <button class="btn btn--secondary" type="submit">Lọc</button>
+                <a class="link-more" th:href="@{/admin/comments}">Đặt lại</a>
+            </div>
         </form>
     </section>
 
-    <section aria-label="Danh sách bình luận">
+    <section class="admin-panel" aria-label="Danh sách bình luận">
         <h2>Danh sách bình luận</h2>
-        <p th:if="${commentPage.empty}">Chưa có bình luận nào phù hợp.</p>
+        <p class="empty-state" th:if="${commentPage.empty}">Chưa có bình luận nào phù hợp.</p>
 
-        <table th:if="${!commentPage.empty}">
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Người gửi</th>
-                <th>Email / IP</th>
-                <th>Nội dung bình luận</th>
-                <th>Bài viết</th>
-                <th>Trạng thái</th>
-                <th>Thời gian gửi</th>
-                <th>Thao tác</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="item : ${commentPage.content}">
-                <td th:text="${item.id}"></td>
-                <td th:text="${item.authorName}"></td>
-                <td>
-                    <span th:text="${!#strings.isEmpty(item.authorEmail) ? item.authorEmail : '-'}"></span>
-                    <br>
-                    <small th:text="${!#strings.isEmpty(item.clientIp) ? item.clientIp : '-'}"></small>
-                </td>
-                <td th:text="${item.content}"></td>
-                <td>
-                    <span th:text="${!#strings.isEmpty(item.articleTitle) ? item.articleTitle : '-'}"></span>
-                    <br>
-                    <code th:if="${!#strings.isEmpty(item.articleSlug)}" th:text="${item.articleSlug}"></code>
-                    <span th:if="${item.articleId != null}">
-                        <br>
-                        <a th:href="@{/admin/articles/{id}/edit(id=${item.articleId})}">Sửa bài viết</a>
-                    </span>
-                </td>
-                <td>
-                    <span class="badge"
-                          th:classappend="${item.status.name() == 'APPROVED' ? 'badge--success' : (item.status.name() == 'PENDING' ? 'badge--warning' : 'badge--danger')}"
-                          th:text="${item.status.name() == 'PENDING' ? 'Chờ duyệt' : (item.status.name() == 'APPROVED' ? 'Đã duyệt' : 'Đã ẩn')}"></span>
-                </td>
-                <td th:text="${item.createdAt != null ? #temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm') : '-'}"></td>
-                <td>
-                    <form th:if="${item.status.name() != 'APPROVED'}"
-                          th:action="@{/admin/comments/{id}/approve(id=${item.id})}"
-                          method="post"
-                          data-confirm="Bạn có chắc chắn muốn duyệt hiển thị bình luận này trên trang công khai?">
-                        <input type="hidden" name="filterStatus" th:value="${selectedStatus}">
-                        <input type="hidden" name="filterPage" th:value="${commentPage.number}">
-                        <button type="submit">Duyệt</button>
-                    </form>
+        <div class="data-table-wrap">
+            <table class="data-table data-table--actions-below data-table--comments" role="table" th:if="${!commentPage.empty}">
+                <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader">ID</th>
+                    <th role="columnheader">Người gửi</th>
+                    <th role="columnheader">Email / IP</th>
+                    <th role="columnheader">Nội dung bình luận</th>
+                    <th role="columnheader">Bài viết</th>
+                    <th role="columnheader">Trạng thái</th>
+                    <th role="columnheader">Thời gian gửi</th>
+                    <th role="columnheader">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody role="rowgroup">
+                <tr role="row" th:each="item : ${commentPage.content}">
+                    <td role="cell" data-label="ID" th:text="${item.id}"></td>
+                    <td role="cell" class="data-table__main" th:text="${item.authorName}"></td>
+                    <td role="cell" data-label="Email / IP">
+                        <div class="cell-stack">
+                            <span th:text="${!#strings.isEmpty(item.authorEmail) ? item.authorEmail : '-'}"></span>
+                            <small th:text="${!#strings.isEmpty(item.clientIp) ? item.clientIp : '-'}"></small>
+                        </div>
+                    </td>
+                    <td role="cell" class="data-table__text" data-label="Nội dung bình luận" th:text="${item.content}"></td>
+                    <td role="cell" data-label="Bài viết">
+                        <div class="cell-stack">
+                            <span th:text="${!#strings.isEmpty(item.articleTitle) ? item.articleTitle : '-'}"></span>
+                            <code th:if="${!#strings.isEmpty(item.articleSlug)}" th:text="${item.articleSlug}"></code>
+                            <span th:if="${item.articleId != null}">
+                                <a class="link-more" th:href="@{/admin/articles/{id}/edit(id=${item.articleId})}">Sửa bài viết</a>
+                            </span>
+                        </div>
+                    </td>
+                    <td role="cell" data-label="Trạng thái">
+                        <span class="badge"
+                              th:classappend="${item.status.name() == 'APPROVED' ? 'badge--success' : (item.status.name() == 'PENDING' ? 'badge--warning' : 'badge--danger')}"
+                              th:text="${item.status.name() == 'PENDING' ? 'Chờ duyệt' : (item.status.name() == 'APPROVED' ? 'Đã duyệt' : 'Đã ẩn')}"></span>
+                    </td>
+                    <td role="cell" class="data-table__nowrap" data-label="Thời gian gửi" th:text="${item.createdAt != null ? #temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+                    <td role="cell" class="data-table__actions">
+                        <div class="row-actions">
+                            <form th:if="${item.status.name() != 'APPROVED'}"
+                                  th:action="@{/admin/comments/{id}/approve(id=${item.id})}"
+                                  method="post"
+                                  data-confirm="Bạn có chắc chắn muốn duyệt hiển thị bình luận này trên trang công khai?">
+                                <input type="hidden" name="filterStatus" th:value="${selectedStatus}">
+                                <input type="hidden" name="filterPage" th:value="${commentPage.number}">
+                                <button class="btn btn--primary btn--compact" type="submit">Duyệt</button>
+                            </form>
 
-                    <form th:if="${item.status.name() != 'HIDDEN'}"
-                          th:action="@{/admin/comments/{id}/hide(id=${item.id})}"
-                          method="post"
-                          data-confirm="Bạn có chắc chắn muốn ẩn bình luận này khỏi trang công khai?">
-                        <input type="hidden" name="filterStatus" th:value="${selectedStatus}">
-                        <input type="hidden" name="filterPage" th:value="${commentPage.number}">
-                        <button type="submit">Ẩn</button>
-                    </form>
+                            <form th:if="${item.status.name() != 'HIDDEN'}"
+                                  th:action="@{/admin/comments/{id}/hide(id=${item.id})}"
+                                  method="post"
+                                  data-confirm="Bạn có chắc chắn muốn ẩn bình luận này khỏi trang công khai?">
+                                <input type="hidden" name="filterStatus" th:value="${selectedStatus}">
+                                <input type="hidden" name="filterPage" th:value="${commentPage.number}">
+                                <button class="btn btn--secondary btn--compact" type="submit">Ẩn</button>
+                            </form>
 
-                    <form th:action="@{/admin/comments/{id}/delete(id=${item.id})}"
-                          method="post"
-                          data-confirm="Bạn có chắc chắn muốn xóa vĩnh viễn bình luận này?">
-                        <input type="hidden" name="filterStatus" th:value="${selectedStatus}">
-                        <input type="hidden" name="filterPage" th:value="${commentPage.number}">
-                        <button type="submit">Xóa</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+                            <form th:action="@{/admin/comments/{id}/delete(id=${item.id})}"
+                                  method="post"
+                                  data-confirm="Bạn có chắc chắn muốn xóa vĩnh viễn bình luận này?">
+                                <input type="hidden" name="filterStatus" th:value="${selectedStatus}">
+                                <input type="hidden" name="filterPage" th:value="${commentPage.number}">
+                                <button class="btn btn--danger btn--compact" type="submit" disabled data-needs-confirm>Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
 
-        <nav th:if="${commentPage.totalPages > 1}" aria-label="Phân trang bình luận">
-            <a th:if="${commentPage.hasPrevious()}"
+        <nav class="pagination" th:if="${commentPage.totalPages > 1}" aria-label="Phân trang bình luận">
+            <a class="pagination__link pagination__prev" th:if="${commentPage.hasPrevious()}"
                th:href="@{/admin/comments(status=${!#strings.isEmpty(selectedStatus) ? selectedStatus : null}, page=${commentPage.number - 1})}">Trang trước</a>
-            <span th:text="${(commentPage.number + 1) + ' / ' + commentPage.totalPages}"></span>
-            <a th:if="${commentPage.hasNext()}"
+            <span class="pagination__status" th:text="${(commentPage.number + 1) + ' / ' + commentPage.totalPages}"></span>
+            <a class="pagination__link pagination__next" th:if="${commentPage.hasNext()}"
                th:href="@{/admin/comments(status=${!#strings.isEmpty(selectedStatus) ? selectedStatus : null}, page=${commentPage.number + 1})}">Trang sau</a>
         </nav>
     </section>
