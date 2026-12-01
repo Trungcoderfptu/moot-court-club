@@ -9,15 +9,19 @@ Cập nhật lần cuối: 01/12/2026. Đã đối chiếu với code trên `mai
 Các mục còn mở, xếp theo ưu tiên (mục trên cần trước). Mã trong ngoặc trỏ tới dòng chi tiết ở các bảng bên dưới.
 
 1. **Danh sách chấm** (Lead): theo code, danh sách chấm trong bài viết và trang Về chúng tôi sẽ thành danh sách số sau khi lưu (chưa chạy thử). Cần thử, rồi chốt cách lấy HTML hoặc sửa bộ lọc. (E1–E3)
-2. **Gộp `main.js` và `global.css`** (Frontend, báo Lead): hai bản dùng chung cờ khởi tạo, chép đè sẽ làm hỏng trang admin. (P22)
-3. **Thông báo hiện hai lần** (Dev Public): trang chi tiết bài viết in thông báo ở cả header và khu bình luận. (P15)
-4. **Dữ liệu còn thiếu cho giao diện** (Dev Public): `activeMenu`, `initials`, vòng lặp số trang. (P9, B4, P7)
-5. **Trạng thái trống và câu chữ** (Dev Public): trang chủ, liên hệ, danh sách tin khác bản tĩnh. (P1, P2, P6, P12, B9)
-6. **Quy tắc nhóm** (Lead): ghi quyết định 29/11 vào `Rule.md` và `TeamPlan.md`; báo nhau trước khi sửa `header.html`, `footer.html`. (L2, P8)
-7. **Giới hạn nhập liệu ở admin** (Dev Public): banner, ảnh thành viên, năm đạt giải. (B1, B2, B5, B7)
-8. **Dữ liệu mẫu** (Lead): tiêu đề trùng, đuôi "(Moot Court Club)", tên trường chưa điền, ảnh nền đậm. (D1–D5)
-9. **Giải nổi bật và tác giả** (Lead): chốt có làm hay bỏ. (B6, P19)
-10. **Dọn repo và mã thông báo** (Lead): file thừa ở gốc, thông báo viết cứng trong DTO. (L6, L7)
+2. **Xóa an toàn và gộp `main.js`** (Lead): trên `main`, JavaScript không chạy thì bấm "Xóa" là xóa ngay. Pha B gộp hộp xác nhận mới vào `main.js` (chép đè sẽ hỏng trang admin) và thêm thuộc tính vào nút xóa. Chốt thêm có khóa "Xuất bản", "Ẩn", "Chuyển nháp", "Đăng xuất" không; trạng thái đang gửi cũng nằm trong phần gộp này. (A8, P22, A1)
+3. **Màu nhãn trạng thái** (Lead và Dev Public, trước Pha B): cho thêm `th:classappend` hay dùng một kiểu trung tính. (A4)
+4. **Thông báo hiện hai lần** (Dev Public): trang chi tiết bài viết in thông báo ở cả header và khu bình luận. (P15)
+5. **Dữ liệu còn thiếu cho giao diện** (Dev Public): `activeMenu`, `initials`, vòng lặp số trang. (P9, B4, P7)
+6. **Trình soạn thảo cho bàn phím và trình đọc màn hình** (Lead và Dev Public): thiếu nhãn tiếng Việt, mở trang thì con trỏ nhảy vào trình soạn thảo, ảnh chèn không có `alt`; đổi cấu trúc lưới ảnh thì báo Frontend. (A9, A10, E4, A7)
+7. **Thao tác dễ nhầm ở admin** (Lead): "Xem bài viết" của bình luận mở form sửa; trang đăng nhập chưa báo lỗi bỏ trống bằng tiếng Việt. (A3, A2)
+8. **Trạng thái trống và câu chữ trang public** (Dev Public): trang chủ, liên hệ, danh sách tin khác bản tĩnh. (P1, P2, P6, P12, B9)
+9. **Quy tắc nhóm** (Lead): ghi quyết định 29/11 vào `Rule.md` và `TeamPlan.md`; báo nhau trước khi sửa `header.html`, `footer.html`. (L2, P8)
+10. **Giới hạn nhập liệu ở admin** (Dev Public): banner, ảnh thành viên, năm đạt giải. (B1, B2, B5, B7)
+11. **Chữ và cột ở admin** (Lead): đề xuất đổi cho người không chuyên dễ dùng, ví dụ "Dashboard" thành "Bảng điều khiển", ẩn cột "ID". (A6)
+12. **Dữ liệu mẫu** (Lead): tiêu đề trùng, đuôi "(Moot Court Club)", tên trường chưa điền, ảnh nền đậm. (D1–D5)
+13. **Giải nổi bật và tác giả** (Lead): chốt có làm hay bỏ. (B6, P19)
+14. **Dọn repo và mã thông báo** (Lead): file thừa ở gốc, thông báo viết cứng trong DTO. (L6, L7)
 
 ## 1. Backend
 
