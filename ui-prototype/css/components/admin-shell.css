@@ -1,0 +1,221 @@
+/*
+ * Khung khu vực quản trị. Khớp cấu trúc admin_layout.html hiện có:
+ *   body.admin > header.admin-header (nhận diện, nav > ul > li, flash) + main#admin-main
+ * Pha B chỉ thêm class, thẻ bọc và nút menu.
+ * Từ 1024px: thanh trên và sidebar cố định. Nhỏ hơn: nút menu mở danh sách.
+ * Cần header.css (nhận diện, nút menu) đứng trước và js/admin.js.
+ */
+
+.admin {
+    --admin-topbar-height: 4rem;
+    --admin-sidebar-width: 15rem;
+    --admin-rule-height: 4px;
+    --gutter: var(--space-4);
+}
+
+/* ---------- Thanh trên ---------- */
+
+.admin-header {
+    position: relative;
+}
+
+.admin-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    height: var(--admin-topbar-height);
+    padding-inline: var(--gutter);
+    border-bottom: var(--rule-primary-width) solid var(--color-rule-primary);
+    box-shadow: 0 var(--rule-secondary-width) 0 var(--color-rule-secondary);
+    background: var(--color-bg);
+}
+
+.admin-topbar .brand {
+    min-width: 0;
+}
+
+/* ---------- Danh sách điều hướng ---------- */
+
+.admin-nav {
+    position: absolute;
+    top: calc(var(--admin-topbar-height) + var(--admin-rule-height));
+    right: 0;
+    left: 0;
+    z-index: 15;
+    display: none;
+    height: calc(100vh - var(--admin-topbar-height) - var(--admin-rule-height));
+    height: calc(100dvh - var(--admin-topbar-height) - var(--admin-rule-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: var(--space-3) var(--space-6);
+    background: var(--color-bg-alt);
+}
+
+.admin-header.is-open .admin-nav {
+    display: block;
+}
+
+html:has(.admin-header.is-open) {
+    overflow: hidden;
+}
+
+.admin-nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-nav li {
+    max-width: none;
+}
+
+.admin-nav form {
+    margin: 0;
+}
+
+.admin-nav a,
+.admin-nav button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: var(--target-min);
+    padding: var(--space-2) var(--gutter);
+    border: 0;
+    border-left: var(--space-1) solid transparent;
+    background: transparent;
+    color: var(--color-heading);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.admin-nav a[aria-current] {
+    border-left-color: var(--color-action);
+    background: var(--color-bg);
+    color: var(--color-action);
+    font-weight: var(--weight-semibold);
+}
+
+.admin-nav__separated {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+@media (hover: hover) {
+    .admin-nav a:hover,
+    .admin-nav button:hover {
+        color: var(--color-action);
+        text-decoration: underline;
+    }
+}
+
+/* ---------- Vùng nội dung ---------- */
+
+.admin-flash {
+    padding-inline: var(--gutter);
+}
+
+.admin-flash > * {
+    max-width: 75rem;
+}
+
+.admin-main {
+    padding: var(--space-5) var(--gutter) var(--space-8);
+}
+
+.admin-page {
+    max-width: 75rem;
+    overflow-wrap: anywhere;
+}
+
+.admin-page h1 {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+}
+
+.admin-page h2 {
+    font-size: var(--text-h3);
+    line-height: var(--leading-h3);
+}
+
+.admin-page__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+}
+
+.admin-page__header > * {
+    min-width: 0;
+    margin: 0;
+}
+
+.admin-panel {
+    margin-bottom: var(--space-6);
+}
+
+/* Không có JavaScript: menu hiện sẵn dạng danh sách */
+@media (scripting: none) {
+    .admin-header__toggle {
+        display: none;
+    }
+
+    .admin-nav {
+        position: static;
+        display: block;
+        height: auto;
+    }
+}
+
+@media (min-width: 48em) {
+    .admin {
+        --gutter: var(--space-5);
+    }
+}
+
+@media (min-width: 64em) {
+    html:has(.admin) {
+        scroll-padding-top: 5rem;
+    }
+
+    .admin {
+        padding-top: calc(var(--admin-topbar-height) + var(--admin-rule-height));
+        padding-left: var(--admin-sidebar-width);
+    }
+
+    .admin-topbar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: 0;
+        z-index: 20;
+    }
+
+    .admin-header__toggle {
+        display: none;
+    }
+
+    .admin-nav,
+    .admin-header.is-open .admin-nav {
+        position: fixed;
+        top: calc(var(--admin-topbar-height) + var(--admin-rule-height));
+        right: auto;
+        bottom: 0;
+        left: 0;
+        display: block;
+        width: var(--admin-sidebar-width);
+        height: auto;
+        border-right: var(--border-width) solid var(--color-border);
+    }
+
+    .admin-nav a,
+    .admin-nav button {
+        padding-inline: var(--space-4);
+    }
+}

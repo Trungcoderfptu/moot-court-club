@@ -1,4 +1,7 @@
-/* Nút: chỉ có hai kiểu (primary, secondary). Dùng được cho <button> và <a>. */
+/*
+ * Nút: primary, secondary và danger (thao tác xóa). Dùng được cho <button> và <a>.
+ * .btn--compact dùng trong bảng, vẫn giữ vùng bấm tối thiểu.
+ */
 
 .btn {
     display: inline-flex;
@@ -36,6 +39,18 @@
     color: var(--color-heading);
 }
 
+.btn--danger,
+.btn--danger:active {
+    border-color: var(--color-action);
+    background: var(--color-bg);
+    color: var(--color-action);
+}
+
+.btn--compact {
+    min-height: var(--target-min);
+    padding-inline: var(--space-3);
+}
+
 .btn:active {
     transform: translateY(1px);
 }
@@ -54,6 +69,11 @@
     .btn--secondary:hover {
         background: color-mix(in srgb, currentColor 8%, transparent);
         color: var(--color-heading);
+    }
+
+    .btn--danger:hover {
+        background: var(--color-action-soft);
+        color: var(--color-action-hover);
     }
 }
 
