@@ -744,3 +744,16 @@ Khi deploy
   - `.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`: **231/231** test pass.
   - Phần của Lead (TTFB, thời gian tải, đóng gói, HTTPS) chưa làm nên Task 7.5 chưa đánh `[DONE]`.
   - Chưa thử điện thoại thật, Firefox, Safari.
+
+### 2026-12-01 — [UI] Pha B: Hero dự phòng trang chủ (P2) và sửa ghi chú
+- **Thay đổi thực hiện:**
+  - `public/home.html`, `hero.css`: không có banner đang bật thì hiện hero chữ từ `clubInfo` (tên và giới thiệu ngắn); `clubInfo` null hoặc thiếu tên thì giữ câu báo trống. Khối `th:if` cũ giữ nguyên, chỉ bọc thêm điều kiện ở thẻ ngoài.
+  - `footer.css`: đoạn giới thiệu trong footer xuống dòng được với chuỗi dài không khoảng trắng.
+  - `NOTES-PHA-B.md`: bổ sung các chi tiết bị rơi khi viết lại và sửa P2 (Lead đã cho phép làm hero dự phòng).
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Viết lại một dòng ghi chú theo trạng thái mới đã làm rơi quyết định cũ, khiến P2 thành câu hỏi sai gửi Lead → đối chiếu dòng cũ trước khi viết lại; sửa `.md` bằng công cụ Edit rồi kiểm mã không mất, không lặp.
+  - Phần tử lưới có `justify-items: start` không co theo `overflow-wrap: break-word` → dùng `overflow-wrap: anywhere`.
+  - Bộ dữ liệu thử trước đó chưa đưa chuỗi dài vào giới thiệu ngắn nên lỗi footer lọt qua → mỗi trường đều cần thử chuỗi dài không khoảng trắng.
+  - Đổi dữ liệu dùng chung để kiểm tra (tắt banner): ghi trạng thái trước, bật lại trong `finally`, chỉ bấm khi trạng thái khác mong muốn, rồi so lại toàn bộ bảng.
+  - `pom.xml` có `spring-boot-devtools`: bản đang chạy có thể tự khởi động lại khi `target/classes` thay đổi, nên tránh chạy `mvnw` trong lúc đang đo trên ứng dụng thật.
+- **Kiểm tra:** tắt cả 2 banner trên Neon dev, trang chủ hiện hero dự phòng, đạt các phép đo ở 360, 375, 768, 1024, 1280; bật lại, bảng banner giống hệt trước khi thử. Các nhánh `clubInfo` null, tên trống, thiếu giới thiệu, dữ liệu dài kiểm bằng test render tạm (đã xóa). **231/231** test pass.
