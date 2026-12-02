@@ -1,6 +1,6 @@
 /*
  * Khung đọc cho HTML do admin soạn bằng trình soạn thảo (Quill), dùng cho trang
- * "Về chúng tôi" và chi tiết bài viết. Chỉ dựa vào các thẻ và lớp mà bộ lọc
+ * "Giới thiệu" và chi tiết bài viết. Chỉ dựa vào các thẻ và lớp mà bộ lọc
  * HtmlSanitizerUtil giữ lại (không có figure, style, id, data-*).
  *
  *   <article class="container prose-page">
