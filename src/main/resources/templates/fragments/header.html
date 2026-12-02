@@ -1,29 +1,41 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <body>
-<header th:fragment="siteHeader">
-    <div>
-        <a th:href="@{/}">Moot Court Club</a>
+<header th:fragment="siteHeader" class="site-header">
+    <div class="site-header__bar">
+        <div class="container site-header__inner">
+            <div class="site-header__brand">
+                <a class="brand" th:href="@{/}">
+                    <img th:src="@{/images/logo-mark.svg}" alt="" width="40" height="40">
+                    <span class="brand__name">Moot Court Club</span>
+                </a>
+            </div>
+            <button type="button" class="site-header__toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+                <span class="site-header__icon" aria-hidden="true"></span>
+            </button>
+            <div class="site-header__panel" id="site-menu">
+                <nav class="site-nav" aria-label="Điều hướng chính">
+                    <ul>
+                        <li><a th:href="@{/}" th:aria-current="${activeMenu == 'home' ? 'page' : null}">Trang chủ</a></li>
+                        <li><a th:href="@{/ve-chung-toi}" th:aria-current="${activeMenu == 'about' ? 'page' : null}">Giới thiệu</a></li>
+                        <li><a th:href="@{/ban-chu-nhiem}" th:aria-current="${activeMenu == 'members' ? 'page' : null}">Ban chủ nhiệm</a></li>
+                        <li><a th:href="@{/thanh-tuu}" th:aria-current="${activeMenu == 'achievements' ? 'page' : null}">Thành tựu</a></li>
+                        <li><a th:href="@{/tin-tuc}" th:aria-current="${activeMenu == 'articles' ? 'page' : null}">Tin tức</a></li>
+                        <li><a th:href="@{/lien-he}" th:aria-current="${activeMenu == 'contact' ? 'page' : null}">Liên hệ</a></li>
+                    </ul>
+                </nav>
+                <form class="search-form site-header__search" th:action="@{/tin-tuc}" method="get" role="search">
+                    <label class="sr-only" for="header-search-keyword">Tìm kiếm</label>
+                    <input class="field__control" id="header-search-keyword" type="search" name="keyword" th:value="${keyword}" placeholder="Nhập từ khóa bài viết">
+                    <button class="btn btn--secondary" type="submit">Tìm</button>
+                </form>
+            </div>
+        </div>
     </div>
-    <nav aria-label="Điều hướng chính">
-        <ul>
-            <li><a th:href="@{/}" th:aria-current="${activeMenu == 'home' ? 'page' : null}">Trang chủ</a></li>
-            <li><a th:href="@{/ve-chung-toi}" th:aria-current="${activeMenu == 'about' ? 'page' : null}">Về chúng tôi</a></li>
-            <li><a th:href="@{/ban-chu-nhiem}" th:aria-current="${activeMenu == 'members' ? 'page' : null}">Ban chủ nhiệm</a></li>
-            <li><a th:href="@{/thanh-tuu}" th:aria-current="${activeMenu == 'achievements' ? 'page' : null}">Thành tựu</a></li>
-            <li><a th:href="@{/tin-tuc}" th:aria-current="${activeMenu == 'articles' ? 'page' : null}">Tin tức</a></li>
-            <li><a th:href="@{/lien-he}" th:aria-current="${activeMenu == 'contact' ? 'page' : null}">Liên hệ</a></li>
-        </ul>
-    </nav>
-    <form th:action="@{/tin-tuc}" method="get" role="search">
-        <label for="header-search-keyword">Tìm kiếm</label>
-        <input id="header-search-keyword" type="search" name="keyword" th:value="${keyword}" placeholder="Nhập từ khóa bài viết">
-        <button type="submit">Tìm</button>
-    </form>
-    <div th:if="${SUCCESS_MESSAGE != null and !(hideHeaderFlash == true)}" role="status">
+    <div class="container flash flash--success" th:if="${SUCCESS_MESSAGE != null and !(hideHeaderFlash == true)}" role="status">
         <p th:text="${SUCCESS_MESSAGE}"></p>
     </div>
-    <div th:if="${ERROR_MESSAGE != null and !(hideHeaderFlash == true)}" role="alert">
+    <div class="container flash flash--error" th:if="${ERROR_MESSAGE != null and !(hideHeaderFlash == true)}" role="alert">
         <p th:text="${ERROR_MESSAGE}"></p>
     </div>
 </header>

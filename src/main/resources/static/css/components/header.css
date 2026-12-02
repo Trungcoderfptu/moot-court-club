@@ -300,8 +300,9 @@ html:has(.site-header.is-open) {
         min-width: 0;
     }
 
+    /* 14rem đủ chỗ cho chữ gợi ý "Nhập từ khóa bài viết"; sát mốc 1200px ô vẫn co lại */
     .site-header__search > .field__control {
-        flex: 0 1 11rem;
+        flex: 0 1 14rem;
         min-width: 0;
     }
 }
