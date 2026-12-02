@@ -788,3 +788,8 @@ Khi deploy
 ### 2026-12-02 — [UI] Pha B: Bỏ đường kẻ đôi phía trên tiêu đề trang
 - **Thay đổi thực hiện:** xóa quy tắc `.page-title::before` trong `base.css` (đường kẻ đôi navy và vàng đồng trên tiêu đề). Quy tắc này dùng chung nên cũng bỏ ở các trang quản trị và trang lỗi 403, 404, 500. Breadcrumb giữ nguyên. Đường kẻ đôi ở footer và ở header trên điện thoại giữ nguyên.
 - **Kiểm tra:** Playwright ở 375 và 1280 cho 8 trang public và trang 404 trên ứng dụng thật: `::before` của tiêu đề là `none`, breadcrumb còn, các phép đo đạt. **231/231** test pass.
+
+### 2026-12-02 — [UI] Pha B: Bỏ vạch vàng đồng dưới mục menu đang chọn
+- **Thay đổi thực hiện:** xóa quy tắc `.site-nav a[aria-current]::after` trong `header.css`. Mục đang chọn trên dải navy chỉ còn nền navy-950 và chữ đậm (mục mô tả "vạch vàng 3px" ở mục header 2 tầng phía trên là trạng thái trước thay đổi này). `position: relative` của `.site-nav a` giữ lại vì nhãn ẩn của mục Trang chủ cần.
+- **Lưu ý:** navy-950 trên navy-900 chênh nhẹ (khoảng 1,1:1), nên dấu hiệu "trang hiện tại" chủ yếu dựa vào chữ đậm và `aria-current`; nếu khách thấy khó nhận ra thì cân nhắc thêm dấu hiệu khác.
+- **Kiểm tra:** Playwright ở 375, 1024, 1280 cho 6 trang public: đạt các phép đo, mục đang chọn không còn `::after`. **231/231** test pass.

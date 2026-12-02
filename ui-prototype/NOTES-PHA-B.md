@@ -123,7 +123,7 @@ Tên class và thuộc tính trong cột "Đề xuất" là phần Pha B sẽ l�
 
 ## 7. Header (2 tầng, 6 mục phẳng)
 
-Lead đã chốt 6 mục phẳng theo EI-01 trong `preparePhaseB_REPORT.md` và bảo làm header sau. Ngày 02/12 `header.html` được làm tạm theo bản tĩnh (menu một tầng), sau đó đổi sang kiểu 2 tầng theo ý khách: tầng trên nền trắng (logo trái, ô tìm kiếm phải), tầng dưới là dải menu navy kéo hết chiều ngang gồm biểu tượng ngôi nhà (nhãn ẩn "Trang chủ"), Giới thiệu, Ban chủ nhiệm, Thành tựu, Tin tức, Liên hệ. Mục đang chọn có nền đậm hơn và vạch vàng đồng 3px; hover đổi nền. Từ 1024px dùng 2 tầng (trước là 1200px); dưới 1024px giữ nút menu. Phần khách muốn nhưng chưa làm: mũi tên ▾ và menu thả xuống (Lead chốt không menu con). Đề nghị Lead duyệt kiểu này.
+Lead đã chốt 6 mục phẳng theo EI-01 trong `preparePhaseB_REPORT.md` và bảo làm header sau. Ngày 02/12 `header.html` được làm tạm theo bản tĩnh (menu một tầng), sau đó đổi sang kiểu 2 tầng theo ý khách: tầng trên nền trắng (logo trái, ô tìm kiếm phải), tầng dưới là dải menu navy kéo hết chiều ngang gồm biểu tượng ngôi nhà (nhãn ẩn "Trang chủ"), Giới thiệu, Ban chủ nhiệm, Thành tựu, Tin tức, Liên hệ. Mục đang chọn có nền đậm hơn (navy-950) và chữ đậm, không còn vạch vàng đồng; hover đổi nền. Từ 1024px dùng 2 tầng (trước là 1200px); dưới 1024px giữ nút menu. Phần khách muốn nhưng chưa làm: mũi tên ▾ và menu thả xuống (Lead chốt không menu con). Đề nghị Lead duyệt kiểu này.
 
 **Khách muốn:** header 2 tầng kiểu CityUHK School of Law, gồm:
 - dải menu nền navy, chữ trắng;
