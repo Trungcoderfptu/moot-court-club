@@ -2,14 +2,14 @@
 
 Gom các vấn đề Dev Frontend phát hiện khi dựng giao diện tĩnh (Pha A). Phát hiện mới được ghi thêm vào đúng nhóm, đánh số tiếp. Xử lý xong thì ghi **[Xong]** ở đầu cột "Vấn đề"; mới xong một phần thì ghi **[Một phần]** và nêu việc còn lại.
 
-Cập nhật lần cuối: 01/12/2026. Đã đối chiếu với `preparePhaseB_REPORT.md` và code trên `main` tại commit `deb92af`. Task 7.2 đến 7.5 (phần Frontend) đã làm trên nhánh `feat/ui-integration`, chưa push. Đã chạy ứng dụng trên nhánh này với cơ sở dữ liệu mẫu và mở mọi trang public, quản trị, đăng nhập, 403, 404; trang 500 và các trạng thái trống, dữ liệu dài kiểm bằng test render tạm. Header public chưa làm. Phần nào chưa được chạy thử thì chỉ đối chiếu bằng đọc code, trừ khi dòng đó ghi khác.
+Cập nhật lần cuối: 01/12/2026. Đã đối chiếu với `preparePhaseB_REPORT.md` và code trên `main` tại commit `deb92af`. Task 7.2 đến 7.5 (phần Frontend) đã làm trên nhánh `feat/ui-integration`, chưa push. Đã chạy ứng dụng trên nhánh này với cơ sở dữ liệu mẫu và mở mọi trang public, quản trị, đăng nhập, 403, 404; trang 500 và các trạng thái trống, dữ liệu dài kiểm bằng test render tạm. Header public đã làm tạm với 6 mục phẳng (02/12), kiểu 2 tầng để sau. Phần nào chưa được chạy thử thì chỉ đối chiếu bằng đọc code, trừ khi dòng đó ghi khác.
 
 ## Tóm tắt cho Lead
 
 Các mục còn mở sau báo cáo bàn giao, xếp theo ưu tiên. Mã trong ngoặc trỏ tới dòng chi tiết ở các bảng bên dưới. Mục cần quyết định mang nhãn **[CẦN HỎI]**.
 
 1. **Lỗi làm hỏng trang** (Dev Public, nên sửa trước khi phát hành): bài có hơn 20 bình luận đã duyệt không mở được. (Q1)
-2. **Header** (Lead, BA): để làm sau; trên điện thoại menu chưa thu gọn (EI-01) và vùng bấm còn nhỏ. Báo cáo bàn giao chốt 6 mục phẳng, chưa nhắc dải menu navy, biểu tượng ngôi nhà và breadcrumb mà khách muốn. (H3, mục 7)
+2. **Header** (Lead, BA): đã có header tạm 6 mục phẳng theo EI-01 (logo, ô tìm kiếm, menu thu gọn trên điện thoại). Kiểu 2 tầng theo ý khách để làm sau, chờ Lead. Báo cáo bàn giao chốt 6 mục phẳng, chưa nhắc dải menu navy, biểu tượng ngôi nhà và breadcrumb mà khách muốn. (H3, mục 7)
 3. **Xóa an toàn** (Lead): nút Xóa đã khóa khi không có JavaScript; chốt có khóa thêm các nút khác không. (A8)
 4. **Màu nhãn "Đã ẩn"** (Lead). (A11)
 5. **Quản trị** (Lead): lỗi bỏ trống ở trang đăng nhập, link bỏ qua menu, chữ tiếng Anh trong trình soạn thảo. (A2, Q2, Q3)
@@ -74,8 +74,8 @@ Tên class và thuộc tính trong cột "Đề xuất" là phần Pha B sẽ l�
 | P5 | **[Xong]** `ArticleCardResponse` có đủ `title`, `slug`, `summary`, `thumbnailUrl`, `categoryName`, `publishedAt`, `viewCount`, thêm `id`, `categorySlug`. | `public/home.html`, `public/article_list.html` | Không cần làm thêm. |
 | P6 | **[Xong]** Tin mới nhất có thể lặp tin nổi bật. Lead chốt giữ nguyên để mục không bị trống. | `public/home.html` | Không cần làm thêm. |
 | P7 | **[Một phần]** `PageResponse<T>` có `content`, `page` (từ 0), `currentPage` (từ 1), `totalPages`, `totalElements`, `hasNext`, `hasPrevious`. Model dùng `pageData` và `commentsPage`; URL đếm trang từ 1 (`page`, `commentPage`). Task 7.3 đã làm giao diện cho trang trước, trang sau kèm "Trang n / tổng"; chưa có nút số trang. **[CẦN HỎI]** | `public/article_list.html`, bình luận ở `public/article_detail.html` | Muốn có nút số trang thì thống nhất vòng lặp với Dev Public. |
-| P8 | **[Một phần]** Task 7.1 đã sửa `footer.html` và `public_layout.html`; Task 7.2 đến 7.5 sửa các template public, quản trị và trang lỗi (đều trên `feat/ui-integration`); `header.html` chưa sửa. | mọi trang | Báo Lead và Dev Public trước khi mở PR; làm header sau (H3). |
-| P9 | **[Xong]** `PortalLayoutModelAdvice` truyền `activeMenu`; `header.html` đã có `th:aria-current`. | mọi trang public | Giữ nguyên khi làm giao diện header (H3). |
+| P8 | **[Một phần]** Task 7.1 đã sửa `footer.html` và `public_layout.html`; Task 7.2 đến 7.5 sửa các template public, quản trị và trang lỗi (đều trên `feat/ui-integration`); `header.html` đã sửa tạm với 6 mục phẳng (H3). | mọi trang | Báo Lead và Dev Public trước khi mở PR; header kiểu 2 tầng làm sau (H3). |
+| P9 | **[Xong]** `PortalLayoutModelAdvice` truyền `activeMenu`; `header.html` đã có `th:aria-current`; header tạm giữ nguyên biểu thức này (trang `/danh-muc/...`, `/the/...`, chi tiết bài đều đánh dấu "Tin tức" bằng `"page"`). | mọi trang public | Giữ nguyên khi làm header kiểu 2 tầng (H3). |
 | P10 | **[Xong]** `PortalLayoutModelAdvice` đưa `clubInfo` vào model; footer đã dùng và xử lý trường hợp `null`. Trang lỗi và view từ trình xử lý lỗi có thể không có biến này. | footer mọi trang public | Trang lỗi giữ đứng riêng (P21). |
 | P11 | **[Xong]** Lọc theo `/danh-muc/{slug}`, `/the/{slug}`, thêm `?keyword=`; link phân trang giữ `keyword` qua `baseUrl`. | `public/article_list.html` | Không cần làm thêm. |
 | P12 | **[Một phần]** **[CẦN HỎI]** Model có `keyword`, `currentCategory`, `currentTag`. Task 7.3 đã thêm link "Quay lại danh sách tin tức" (về `/tin-tuc`) khi không có kết quả (FR-02.03; thêm một `th:href` và một `th:if`, người dùng đồng ý). Chưa có câu tóm tắt "Kết quả cho từ khóa …" (SRS không bắt buộc, cần thêm `th:text`). Link "Tất cả bài viết" vẫn nằm ở form tìm kiếm. | `public/article_list.html` | Dev Public rà lại link mới và quyết định câu tóm tắt. |
@@ -98,7 +98,7 @@ Tên class và thuộc tính trong cột "Đề xuất" là phần Pha B sẽ l�
 | L1 | **[Xong]** Push `feat/ui-prototype` bị từ chối (403) với tài khoản `duongduong4192-tech`. | Git | Đã được cấp quyền và push ngày 29/11. |
 | L2 | **[Một phần]** `Rule.md`, `TeamPlan.md` đã ghi được commit `ui-prototype/` và phạm vi sửa template ở Pha B; chưa ghi quyết định bỏ qua `CONTRIBUTING.md`. | `.agent/` | Lead ghi thêm hoặc cập nhật `CONTRIBUTING.md`. |
 | L3 | **[Một phần]** `Rule.md` đã nêu 3 lớp hằng số ở mục mã thông báo, nhưng một số dòng khác vẫn ghi `Constants`. | `.agent/Rule.md` | Sửa nốt cho khớp code. |
-| L4 | **[Một phần]** SRS (EI-01) gọi mục menu thứ hai là "Giới thiệu". Footer đã đổi; `header.html` còn "Về chúng tôi". | menu public | Đổi cùng header (H3). Tên trang giữ "Về chúng tôi" theo FR-01.02. |
+| L4 | **[Xong]** SRS (EI-01) gọi mục menu thứ hai là "Giới thiệu". Footer đã đổi; `header.html` trước đó còn "Về chúng tôi", nay đã đổi trong header tạm. | menu public | Không cần làm thêm. Tên trang giữ "Về chúng tôi" theo FR-01.02. |
 | L5 | **[Xong]** `TeamPlan.md` đã ghi định dạng commit `type(scope): mô tả`. | Git | Không cần làm thêm. |
 | L6 | **[Một phần]** `Rule.md` đã cho phép `.md/`, `before startup.txt`, `preparePhaseB_REPORT.md`. Còn `cmd.txt` ở gốc, ngoài danh sách. | Git | Xóa hoặc chuyển `cmd.txt`. |
 | L7 | Thông báo validate viết cứng trong 9 request DTO (8 trong `dto/admin/`, thêm `CommentCreateRequest`), trái `Rule.md` (mã thông báo tập trung). | `dto/admin/`, `dto/portal/` | Chuyển sang mã trong các lớp hằng số và nội dung trong file messages. |
@@ -121,9 +121,9 @@ Tên class và thuộc tính trong cột "Đề xuất" là phần Pha B sẽ l�
 | A10 | **[Xong]** Nội dung được nạp bằng `loadQuillInitialHtml`, mở trang sửa không nhảy con trỏ (đã thử trên trình duyệt). | `static/js/admin-article-form.js`, `static/js/admin-settings-form.js` | Không cần làm thêm. |
 | A11 | **[CẦN HỎI]** Template trên `main` tô nhãn "Đã ẩn", "Đang ẩn", "Tạm ẩn" bằng `badge--danger` (đỏ). Task 7.4 giữ như template. Bản tĩnh dùng nhãn trung tính cho "Đã ẩn" vì đỏ đô dành cho hành động và lỗi; nhãn đỏ dễ bị đọc là có sự cố. | `admin/article_list.html`, `comment_list.html`, `banner_list.html`, `member_list.html` | Đề xuất đổi sang nhãn trung tính (`badge` không kèm `badge--danger`), sửa trong `th:classappend`; Lead chốt. Test `AdminCommentControllerTest` chỉ kiểm nhãn chờ duyệt. |
 
-## 7. Header (để làm sau)
+## 7. Header (tạm 6 mục phẳng; kiểu 2 tầng để sau)
 
-Lead đã chốt 6 mục phẳng theo EI-01 trong `preparePhaseB_REPORT.md` và bảo làm header sau. Chưa sửa `header.html`. Bản tĩnh dùng menu một tầng, đủ 6 mục.
+Lead đã chốt 6 mục phẳng theo EI-01 trong `preparePhaseB_REPORT.md` và bảo làm header sau. Bản tĩnh dùng menu một tầng, đủ 6 mục. Ngày 02/12 `header.html` được làm tạm đúng theo bản tĩnh đó (6 mục phẳng, không menu con, logo, ô tìm kiếm, nút menu trên điện thoại, `aria-current`). Kiểu 2 tầng có dải menu navy theo ý khách chưa làm, chờ Lead.
 
 **Khách muốn:** header 2 tầng kiểu CityUHK School of Law, gồm:
 - dải menu nền navy, chữ trắng;
@@ -139,9 +139,9 @@ Lead đã chốt 6 mục phẳng theo EI-01 trong `preparePhaseB_REPORT.md` và 
 
 | # | Vấn đề | Trang liên quan | Đề xuất |
 |---|---|---|---|
-| H1 | **[Xong]** Lead chốt giữ 6 mục phẳng theo EI-01, không làm menu con ở đợt này; mục thứ hai đổi thành "Giới thiệu". | mọi trang public, `fragments/header.html` | Làm cùng header (H3). |
+| H1 | **[Xong]** Lead chốt giữ 6 mục phẳng theo EI-01, không làm menu con ở đợt này; mục thứ hai đổi thành "Giới thiệu" (đã đổi trong header tạm). | mọi trang public, `fragments/header.html` | Không cần làm thêm. |
 | H2 | **[Xong]** Không gom nhóm menu. | mọi trang public, SRS | Không cần làm thêm. |
-| H3 | Header chưa làm giao diện (Lead bảo làm sau). Menu trên `main` còn ghi "Về chúng tôi" (L4). Vì chưa có khung nên trên điện thoại menu không thu gọn và các link, nút của header nhỏ hơn 44px (EI-01, EI-03). | `fragments/header.html`, `static/css/transition.css` | Khi làm: thêm khung `.site-header`, nút menu, logo, đổi chữ "Giới thiệu"; giữ `th:href`, `th:aria-current`, `th:action`, `name="keyword"`, `th:value`, hai khối thông báo với `hideHeaderFlash`; chạy `FragmentTemplateTest`; xóa `transition.css`. |
+| H3 | **[Một phần]** Header (Lead bảo làm sau) đã làm tạm ngày 02/12: 6 mục phẳng theo bản tĩnh, logo, ô tìm kiếm (`role="search"`, `name="keyword"`), nút menu trên điện thoại (`aria-expanded`, `aria-controls`), `aria-current`, thông báo có kiểu; mục thứ hai ghi "Giới thiệu", trước đó menu trên `main` còn ghi "Về chúng tôi" (L4). Trước đó chưa có khung `.site-header` nên trên điện thoại menu không thu gọn và link, nút của header nhỏ hơn 44px (EI-01, EI-03); nay đã đạt. Đã xóa `static/css/transition.css` cùng dòng link trong `public_layout.html`. Kiểu 2 tầng có dải menu navy, biểu tượng ngôi nhà, breadcrumb theo ý khách chưa làm. | `fragments/header.html`, `fragments/public_layout.html` | Chờ Lead chốt kiểu 2 tầng. Khi làm: giữ `th:href`, `th:aria-current`, `th:action`, `name="keyword"`, `th:value`, hai khối thông báo với `hideHeaderFlash`; chạy `FragmentTemplateTest`. |
 
 ## 8. Cần hỏi (phát hiện khi ráp Pha B)
 

@@ -757,3 +757,16 @@ Khi deploy
   - Đổi dữ liệu dùng chung để kiểm tra (tắt banner): ghi trạng thái trước, bật lại trong `finally`, chỉ bấm khi trạng thái khác mong muốn, rồi so lại toàn bộ bảng.
   - `pom.xml` có `spring-boot-devtools`: bản đang chạy có thể tự khởi động lại khi `target/classes` thay đổi, nên tránh chạy `mvnw` trong lúc đang đo trên ứng dụng thật.
 - **Kiểm tra:** tắt cả 2 banner trên Neon dev, trang chủ hiện hero dự phòng, đạt các phép đo ở 360, 375, 768, 1024, 1280; bật lại, bảng banner giống hệt trước khi thử. Các nhánh `clubInfo` null, tên trống, thiếu giới thiệu, dữ liệu dài kiểm bằng test render tạm (đã xóa). **231/231** test pass.
+
+### 2026-12-02 — [UI] Pha B: Header tạm 6 mục phẳng (Task 7.1 phần header)
+- **Thay đổi thực hiện:**
+  - `fragments/header.html`: thêm `.site-header`, logo, nút menu (`aria-expanded`, `aria-controls="site-menu"`), khung `.site-header__panel`, `.site-nav`, ô tìm kiếm kiểu `.search-form` (nhãn `.sr-only`), kiểu cho khối thông báo; đổi nhãn "Về chúng tôi" thành "Giới thiệu" (EI-01). Mọi `th:*`, `th:action`, `name="keyword"`, `role="search"` giữ nguyên.
+  - `header.css`: ô tìm kiếm ở desktop rộng 14rem (đủ cho chữ gợi ý của template, vẫn co lại sát mốc 1200px).
+  - Xóa `static/css/transition.css` và dòng link trong `public_layout.html`: file chỉ còn quy tắc cho header cũ.
+  - Bản 2 tầng có dải menu navy theo ý khách để sau, chờ Lead (`NOTES-PHA-B.md` H3).
+- **Quyết định đã chốt:** header tạm theo bản tĩnh, 6 mục phẳng, không menu con; `th:aria-current` giữ biểu thức cũ nên các trang con của Tin tức cũng đánh dấu "Tin tức".
+- **Bài học kỹ thuật:**
+  - `main.js` đã có sẵn `initNavToggle` và `placeSearch` từ Task 7.1 nên chỉ cần đúng tên class và `id` ở HTML, không sửa JS.
+  - Chữ gợi ý của template ("Nhập từ khóa bài viết") dài hơn chữ của bản tĩnh nên bị cắt ở ô 11rem → nới ô thay vì đổi chữ.
+  - Phép đo ở các task trước loại header cũ; sau khi làm header phải đo lại để vùng bấm của link và nút header cũng được tính.
+- **Kiểm tra:** Playwright ở 375, 768, 1280 cho 11 trang public (đo cả header), thêm 360, 430, 1024, 1199, 1200. Menu: mở/đóng bằng nút, Esc trả focus về nút, bấm link thì đóng, nền `inert` và không cuộn khi mở, thứ tự Tab (ô tìm kiếm rồi 6 link), kéo qua 1200px tự đóng. Desktop: 6 mục một hàng, không nút menu. `aria-current` đúng cho 9 đường dẫn. Tìm kiếm từ header về `/tin-tuc?keyword=...` và giữ từ khóa. Tắt JavaScript: menu hiện sẵn dạng danh sách. Thông báo trong header (success, error, dài) kiểm bằng test render tạm (đã xóa). `FragmentTemplateTest` đạt. **231/231** test pass.
