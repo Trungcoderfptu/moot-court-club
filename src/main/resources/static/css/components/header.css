@@ -326,17 +326,6 @@ html:has(.site-header.is-open) {
         color: var(--white);
     }
 
-    /* Vạch vàng đồng dưới chữ của mục đang chọn ("page" hoặc "true") */
-    .site-nav a[aria-current]::after {
-        content: "";
-        position: absolute;
-        right: var(--space-4);
-        bottom: 0.625rem;
-        left: var(--space-4);
-        height: 3px;
-        background: var(--gold-400);
-    }
-
     @media (hover: hover) {
         .site-nav a:hover {
             background: var(--navy-950);
