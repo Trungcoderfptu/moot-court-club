@@ -793,3 +793,18 @@ Khi deploy
 - **Thay đổi thực hiện:** xóa quy tắc `.site-nav a[aria-current]::after` trong `header.css`. Mục đang chọn trên dải navy chỉ còn nền navy-950 và chữ đậm (mục mô tả "vạch vàng 3px" ở mục header 2 tầng phía trên là trạng thái trước thay đổi này). `position: relative` của `.site-nav a` giữ lại vì nhãn ẩn của mục Trang chủ cần.
 - **Lưu ý:** navy-950 trên navy-900 chênh nhẹ (khoảng 1,1:1), nên dấu hiệu "trang hiện tại" chủ yếu dựa vào chữ đậm và `aria-current`; nếu khách thấy khó nhận ra thì cân nhắc thêm dấu hiệu khác.
 - **Kiểm tra:** Playwright ở 375, 1024, 1280 cho 6 trang public: đạt các phép đo, mục đang chọn không còn `::after`. **231/231** test pass.
+
+### 2026-12-02 — [UI] Pha B: Hero trang chủ dạng slider (FR-01.01)
+- **Thay đổi thực hiện:**
+  - `public/home.html`: danh sách banner chuyển thành `div.hero__slider` > `ul.hero__track` > `li.hero__slide[th:each]` kèm thanh điều khiển (nút Tạm dừng, chấm tròn, mũi tên trước/sau). Giữ nguyên `th:each`, `th:src`, `th:alt`, `th:text`, `th:href` và các `th:if`; không thêm `th:*`. Nhãn nút và chữ "Banner n / tổng" nằm ở `data-*` và `aria-label`.
+  - `hero.css`: viết lại phần banner (bỏ banner đầu to và hàng banner nhỏ), giữ hero dự phòng. Ảnh phủ cả khối, lớp nền navy chuyển sắc (ngang trên desktop, dọc trên điện thoại), trượt ngang bằng `translateX` theo `data-index`, mũi tên tròn hai bên giữa ảnh từ 1024px, tắt JS thì hiện đủ banner xếp dọc.
+  - `base.css`: token nền tối của banner đầu cũ (`.hero__list > li:first-child`) đổi thành `.hero__slider`.
+  - `main.js`: thêm `initHeroSlider` (tự chuyển 6 giây, Tạm dừng, dừng khi hover hoặc focus, tắt khi giảm chuyển động, vuốt, phím ← →, `inert` ở slide ẩn, `aria-live` đổi `off`/`polite`, khớp cỡ tiêu đề). Mọi chữ đọc từ `data-*`.
+- **Quyết định đã chốt:** tự chuyển 6 giây kèm nút Tạm dừng (WCAG 2.2.2); trượt ngang; lớp nền chuyển sắc (không phải nền phẳng); mũi tên tròn hai bên giữa ảnh trên desktop, thanh đáy trên điện thoại và tablet; tiêu đề tối đa 3 dòng, dài hơn thì giảm cỡ chữ qua 3 bậc rồi mới cắt.
+- **Bài học kỹ thuật:**
+  - Không viết CSS inline kể cả bằng JS: slide hiện tại đặt bằng `data-index` và CSS chọn theo thuộc tính (tối đa 5 slide), không gán `style` từ JS.
+  - `.container` ở dự án này dùng `width: min(100% - 2 * var(--gutter), …)`, không có `padding`; đặt `width: 100%` đè lên làm chữ sát mép trái → chỉnh bề rộng bằng `width: min(100% - 8rem, …)` khi cần chừa chỗ cho mũi tên.
+  - Slide ẩn vẫn phải nằm trong layout (không `display: none`) để đo số dòng tiêu đề; chặn focus và trình đọc màn hình bằng `inert`.
+  - Khối đo tương phản tự động bỏ sót chữ trên ảnh/gradient; tính theo vị trí chữ và độ đậm lớp nền (ảnh trắng xấu nhất) cho tương phản tối thiểu 4,6:1.
+  - Công cụ đo báo "wide" cho các slide ngoài khung nhìn; đó không phải lỗi.
+- **Kiểm tra:** Playwright ở 375, 768, 1024, 1280 (1600 cho vị trí): không tràn ngang; trang thật (2 banner) và test render tạm (1, 5 banner ảnh trắng với tiêu đề 60/120/200 ký tự và chuỗi dài không khoảng trắng, thiếu ảnh/phụ đề/liên kết, 0 banner, không tên CLB). Đã thử: tự chuyển đúng 6 giây, Trước/Sau và vòng lại, chấm tròn, nút Tạm dừng, dừng khi hover, phím ← →, vuốt (giả lập cảm ứng), giảm chuyển động, tắt JavaScript, `inert` và Tab chỉ qua slide hiện tại, đổi cỡ cửa sổ. **231/231** test pass. Chưa thử điện thoại thật, Firefox, Safari, trình đọc màn hình.
