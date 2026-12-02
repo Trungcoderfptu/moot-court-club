@@ -833,3 +833,8 @@ Khi deploy
 - **Hệ quả:** từ 768px chữ bắt đầu cách mép 114px (trước là 48px), lệch với logo ở header cho tới khi màn hình rộng khoảng 1430px; chữ vẫn nằm trong vùng đậm của lớp nền.
 - **Bài học kỹ thuật:** khi mở rộng vùng bấm, lớp trang trí (lớp tối, vị trí dấu) phải tách khỏi bề rộng vùng bấm, nếu không dấu trôi vào giữa dải nơi lớp tối đã nhạt.
 - **Kiểm tra:** Playwright ở 375, 768, 1024, 1280, 1600 (ảnh trắng xấu nhất): dải đúng 44px/110px, không đè chữ, nút hay thanh đáy, không tràn ngang; bấm mép trong và mép ngoài dải đều chuyển slide; nút "Xem chi tiết" vẫn bấm được. **231/231** test pass. Chưa thử điện thoại thật.
+
+### 2026-12-02 — [UI] Pha B: Bỏ lớp tối mờ ở hai mép slide
+- **Thay đổi thực hiện:** `hero.css`: xóa `.hero__nav::before` (lớp tối mỏng, mờ dần ở mép dải bấm). Dải bấm, dấu mũi tên và nội dung slide giữ nguyên.
+- **Hệ quả đã biết:** dấu ‹ › chỉ còn dựa vào lớp nền tối chung của slide, nên mờ đi trên ảnh sáng ở phía phải (lớp nền chuyển sắc nhạt dần về phía đó); ở ảnh mẫu trắng xám dấu bên phải khó thấy. Chưa đo tương phản của dấu bằng số. Có thể bù bằng cách tăng độ đậm đầu phải của lớp nền chung hoặc cho dấu có bóng chữ nếu khách thấy khó nhìn.
+- **Kiểm tra:** Playwright ở 375 và 1280: `::before` là `none`, dải vẫn 44px/110px, bấm vào dải vẫn chuyển slide, không tràn ngang. **231/231** test pass.
