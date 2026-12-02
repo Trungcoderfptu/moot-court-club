@@ -12,7 +12,7 @@
  *             <div class="container hero__body"><h3 class="hero__title"></h3><p class="hero__subtitle"></p>
  *                                               <a class="btn btn--primary hero__action"></a></div></li>
  *       <div class="container hero__bar"><button class="hero__toggle"></button><div class="hero__dots"></div></div>
- *       <button class="hero__nav hero__nav--prev"></button><button class="hero__nav hero__nav--next"></button>
+ *       <button class="hero__nav hero__nav--prev"></button><button class="hero__nav hero__nav--next"></button> (dải bấm dọc ở mép)
  *     <div class="container hero__fallback on-dark"><h3 class="hero__title"></h3><p class="hero__subtitle"></p></div>
  */
 
@@ -69,8 +69,14 @@
 /* ---------- Slider: khung và đường trượt ---------- */
 
 .hero__slider {
+    /* Dải bấm của mũi tên rộng 44px ở mép trái/phải; nội dung slide chừa 48px để không bị che */
+    --hero-strip: 2.75rem;
+    --hero-edge: 3rem;
+
     position: relative;
     overflow: hidden;
+    /* vuốt ngang trên cảm ứng do JS xử lý, trang vẫn cuộn dọc bình thường */
+    touch-action: pan-y;
 }
 
 .hero__track {
@@ -78,7 +84,6 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    touch-action: pan-y;
     transition: transform 450ms var(--ease);
 }
 
@@ -148,6 +153,11 @@
     padding-bottom: calc(var(--target-min) + var(--space-6));
 }
 
+/* Có từ 2 slide: chừa chỗ hai bên cho dải bấm của mũi tên (chữ, nút và link không nằm dưới dải) */
+.hero__slider.is-multi .hero__body {
+    width: min(100% - 2 * var(--hero-edge), var(--container-max));
+}
+
 .hero__body > * {
     max-width: 36rem;
     margin: 0 0 var(--space-3);
@@ -207,23 +217,73 @@
     gap: var(--space-2);
 }
 
+/*
+ * Mũi tên: chỉ có dấu ‹ › mảnh, không có ô nền. Vùng bấm là cả một dải dọc ở mép slide
+ * (cao gần hết slide, chừa phần đáy cho thanh Tạm dừng và chấm tròn), bấm chỗ nào trong dải
+ * cũng chuyển slide. Một lớp tối mỏng ở mép (::before) giữ dấu đủ tương phản trên ảnh sáng.
+ */
 .hero__slider.is-multi .hero__nav {
     position: absolute;
-    bottom: var(--space-3);
-    display: inline-flex;
-}
-
-/* Điện thoại và tablet: hai mũi tên nằm cạnh nhau ở góc phải thanh đáy */
-.hero__nav--next {
-    right: var(--gutter);
+    top: 0;
+    bottom: 4rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--hero-strip);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--white);
+    cursor: pointer;
 }
 
 .hero__nav--prev {
-    right: calc(var(--gutter) + var(--target-min) + var(--space-2));
+    left: 0;
 }
 
-.hero__toggle,
-.hero__nav {
+.hero__nav--next {
+    right: 0;
+}
+
+/* Lớp tối ở mép mờ dần lên trên và xuống dưới để không lộ vạch cắt ở hai đầu dải */
+.hero__nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgb(11 24 48 / 0.6), rgb(11 24 48 / 0));
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+}
+
+.hero__nav--next::before {
+    background: linear-gradient(to left, rgb(11 24 48 / 0.6), rgb(11 24 48 / 0));
+}
+
+.hero__nav .hero__icon {
+    position: relative;
+    width: 1.75rem;
+    height: 1.75rem;
+    opacity: 0.8;
+    stroke-width: 1.5;
+    transition: opacity var(--duration) var(--ease);
+}
+
+.hero__nav:hover .hero__icon,
+.hero__nav:focus-visible .hero__icon {
+    opacity: 1;
+    stroke-width: 2;
+}
+
+/* Focus bàn phím: viền vàng đồng bao quanh cả dải (nằm trong dải nên không bị khung cắt) */
+.hero__nav:focus-visible {
+    outline: var(--focus-width) solid var(--gold-400);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+.hero__toggle {
+    display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
     width: var(--target-min);
@@ -234,11 +294,6 @@
     background: var(--white);
     color: var(--navy-900);
     cursor: pointer;
-}
-
-.hero__toggle {
-    display: inline-flex;
-    flex: none;
 }
 
 .hero__icon {
@@ -293,8 +348,7 @@
 }
 
 @media (hover: hover) {
-    .hero__toggle:hover,
-    .hero__nav:hover {
+    .hero__toggle:hover {
         background: var(--gold-400);
     }
 
@@ -352,7 +406,7 @@
     }
 }
 
-/* ---------- Desktop: chữ ở bên trái giữa chiều cao, mũi tên tròn hai bên giữa ảnh ---------- */
+/* ---------- Desktop: chữ ở bên trái giữa chiều cao ---------- */
 
 @media (min-width: 64em) {
     .hero__slide {
@@ -385,27 +439,5 @@
 
     .hero__title--sm {
         font-size: 1.5rem;
-    }
-
-    .hero__slider.is-multi .hero__nav {
-        top: 50%;
-        bottom: auto;
-        transform: translateY(-50%);
-    }
-
-    .hero__nav--prev {
-        right: auto;
-        left: var(--space-2);
-    }
-
-    .hero__nav--next {
-        right: var(--space-2);
-    }
-}
-
-/* Từ 1024px đến khoảng 1320px lề container hẹp hơn mũi tên: đẩy chữ vào để không bị đè */
-@media (min-width: 64em) and (max-width: 82.49em) {
-    .hero__body {
-        width: min(100% - 8rem, var(--container-max));
     }
 }

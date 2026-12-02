@@ -718,17 +718,18 @@
         });
     }
 
+    /* Nghe tren ca khung slider (khong chi duong truot) de vuot duoc ca khi bat dau tu dai bam o mep */
     function bindHeroSwipe(slider) {
         var startX = null;
         var startY = null;
-        slider.track.addEventListener("pointerdown", function (event) {
+        slider.root.addEventListener("pointerdown", function (event) {
             if (event.pointerType === "mouse") {
                 return;
             }
             startX = event.clientX;
             startY = event.clientY;
         });
-        slider.track.addEventListener("pointerup", function (event) {
+        slider.root.addEventListener("pointerup", function (event) {
             if (startX === null) {
                 return;
             }
@@ -740,7 +741,7 @@
                 refreshHeroAutoplay(slider);
             }
         });
-        slider.track.addEventListener("pointercancel", function () {
+        slider.root.addEventListener("pointercancel", function () {
             startX = null;
         });
     }
