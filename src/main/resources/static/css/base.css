@@ -308,18 +308,6 @@ a:active {
     padding-bottom: var(--section-space);
 }
 
-/* ---------- Đường kẻ đôi (nét riêng, chỉ dùng ở header, footer, tiêu đề trang) ---------- */
-
-.page-title::before {
-    content: "";
-    display: block;
-    width: var(--space-8);
-    height: calc(var(--rule-primary-width) + var(--rule-gap) + var(--rule-secondary-width));
-    margin-bottom: var(--space-4);
-    border-top: var(--rule-primary-width) solid var(--color-rule-primary);
-    border-bottom: var(--rule-secondary-width) solid var(--color-rule-secondary);
-}
-
 /* ---------- Tiện ích (giữ nguyên tên lớp của static/css/global.css) ---------- */
 
 .sr-only,
