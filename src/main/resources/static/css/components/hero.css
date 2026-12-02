@@ -72,6 +72,7 @@
     /* Dải bấm của mũi tên rộng 44px ở mép trái/phải; nội dung slide chừa 48px để không bị che */
     --hero-strip: 2.75rem;
     --hero-edge: 3rem;
+    /* điện thoại giữ 44px vì khối chữ chỉ còn khoảng 264px; từ tablet dải rộng gấp 2,5 lần (110px) */
 
     position: relative;
     overflow: hidden;
@@ -238,25 +239,35 @@
     cursor: pointer;
 }
 
+/* Dấu mũi tên nằm sát mép (nơi lớp tối đậm nhất), phần còn lại của dải chỉ để bấm */
 .hero__nav--prev {
     left: 0;
+    justify-content: flex-start;
+    padding-left: 0.8rem;
 }
 
 .hero__nav--next {
     right: 0;
+    justify-content: flex-end;
+    padding-right: 0.8rem;
 }
 
 /* Lớp tối ở mép mờ dần lên trên và xuống dưới để không lộ vạch cắt ở hai đầu dải */
 .hero__nav::before {
     content: "";
     position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2.75rem;
     background: linear-gradient(to right, rgb(11 24 48 / 0.6), rgb(11 24 48 / 0));
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
     mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
 }
 
 .hero__nav--next::before {
+    right: 0;
+    left: auto;
     background: linear-gradient(to left, rgb(11 24 48 / 0.6), rgb(11 24 48 / 0));
 }
 
@@ -384,6 +395,11 @@
 /* ---------- Tablet ---------- */
 
 @media (min-width: 48em) {
+    .hero__slider {
+        --hero-strip: 6.875rem;
+        --hero-edge: 7.125rem;
+    }
+
     .hero__slide {
         min-height: 32rem;
     }
