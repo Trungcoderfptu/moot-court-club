@@ -807,4 +807,23 @@ Khi deploy
   - Slide ẩn vẫn phải nằm trong layout (không `display: none`) để đo số dòng tiêu đề; chặn focus và trình đọc màn hình bằng `inert`.
   - Khối đo tương phản tự động bỏ sót chữ trên ảnh/gradient; tính theo vị trí chữ và độ đậm lớp nền (ảnh trắng xấu nhất) cho tương phản tối thiểu 4,6:1.
   - Công cụ đo báo "wide" cho các slide ngoài khung nhìn; đó không phải lỗi.
+  - (Bản đầu dùng nút mũi tên tròn trắng; đã thay bằng dải bấm ở mép, xem mục "Mũi tên slider" bên dưới.)
 - **Kiểm tra:** Playwright ở 375, 768, 1024, 1280 (1600 cho vị trí): không tràn ngang; trang thật (2 banner) và test render tạm (1, 5 banner ảnh trắng với tiêu đề 60/120/200 ký tự và chuỗi dài không khoảng trắng, thiếu ảnh/phụ đề/liên kết, 0 banner, không tên CLB). Đã thử: tự chuyển đúng 6 giây, Trước/Sau và vòng lại, chấm tròn, nút Tạm dừng, dừng khi hover, phím ← →, vuốt (giả lập cảm ứng), giảm chuyển động, tắt JavaScript, `inert` và Tab chỉ qua slide hiện tại, đổi cỡ cửa sổ. **231/231** test pass. Chưa thử điện thoại thật, Firefox, Safari, trình đọc màn hình.
+
+### 2026-12-02 — [UI] Pha B: Đổi tên trang about thành "Giới thiệu"
+- **Thay đổi thực hiện:** `public/about.html` đổi tham số tiêu đề của `th:replace` (thẻ `<title>`), breadcrumb và `<h1>` thành "Giới thiệu"; `admin/settings_form.html` đổi mô tả và nhãn "Nội dung trang Giới thiệu"; sửa chú thích trong `prose.css` và các trang mẫu `ui-prototype/about.html`, `index.html`. Route `/ve-chung-toi` và mọi `th:*` khác giữ nguyên.
+- **Quyết định đã chốt:** thống nhất "Giới thiệu" ở mọi nơi trên web (menu, footer, breadcrumb, tiêu đề). Nút ở trang chủ "Tìm hiểu thêm về chúng tôi" giữ vì là câu tự nhiên.
+- **Bài học kỹ thuật:** trước khi đổi chữ hiển thị, tìm cả trong file messages, JavaScript và dữ liệu mẫu; lần này chữ chỉ nằm trong template và chú thích nên không phải báo Lead sửa Java hoặc SQL. `attrs.js` báo `th:replace` đổi vì chuỗi tiêu đề là tham số của nó, đúng chủ ý.
+- **Kiểm tra:** `/ve-chung-toi` trả về `<title>Giới thiệu | Moot Court Club</title>`, breadcrumb và `<h1>` "Giới thiệu", mục menu đúng `aria-current`. Tìm lại "Về chúng tôi" trong `src/main/resources`: không còn. **231/231** test pass.
+
+### 2026-12-02 — [UI] Pha B: Mũi tên slider thành dấu mảnh với dải bấm ở mép
+- **Thay đổi thực hiện:**
+  - `hero.css`: mũi tên chỉ còn dấu ‹ › mảnh (nét 1,5px, trắng mờ 80%), không ô nền. Vùng bấm là nút cao gần hết slide, rộng 44px, đặt sát mép trái và mép phải (chừa 4rem ở đáy cho thanh Tạm dừng và chấm tròn). Lớp tối mỏng ở mép (mờ dần lên và xuống) giữ dấu đủ tương phản trên ảnh sáng.
+  - Hover hoặc focus: dấu rõ hơn (đậm và opaque); focus bàn phím có viền vàng đồng 3px nằm trong dải. Giữ `aria-label` "Banner trước"/"Banner sau".
+  - Nội dung slide có từ 2 slide chừa 48px mỗi bên (`--hero-edge`), nên chữ, nút "Xem chi tiết" và link không nằm dưới dải; bỏ quy tắc chừa chỗ theo khoảng 1024-1320px.
+  - `main.js`: vuốt nghe trên cả khung slider (không chỉ đường trượt) để vuốt được cả khi bắt đầu từ dải bấm; `touch-action: pan-y` đặt ở khung.
+- **Quyết định đã chốt:** cùng một kiểu dải bấm ở mọi cỡ màn hình (bỏ mũi tên ở thanh đáy trên điện thoại và tablet).
+- **Bài học kỹ thuật:**
+  - Dấu mỏng không ô nền trên ảnh sáng dễ mất; thêm lớp tối mỏng ở mép (có mặt nạ mờ hai đầu để không lộ vạch cắt) thay vì tăng độ đậm cả lớp nền.
+  - `touch-action` có hiệu lực cộng dồn từ các phần tử cha, nên đặt ở khung slider là đủ cho cả nút ở mép.
+- **Kiểm tra:** Playwright ở 375, 768, 1024, 1280 (ảnh trắng xấu nhất): dải 44px, không đè chữ, nút hay thanh đáy, không tràn ngang; bấm ở đầu, giữa, cuối dải đều chuyển slide; hover và focus đổi độ rõ; `elementFromPoint` ở nút "Xem chi tiết" trả về chính nút; vuốt bắt đầu từ dải chuyển slide. Chưa đo lại tương phản dấu mũi tên bằng số, chưa thử điện thoại thật. **231/231** test pass.
