@@ -16,7 +16,7 @@
             <div class="site-header__panel" id="site-menu">
                 <nav class="site-nav" aria-label="Điều hướng chính">
                     <ul>
-                        <li><a th:href="@{/}" th:aria-current="${activeMenu == 'home' ? 'page' : null}">Trang chủ</a></li>
+                        <li><a class="site-nav__home" th:href="@{/}" th:aria-current="${activeMenu == 'home' ? 'page' : null}"><svg class="site-nav__icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5V14h4v5.5h4.5V10"></path></svg><span class="site-nav__label">Trang chủ</span></a></li>
                         <li><a th:href="@{/ve-chung-toi}" th:aria-current="${activeMenu == 'about' ? 'page' : null}">Giới thiệu</a></li>
                         <li><a th:href="@{/ban-chu-nhiem}" th:aria-current="${activeMenu == 'members' ? 'page' : null}">Ban chủ nhiệm</a></li>
                         <li><a th:href="@{/thanh-tuu}" th:aria-current="${activeMenu == 'achievements' ? 'page' : null}">Thành tựu</a></li>

@@ -3,7 +3,7 @@
     var DEFAULT_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
     var ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
     var ALLOWED_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
-    var PUBLIC_DESKTOP_QUERY = "(min-width: 75em)";
+    var PUBLIC_DESKTOP_QUERY = "(min-width: 64em)";
     var ADMIN_DESKTOP_QUERY = "(min-width: 64em)";
     var DEFAULT_TOAST_DURATION = 5000;
     var confirmApproved = false;
@@ -546,7 +546,6 @@
         });
         menu.desktop.addEventListener("change", function () {
             setMenuOpen(menu, false);
-            placeSearch(menu);
         });
     }
 
@@ -570,16 +569,12 @@
         });
     }
 
-    /* Tren man hinh nho, o tim kiem dung truoc menu; doi trong DOM de thu tu Tab khop voi thu tu nhin thay */
+    /* O tim kiem luon dung truoc menu (tren man hinh nho nam tren danh sach, tren desktop nam o tang tren): doi trong DOM de thu tu Tab khop voi thu tu nhin thay */
     function placeSearch(menu) {
         if (!menu.search) {
             return;
         }
-        if (menu.desktop.matches) {
-            menu.panel.appendChild(menu.search);
-        } else {
-            menu.panel.insertBefore(menu.search, menu.panel.firstElementChild);
-        }
+        menu.panel.insertBefore(menu.search, menu.panel.firstElementChild);
     }
 
     /* ---------- Modal: data-modal-open, data-modal-close ---------- */
