@@ -827,3 +827,9 @@ Khi deploy
   - Dấu mỏng không ô nền trên ảnh sáng dễ mất; thêm lớp tối mỏng ở mép (có mặt nạ mờ hai đầu để không lộ vạch cắt) thay vì tăng độ đậm cả lớp nền.
   - `touch-action` có hiệu lực cộng dồn từ các phần tử cha, nên đặt ở khung slider là đủ cho cả nút ở mép.
 - **Kiểm tra:** Playwright ở 375, 768, 1024, 1280 (ảnh trắng xấu nhất): dải 44px, không đè chữ, nút hay thanh đáy, không tràn ngang; bấm ở đầu, giữa, cuối dải đều chuyển slide; hover và focus đổi độ rõ; `elementFromPoint` ở nút "Xem chi tiết" trả về chính nút; vuốt bắt đầu từ dải chuyển slide. Chưa đo lại tương phản dấu mũi tên bằng số, chưa thử điện thoại thật. **231/231** test pass.
+
+### 2026-12-02 — [UI] Pha B: Mở rộng dải bấm của mũi tên slider gấp 2,5 lần
+- **Thay đổi thực hiện:** `hero.css`: từ 768px dải bấm rộng 6,875rem (110px, gấp 2,5 lần 44px), nội dung slide chừa 7,125rem mỗi bên (`--hero-strip`, `--hero-edge`). Trên điện thoại giữ 44px vì nếu chừa 110px mỗi bên thì khối chữ chỉ còn khoảng 155px. Dấu mũi tên dịch sát mép (đệm 0,8rem) và lớp tối mỏng ở mép giữ nguyên rộng 44px, để dấu vẫn nằm trên chỗ tối nhất.
+- **Hệ quả:** từ 768px chữ bắt đầu cách mép 114px (trước là 48px), lệch với logo ở header cho tới khi màn hình rộng khoảng 1430px; chữ vẫn nằm trong vùng đậm của lớp nền.
+- **Bài học kỹ thuật:** khi mở rộng vùng bấm, lớp trang trí (lớp tối, vị trí dấu) phải tách khỏi bề rộng vùng bấm, nếu không dấu trôi vào giữa dải nơi lớp tối đã nhạt.
+- **Kiểm tra:** Playwright ở 375, 768, 1024, 1280, 1600 (ảnh trắng xấu nhất): dải đúng 44px/110px, không đè chữ, nút hay thanh đáy, không tràn ngang; bấm mép trong và mép ngoài dải đều chuyển slide; nút "Xem chi tiết" vẫn bấm được. **231/231** test pass. Chưa thử điện thoại thật.
