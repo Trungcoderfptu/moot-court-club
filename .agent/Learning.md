@@ -770,3 +770,17 @@ Khi deploy
   - Chữ gợi ý của template ("Nhập từ khóa bài viết") dài hơn chữ của bản tĩnh nên bị cắt ở ô 11rem → nới ô thay vì đổi chữ.
   - Phép đo ở các task trước loại header cũ; sau khi làm header phải đo lại để vùng bấm của link và nút header cũng được tính.
 - **Kiểm tra:** Playwright ở 375, 768, 1280 cho 11 trang public (đo cả header), thêm 360, 430, 1024, 1199, 1200. Menu: mở/đóng bằng nút, Esc trả focus về nút, bấm link thì đóng, nền `inert` và không cuộn khi mở, thứ tự Tab (ô tìm kiếm rồi 6 link), kéo qua 1200px tự đóng. Desktop: 6 mục một hàng, không nút menu. `aria-current` đúng cho 9 đường dẫn. Tìm kiếm từ header về `/tin-tuc?keyword=...` và giữ từ khóa. Tắt JavaScript: menu hiện sẵn dạng danh sách. Thông báo trong header (success, error, dài) kiểm bằng test render tạm (đã xóa). `FragmentTemplateTest` đạt. **231/231** test pass.
+
+### 2026-12-02 — [UI] Pha B: Header 2 tầng với dải menu navy (Task 7.1 phần header)
+- **Thay đổi thực hiện:**
+  - `fragments/header.html`: mục Trang chủ thêm biểu tượng ngôi nhà (`<svg aria-hidden="true">`) và nhãn `.site-nav__label`. Mọi `th:*`, `th:aria-current`, `th:action`, `name="keyword"`, `role="search"` giữ nguyên.
+  - `header.css`: từ 1024px, `.site-header__panel` thành `display: contents` để logo, ô tìm kiếm và menu cùng là phần tử của lưới `.site-header__inner`: hàng 1 logo và ô tìm kiếm, hàng 2 là dải menu navy-900 hết chiều ngang. Mục đang chọn nền navy-950 và vạch vàng 3px; hover nền navy-950; focus viền trắng nằm trong mục. Đường kẻ đôi cũ ẩn ở desktop. Dưới 1024px giữ hamburger.
+  - `main.js`: `PUBLIC_DESKTOP_QUERY` đổi sang `64em`; `placeSearch` luôn đặt ô tìm kiếm trước menu để thứ tự Tab khớp thứ tự nhìn thấy.
+  - `variables.css`: sửa chú thích mốc `75em`.
+- **Quyết định đã chốt:** hạ mốc 2 tầng xuống 1024px vì dải menu có trọn chiều ngang; đã đo 6 mục vừa một hàng. Nút tìm kiếm giữ chữ "Tìm". Màu phẳng, không gradient, không menu con.
+- **Bài học kỹ thuật:**
+  - Dải nền hết chiều ngang trong `.container`: dùng `box-shadow: 0 0 0 100vmax` kèm `clip-path: inset(0 -100vmax)`, không dùng `100vw` (gây thanh cuộn ngang khi có thanh cuộn dọc).
+  - Focus mặc định (`navy-700`) chìm trên nền navy → dùng viền trắng với `outline-offset` âm để dải không cắt mất.
+  - Nhãn ẩn của mục chỉ có biểu tượng vẫn phải là chữ thật trong DOM (tên truy cập "Trang chủ"), và vẫn hiện chữ trong menu dọc trên điện thoại.
+  - Khi đo thứ tự Tab, không bấm vào trang trước (tiêu điểm bắt đầu từ chỗ bấm) → tải trang rồi nhấn Tab từ đầu.
+- **Kiểm tra:** Playwright trên ứng dụng thật (cổng 8081) cho 10 trang public ở 375, 768, 1023, 1024, 1280: đạt phép đo. 6 mục một hàng ở 1024, 1100, 1280, không tràn ngang. Thứ tự Tab, focus, hover, `aria-current`, tìm kiếm, menu điện thoại (mở, Esc, trả focus), kéo cỡ qua 1024px khi menu mở, tắt JavaScript đạt. **231/231** test pass. Chưa thử điện thoại thật, Firefox, Safari.
