@@ -784,3 +784,7 @@ Khi deploy
   - Nhãn ẩn của mục chỉ có biểu tượng vẫn phải là chữ thật trong DOM (tên truy cập "Trang chủ"), và vẫn hiện chữ trong menu dọc trên điện thoại.
   - Khi đo thứ tự Tab, không bấm vào trang trước (tiêu điểm bắt đầu từ chỗ bấm) → tải trang rồi nhấn Tab từ đầu.
 - **Kiểm tra:** Playwright trên ứng dụng thật (cổng 8081) cho 10 trang public ở 375, 768, 1023, 1024, 1280: đạt phép đo. 6 mục một hàng ở 1024, 1100, 1280, không tràn ngang. Thứ tự Tab, focus, hover, `aria-current`, tìm kiếm, menu điện thoại (mở, Esc, trả focus), kéo cỡ qua 1024px khi menu mở, tắt JavaScript đạt. **231/231** test pass. Chưa thử điện thoại thật, Firefox, Safari.
+
+### 2026-12-02 — [UI] Pha B: Bỏ đường kẻ đôi phía trên tiêu đề trang
+- **Thay đổi thực hiện:** xóa quy tắc `.page-title::before` trong `base.css` (đường kẻ đôi navy và vàng đồng trên tiêu đề). Quy tắc này dùng chung nên cũng bỏ ở các trang quản trị và trang lỗi 403, 404, 500. Breadcrumb giữ nguyên. Đường kẻ đôi ở footer và ở header trên điện thoại giữ nguyên.
+- **Kiểm tra:** Playwright ở 375 và 1280 cho 8 trang public và trang 404 trên ứng dụng thật: `::before` của tiêu đề là `none`, breadcrumb còn, các phép đo đạt. **231/231** test pass.
