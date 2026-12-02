@@ -215,9 +215,9 @@ a:active {
     background: var(--color-bg-alt);
 }
 
-/* Nền tối: đổi token ngữ nghĩa, component bên trong tự đổi theo. Banner lớn trang chủ chọn theo vị trí. */
+/* Nền tối: đổi token ngữ nghĩa, component bên trong tự đổi theo. Slider hero trang chủ luôn là nền tối. */
 .on-dark,
-.hero__list > li:first-child {
+.hero__slider {
     --color-bg: var(--navy-900);
     --color-bg-alt: var(--navy-950);
     --color-text: var(--white);

@@ -6,6 +6,9 @@
     var PUBLIC_DESKTOP_QUERY = "(min-width: 64em)";
     var ADMIN_DESKTOP_QUERY = "(min-width: 64em)";
     var DEFAULT_TOAST_DURATION = 5000;
+    var HERO_DEFAULT_INTERVAL = 6000;
+    var HERO_SWIPE_MIN_PX = 50;
+    var HERO_TITLE_SIZE_CLASSES = ["hero__title--md", "hero__title--sm"];
     var confirmApproved = false;
     var pendingRequest = null;
     var pageToast = null;
@@ -577,6 +580,231 @@
         menu.panel.insertBefore(menu.search, menu.panel.firstElementChild);
     }
 
+    /* ---------- Slider hero trang chu: chu o data-*, slide hien tai o data-index, trang thai o data-state ---------- */
+
+    function initHeroSlider() {
+        var root = document.querySelector("[data-hero-slider]");
+        var slides = root ? Array.prototype.slice.call(root.querySelectorAll(".hero__slide")) : [];
+        if (!slides.length) {
+            return;
+        }
+        var slider = {
+            root: root,
+            slides: slides,
+            track: root.querySelector(".hero__track"),
+            dots: root.querySelector(".hero__dots"),
+            toggle: root.querySelector(".hero__toggle"),
+            index: 0,
+            userPaused: false,
+            hovering: false,
+            focusing: false,
+            timer: null,
+            interval: Number(root.getAttribute("data-interval")) || HERO_DEFAULT_INTERVAL,
+            motion: window.matchMedia("(prefers-reduced-motion: reduce)")
+        };
+        labelHeroSlides(slider);
+        bindHeroTitleFit(slider);
+        if (slides.length < 2) {
+            return;
+        }
+        root.classList.add("is-multi");
+        buildHeroDots(slider);
+        bindHeroControls(slider);
+        showHeroSlide(slider, 0);
+        refreshHeroAutoplay(slider);
+    }
+
+    function labelHeroSlides(slider) {
+        var template = slider.root.getAttribute("data-label-slide") || "";
+        slider.slides.forEach(function (slide, position) {
+            slide.setAttribute("role", "group");
+            slide.setAttribute("aria-roledescription", "slide");
+            slide.setAttribute("aria-label", fillHeroLabel(template, position + 1, slider.slides.length));
+        });
+    }
+
+    function fillHeroLabel(template, number, total) {
+        return template.replace("{n}", number).replace("{total}", total);
+    }
+
+    function buildHeroDots(slider) {
+        var template = slider.root.getAttribute("data-label-dot") || "";
+        slider.slides.forEach(function (slide, position) {
+            var dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "hero__dot";
+            dot.setAttribute("aria-label", fillHeroLabel(template, position + 1, slider.slides.length));
+            dot.addEventListener("click", function () {
+                showHeroSlide(slider, position);
+                refreshHeroAutoplay(slider);
+            });
+            slider.dots.appendChild(dot);
+        });
+    }
+
+    /* Chi slide dang hien nhan focus va doc boi trinh doc man hinh (inert); chuyen vong tron */
+    function showHeroSlide(slider, target) {
+        var total = slider.slides.length;
+        slider.index = (target + total) % total;
+        slider.root.setAttribute("data-index", String(slider.index));
+        slider.slides.forEach(function (slide, position) {
+            slide.inert = position !== slider.index;
+        });
+        Array.prototype.forEach.call(slider.dots.children, function (dot, position) {
+            if (position === slider.index) {
+                dot.setAttribute("aria-current", "true");
+            } else {
+                dot.removeAttribute("aria-current");
+            }
+        });
+    }
+
+    function bindHeroControls(slider) {
+        var root = slider.root;
+        root.querySelector(".hero__nav--prev").addEventListener("click", function () {
+            showHeroSlide(slider, slider.index - 1);
+            refreshHeroAutoplay(slider);
+        });
+        root.querySelector(".hero__nav--next").addEventListener("click", function () {
+            showHeroSlide(slider, slider.index + 1);
+            refreshHeroAutoplay(slider);
+        });
+        slider.toggle.addEventListener("click", function () {
+            slider.userPaused = !slider.userPaused;
+            refreshHeroAutoplay(slider);
+        });
+        bindHeroHoldEvents(slider);
+        bindHeroKeys(slider);
+        bindHeroSwipe(slider);
+        document.addEventListener("visibilitychange", function () {
+            refreshHeroAutoplay(slider);
+        });
+        slider.motion.addEventListener("change", function () {
+            refreshHeroAutoplay(slider);
+        });
+    }
+
+    /* Dung tu chuyen khi re chuot hoac focus nam trong slider */
+    function bindHeroHoldEvents(slider) {
+        var root = slider.root;
+        root.addEventListener("mouseenter", function () {
+            slider.hovering = true;
+            refreshHeroAutoplay(slider);
+        });
+        root.addEventListener("mouseleave", function () {
+            slider.hovering = false;
+            refreshHeroAutoplay(slider);
+        });
+        root.addEventListener("focusin", function () {
+            slider.focusing = true;
+            refreshHeroAutoplay(slider);
+        });
+        root.addEventListener("focusout", function (event) {
+            slider.focusing = Boolean(event.relatedTarget && root.contains(event.relatedTarget));
+            refreshHeroAutoplay(slider);
+        });
+    }
+
+    /* Mui ten trai/phai chi hoat dong khi focus dang o cac nut dieu khien (khong o link trong slide) */
+    function bindHeroKeys(slider) {
+        slider.root.addEventListener("keydown", function (event) {
+            var onControl = event.target.closest(".hero__bar, .hero__nav");
+            if (!onControl || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) {
+                return;
+            }
+            event.preventDefault();
+            showHeroSlide(slider, slider.index + (event.key === "ArrowRight" ? 1 : -1));
+            refreshHeroAutoplay(slider);
+        });
+    }
+
+    function bindHeroSwipe(slider) {
+        var startX = null;
+        var startY = null;
+        slider.track.addEventListener("pointerdown", function (event) {
+            if (event.pointerType === "mouse") {
+                return;
+            }
+            startX = event.clientX;
+            startY = event.clientY;
+        });
+        slider.track.addEventListener("pointerup", function (event) {
+            if (startX === null) {
+                return;
+            }
+            var deltaX = event.clientX - startX;
+            var deltaY = event.clientY - startY;
+            startX = null;
+            if (Math.abs(deltaX) >= HERO_SWIPE_MIN_PX && Math.abs(deltaX) > Math.abs(deltaY)) {
+                showHeroSlide(slider, slider.index + (deltaX < 0 ? 1 : -1));
+                refreshHeroAutoplay(slider);
+            }
+        });
+        slider.track.addEventListener("pointercancel", function () {
+            startX = null;
+        });
+    }
+
+    /* Mot cho duy nhat quyet dinh co tu chuyen hay khong, dong bo nut Tam dung, aria-live va dong ho */
+    function refreshHeroAutoplay(slider) {
+        var running = !slider.userPaused && !slider.motion.matches
+            && !slider.hovering && !slider.focusing && !document.hidden;
+        window.clearInterval(slider.timer);
+        slider.timer = null;
+        if (running) {
+            slider.timer = window.setInterval(function () {
+                showHeroSlide(slider, slider.index + 1);
+            }, slider.interval);
+        }
+        var paused = slider.userPaused || slider.motion.matches;
+        slider.root.setAttribute("data-state", paused ? "paused" : "playing");
+        slider.track.setAttribute("aria-live", running ? "off" : "polite");
+        updateHeroToggleLabel(slider, paused);
+    }
+
+    function updateHeroToggleLabel(slider, paused) {
+        var label = slider.root.getAttribute(paused ? "data-label-play" : "data-label-pause");
+        if (label) {
+            slider.toggle.setAttribute("aria-label", label);
+        }
+    }
+
+    /* Tieu de toi da 3 dong: dai hon thi them lop nho dan (--md, --sm); het co moi bi cat boi line-clamp */
+    function bindHeroTitleFit(slider) {
+        var lastWidth = 0;
+        var fit = function () {
+            lastWidth = slider.root.clientWidth;
+            slider.slides.forEach(function (slide) {
+                var title = slide.querySelector(".hero__title");
+                if (title) {
+                    fitHeroTitle(title);
+                }
+            });
+        };
+        fit();
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(fit);
+        }
+        if (window.ResizeObserver) {
+            new ResizeObserver(function () {
+                if (slider.root.clientWidth !== lastWidth) {
+                    window.requestAnimationFrame(fit);
+                }
+            }).observe(slider.root);
+        }
+    }
+
+    function fitHeroTitle(title) {
+        HERO_TITLE_SIZE_CLASSES.forEach(function (name) {
+            title.classList.remove(name);
+        });
+        var step = 0;
+        while (title.scrollHeight > title.clientHeight + 1 && step < HERO_TITLE_SIZE_CLASSES.length) {
+            title.classList.add(HERO_TITLE_SIZE_CLASSES[step]);
+            step += 1;
+        }
+    }
+
     /* ---------- Modal: data-modal-open, data-modal-close ---------- */
 
     function initModal() {
@@ -698,6 +926,7 @@
         initAdminCurrentPage();
         initModal();
         initToast();
+        initHeroSlider();
     }
 
     if (document.readyState === "loading") {

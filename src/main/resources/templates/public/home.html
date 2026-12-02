@@ -21,18 +21,40 @@
         <div class="container" th:if="${#strings.isEmpty(clubInfo?.clubName)}">
             <p class="empty-state" th:if="${#lists.isEmpty(banners)}">Hiện chưa có banner hiển thị.</p>
         </div>
-        <ul class="container hero__list" th:unless="${#lists.isEmpty(banners)}">
-            <li th:each="banner : ${banners}">
-                <div class="hero__media">
-                    <img th:if="${!#strings.isEmpty(banner.imageUrl)}" th:src="${banner.imageUrl}" th:alt="${banner.title}">
-                </div>
-                <div class="hero__body">
-                    <h3 class="hero__title" th:text="${banner.title}">Tiêu đề banner</h3>
-                    <p class="hero__subtitle" th:if="${!#strings.isEmpty(banner.subtitle)}" th:text="${banner.subtitle}">Phụ đề banner</p>
-                    <a class="btn btn--primary hero__action" th:if="${!#strings.isEmpty(banner.targetUrl)}" th:href="${banner.targetUrl}">Xem chi tiết</a>
-                </div>
-            </li>
-        </ul>
+        <!-- Slider: mỗi banner là một slide (tối đa 5). Nhãn nút và chữ do JS đọc từ data-* -->
+        <div class="hero__slider" th:unless="${#lists.isEmpty(banners)}"
+             data-hero-slider data-interval="6000"
+             role="group" aria-roledescription="carousel" aria-label="Banner nổi bật"
+             data-label-slide="Banner {n} / {total}"
+             data-label-dot="Chuyển đến banner {n}"
+             data-label-pause="Tạm dừng tự chuyển banner"
+             data-label-play="Tiếp tục tự chuyển banner">
+            <ul class="hero__track">
+                <li class="hero__slide" th:each="banner : ${banners}">
+                    <div class="hero__media">
+                        <img th:if="${!#strings.isEmpty(banner.imageUrl)}" th:src="${banner.imageUrl}" th:alt="${banner.title}">
+                    </div>
+                    <div class="container hero__body">
+                        <h3 class="hero__title" th:text="${banner.title}">Tiêu đề banner</h3>
+                        <p class="hero__subtitle" th:if="${!#strings.isEmpty(banner.subtitle)}" th:text="${banner.subtitle}">Phụ đề banner</p>
+                        <a class="btn btn--primary hero__action" th:if="${!#strings.isEmpty(banner.targetUrl)}" th:href="${banner.targetUrl}">Xem chi tiết</a>
+                    </div>
+                </li>
+            </ul>
+            <div class="container hero__bar">
+                <button type="button" class="hero__toggle" aria-label="Tạm dừng tự chuyển banner">
+                    <svg class="hero__icon hero__icon--pause" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"></path></svg>
+                    <svg class="hero__icon hero__icon--play" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"></path></svg>
+                </button>
+                <div class="hero__dots"></div>
+            </div>
+            <button type="button" class="hero__nav hero__nav--prev" aria-label="Banner trước">
+                <svg class="hero__icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg>
+            </button>
+            <button type="button" class="hero__nav hero__nav--next" aria-label="Banner sau">
+                <svg class="hero__icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg>
+            </button>
+        </div>
     </section>
 
     <section class="section" aria-label="Giới thiệu câu lạc bộ">
