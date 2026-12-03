@@ -10,7 +10,7 @@
     <section class="hero" aria-label="Banner trang chủ">
         <h2 class="sr-only">Tiêu điểm hoạt động</h2>
         <!-- Không có banner đang bật: hero chữ lấy tên và giới thiệu ngắn của CLB -->
-        <div class="container hero__fallback on-dark"
+        <div class="container hero__fallback"
              th:if="${#lists.isEmpty(banners) and !#strings.isEmpty(clubInfo?.clubName)}">
             <h3 class="hero__title" th:text="${clubInfo.clubName}">Tên câu lạc bộ</h3>
             <p class="hero__subtitle"

@@ -1,7 +1,7 @@
 /*
  * Header public kiểu 2 tầng (EI-01) với menu động nhiều cấp (FR-01.06).
  * Tầng trên nền trắng: logo và tên CLB bên trái, kính lúp mở ô tìm kiếm bên phải.
- * Tầng dưới: dải menu gradient teal; mục có nhánh mở dropdown nền trắng, cấp 3 mở sang bên.
+ * Tầng dưới: dải menu gradient sky chữ ink; mục có nhánh mở dropdown nền trắng, cấp 3 mở sang bên.
  * Dưới 1024px: nút menu mở ngăn kéo dạng cây, mỗi nhánh đóng/mở riêng.
  * Cần buttons.css, forms.css và js/main.js (initNavToggle, initSiteMenu, initHeaderSearch).
  * .brand và .site-header__toggle cũng dùng ở khu quản trị.
@@ -327,8 +327,8 @@ html:has(.site-header.is-open) {
 
 .site-menu__link[aria-current],
 .site-menu__link.is-trail {
-    border-left-color: var(--color-action);
-    color: var(--color-action);
+    border-left-color: var(--color-selected-border);
+    color: var(--color-link);
     font-weight: var(--weight-semibold);
 }
 
@@ -403,7 +403,7 @@ html:has(.site-header.is-open) {
         position: relative;
     }
 
-    /* Hàng cấp 1: chữ trắng trên dải teal */
+    /* Hàng cấp 1: chữ ink trên dải sky */
     .site-menu > .site-menu__item > .site-menu__row {
         height: 100%;
         border: 0;
@@ -411,7 +411,7 @@ html:has(.site-header.is-open) {
 
     .site-menu > .site-menu__item > .site-menu__row > .site-menu__link {
         border: 0;
-        color: var(--white);
+        color: var(--color-text);
         white-space: nowrap;
     }
 
@@ -422,28 +422,32 @@ html:has(.site-header.is-open) {
     .site-menu > .site-menu__item > .site-menu__row > .site-menu__toggle--icon {
         width: var(--target-min);
         border: 0;
-        color: var(--white);
+        color: var(--color-text);
     }
 
-    .site-menu > .site-menu__item > .site-menu__row:has([aria-current], .is-trail),
     .site-menu > .site-menu__item.is-open > .site-menu__row {
-        background: var(--teal-950);
+        background: var(--sky-300);
     }
 
     @media (hover: hover) {
         .site-menu > .site-menu__item:hover > .site-menu__row {
-            background: var(--teal-950);
+            background: var(--sky-300);
         }
 
         .site-menu > .site-menu__item > .site-menu__row > .site-menu__link:hover {
-            color: var(--white);
+            color: var(--color-text);
             text-decoration: none;
         }
     }
 
-    /* Focus trên dải teal: viền trắng nằm trong mục */
+    /* Mục đang chọn đặt sau trạng thái rê chuột để luôn giữ nền trắng; chữ đậm 600 lấy từ quy tắc chung */
+    .site-menu > .site-menu__item > .site-menu__row:has([aria-current], .is-trail) {
+        background: var(--color-bg);
+    }
+
+    /* Focus trên dải sky: viền ink nằm trong mục */
     .site-menu > .site-menu__item > .site-menu__row > :focus-visible {
-        outline: var(--focus-width) solid var(--white);
+        outline: var(--focus-width) solid var(--color-focus);
         outline-offset: calc(-1 * var(--focus-width));
     }
 
@@ -515,7 +519,7 @@ html:has(.site-header.is-open) {
 
     .site-menu__sub .site-menu__link[aria-current],
     .site-menu__sub .site-menu__link.is-trail {
-        color: var(--color-action);
+        color: var(--color-link);
         font-weight: var(--weight-semibold);
     }
 
@@ -530,7 +534,7 @@ html:has(.site-header.is-open) {
         }
 
         .site-menu__sub .site-menu__link:hover {
-            color: var(--color-action-hover);
+            color: var(--color-link-hover);
             text-decoration: none;
         }
     }

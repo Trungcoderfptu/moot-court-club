@@ -1,12 +1,12 @@
-/* Footer public trên nền navy. Dùng kèm lớp .on-dark; phần nhận diện lấy .brand từ header.css. */
+/* Footer public trên nền ink. Dùng kèm lớp .on-dark; phần nhận diện lấy .brand từ header.css. */
 
 /* Đường kẻ đôi ở đầu footer, nằm trên nền trắng */
 .site-footer::before {
     content: "";
     display: block;
     height: var(--rule-height);
-    border-top: var(--rule-primary-width) solid var(--navy-900);
-    border-bottom: var(--rule-secondary-width) solid var(--gold-400);
+    border-top: var(--rule-primary-width) solid var(--sky-400);
+    border-bottom: var(--rule-secondary-width) solid var(--sky-200);
     background: var(--white);
 }
 
@@ -124,4 +124,12 @@
     .site-footer__nav ul {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+/* Logo có chữ M màu than nên trên nền ink đặt trên ô tròn trắng */
+.site-footer .brand > img {
+    box-sizing: content-box;
+    padding: var(--space-1);
+    border-radius: 50%;
+    background: var(--white);
 }

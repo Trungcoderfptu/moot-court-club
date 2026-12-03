@@ -98,8 +98,8 @@
 
 @media (hover: hover) {
     .pagination__link:hover {
-        border-color: var(--color-action);
-        color: var(--color-action);
+        border-color: var(--color-selected-border);
+        color: var(--color-link);
         text-decoration: none;
     }
 }
@@ -112,9 +112,9 @@
 }
 
 .pagination__link[aria-disabled="true"] {
-    border-color: var(--line);
-    background: var(--surface);
-    color: var(--muted);
+    border-color: var(--color-border);
+    background: var(--color-bg-alt);
+    color: var(--color-text-muted);
 }
 
 @media (min-width: 48em) {

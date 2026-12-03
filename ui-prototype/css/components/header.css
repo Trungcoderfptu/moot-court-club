@@ -199,14 +199,14 @@ html:has(.site-header.is-open) {
 
 /* "page": đúng trang; "true": đang ở trang con của mục này */
 .site-nav a[aria-current] {
-    border-left-color: var(--color-action);
-    color: var(--color-action);
+    border-left-color: var(--color-selected-border);
+    color: var(--color-link);
     font-weight: var(--weight-semibold);
 }
 
 @media (hover: hover) {
     .site-nav a:hover {
-        color: var(--color-action);
+        color: var(--color-link);
         text-decoration: underline;
     }
 }
@@ -275,7 +275,7 @@ html:has(.site-header.is-open) {
     }
 
     .site-nav a[aria-current] {
-        border-bottom-color: var(--color-action);
+        border-bottom-color: var(--color-selected-border);
     }
 
     /* Di chuột: vạch đáy cùng vị trí với mục đang chọn nhưng mảnh và nhạt hơn */

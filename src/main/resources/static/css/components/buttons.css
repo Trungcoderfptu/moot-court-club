@@ -81,9 +81,9 @@
 /* Vô hiệu hóa: nút thật dùng [disabled], link dùng aria-disabled="true" (không kèm href) */
 .btn:disabled,
 .btn[aria-disabled="true"] {
-    border-color: var(--line);
-    background: var(--surface);
-    color: var(--muted);
+    border-color: var(--color-border);
+    background: var(--color-bg-alt);
+    color: var(--color-text-muted);
     cursor: not-allowed;
     transform: none;
 }

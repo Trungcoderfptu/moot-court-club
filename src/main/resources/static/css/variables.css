@@ -11,24 +11,23 @@
 :root {
     color-scheme: light;
 
-    /* Bảng màu gốc rút từ logo (xanh ngọc #009ca0 và than #282424).
+    /* Bảng màu gốc theo nhận diện fanpage CLB: nền xanh sky, chữ tối.
      * Component chỉ nên dùng token ngữ nghĩa ở phía dưới.
-     * teal-500 là màu logo: chỉ trang trí (tương phản khoảng 3,3:1 trên trắng), không dùng cho chữ thường. */
-    --teal-950: #003437;
-    --teal-900: #00474b;
-    --teal-800: #005a5e;
-    --teal-700: #007378;
-    --teal-500: #009ca0;
-    --teal-300: #5fd0d3;
-    --teal-50: #e3f4f4;
-    --ink-950: #1b1818;
-    --ink-900: #282424;
-    --muted: #5a5555;
+     * Quy tắc tương phản: trên nền sky luôn dùng chữ ink (không dùng chữ trắng);
+     * blue-800 chỉ trên trắng đến sky-200; blue-700 (link) chỉ trên trắng đến sky-100. */
+    --sky-50: #e8f1f8;
+    --sky-100: #d1e2f0;
+    --sky-200: #b5d4eb;
+    --sky-300: #9dc8e7;
+    --sky-400: #7eb4df;
+    --sky-500: #71a7d2;
+    --ink: #1a3042;
+    --blue-800: #27567c;
+    --blue-700: #2f6793;
+    --muted: #47607a;
     --white: #ffffff;
-    --surface: #f3f4f4;
-    --on-dark-muted: #d3cece;
-    --control: #7a7575;
-    --line: #dcdada;
+    --on-dark-muted: #c8d6e3;
+    --control: #5c7488;
     --danger: #b42318;
     --danger-bg: #fdecea;
     --success: #1b6b3a;
@@ -38,22 +37,27 @@
 
     /* Màu ngữ nghĩa */
     --color-bg: var(--white);
-    --color-bg-alt: var(--surface);
-    --color-text: var(--ink-900);
+    --color-bg-alt: var(--sky-50);
+    --color-text: var(--ink);
     --color-text-muted: var(--muted);
-    --color-heading: var(--ink-900);
-    --color-action: var(--teal-700);
-    --color-action-hover: var(--teal-800);
-    --color-action-soft: var(--teal-50);
-    --color-on-action: var(--white);
-    --color-accent: var(--teal-800);
-    --color-border: var(--line);
+    --color-heading: var(--ink);
+    --color-subheading: var(--blue-800);
+    --color-link: var(--blue-700);
+    --color-link-hover: var(--blue-800);
+    /* action là nền của nút chính; chữ link dùng --color-link */
+    --color-action: var(--sky-400);
+    --color-action-hover: var(--sky-500);
+    --color-on-action: var(--ink);
+    --color-action-soft: var(--sky-50);
+    --color-selected-border: var(--blue-700);
+    --color-accent: var(--blue-800);
+    --color-border: var(--sky-200);
     --color-border-control: var(--control);
-    --color-focus: var(--teal-800);
-    --color-rule-primary: var(--teal-900);
-    --color-rule-secondary: var(--teal-500);
-    /* Dải menu ngang: gradient teal, điểm sáng nhất vẫn đạt AA với chữ trắng */
-    --gradient-brand: linear-gradient(90deg, var(--teal-900), var(--teal-700));
+    --color-focus: var(--ink);
+    --color-rule-primary: var(--sky-400);
+    --color-rule-secondary: var(--sky-200);
+    /* Dải menu ngang: gradient sky như ảnh bìa fanpage, chữ ink */
+    --gradient-brand: linear-gradient(90deg, var(--sky-200), var(--sky-400));
 
     /* Chữ: không cấp nào dưới 1rem (16px) */
     --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -108,7 +112,7 @@
     --rule-height: calc(var(--rule-primary-width) + var(--rule-gap) + var(--rule-secondary-width));
     --header-height: 4rem;
     --nav-row-height: 3.5rem;
-    --shadow-overlay: 0 0.75rem 2rem rgb(27 24 24 / 0.24);
+    --shadow-overlay: 0 0.75rem 2rem rgb(26 48 66 / 0.24);
 
     /* Điều khiển */
     --target-min: 2.75rem;

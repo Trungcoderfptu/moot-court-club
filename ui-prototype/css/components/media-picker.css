@@ -97,8 +97,8 @@
 
 @media (hover: hover) {
     .media-grid > article > button:hover {
-        border-color: var(--color-action);
-        color: var(--color-action);
+        border-color: var(--color-selected-border);
+        color: var(--color-link);
     }
 }
 

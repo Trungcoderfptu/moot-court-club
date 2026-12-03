@@ -71,12 +71,14 @@ h1,
 
 h2,
 .h2 {
+    color: var(--color-subheading);
     font-size: var(--text-h2);
     line-height: var(--leading-h2);
 }
 
 h3,
 .h3 {
+    color: var(--color-subheading);
     font-size: var(--text-h3);
     line-height: var(--leading-h3);
 }
@@ -129,13 +131,13 @@ code {
 /* ---------- Link ---------- */
 
 a {
-    color: var(--color-action);
+    color: var(--color-link);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
 }
 
 a:active {
-    color: var(--color-action-hover);
+    color: var(--color-link-hover);
 }
 
 /* Link đứng riêng ("Xem tất cả"): vùng bấm đủ lớn, gạch chân chạy từ trái sang */
@@ -160,7 +162,7 @@ a:active {
 
 @media (hover: hover) {
     a:hover {
-        color: var(--color-action-hover);
+        color: var(--color-link-hover);
         text-decoration-thickness: 2px;
     }
 
@@ -218,16 +220,20 @@ a:active {
 /* Nền tối: đổi token ngữ nghĩa, component bên trong tự đổi theo. Slider hero trang chủ luôn là nền tối. */
 .on-dark,
 .hero__slider {
-    --color-bg: var(--ink-900);
-    --color-bg-alt: var(--ink-950);
+    --color-bg: var(--ink);
+    --color-bg-alt: var(--ink);
     --color-text: var(--white);
     --color-text-muted: var(--on-dark-muted);
     --color-heading: var(--white);
-    --color-action: var(--white);
-    --color-action-hover: var(--teal-300);
-    --color-on-action: var(--ink-900);
-    --color-accent: var(--teal-300);
-    --color-focus: var(--teal-300);
+    --color-subheading: var(--white);
+    --color-link: var(--white);
+    --color-link-hover: var(--sky-300);
+    --color-action: var(--sky-400);
+    --color-action-hover: var(--sky-300);
+    --color-on-action: var(--ink);
+    --color-accent: var(--sky-300);
+    --color-focus: var(--sky-300);
+    --color-selected-border: var(--sky-300);
     --color-rule-primary: var(--white);
 
     background: var(--color-bg);

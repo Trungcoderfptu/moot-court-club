@@ -49,7 +49,7 @@
     border: var(--border-width) solid var(--color-border-control);
     border-radius: var(--radius-sm);
     background: var(--white);
-    color: var(--ink-900);
+    color: var(--ink);
     font-size: var(--text-body);
     line-height: var(--leading-meta);
 }
@@ -61,7 +61,7 @@ textarea.field__control,
 }
 
 .field__control::placeholder {
-    color: var(--muted);
+    color: var(--color-text-muted);
     opacity: 1;
 }
 
@@ -70,8 +70,8 @@ textarea.field__control,
     padding: var(--space-1) var(--space-3);
     border: var(--border-width) solid var(--color-border-control);
     border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--ink-900);
+    background: var(--color-bg-alt);
+    color: var(--ink);
     font: inherit;
     font-weight: var(--weight-medium);
     cursor: pointer;
@@ -79,8 +79,8 @@ textarea.field__control,
 
 .field__control:disabled,
 .field__control:read-only:not(select):not([type="file"]) {
-    background: var(--surface);
-    color: var(--muted);
+    background: var(--color-bg-alt);
+    color: var(--color-text-muted);
 }
 
 .field__control:disabled {
@@ -170,7 +170,7 @@ textarea.field__control,
     width: 1.25rem;
     height: 1.25rem;
     margin: 0;
-    accent-color: var(--teal-700);
+    accent-color: var(--blue-700);
 }
 
 /* ---------- Ô tìm kiếm và thanh lọc ---------- */
