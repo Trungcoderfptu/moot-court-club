@@ -36,6 +36,27 @@
     line-height: var(--leading-h2);
 }
 
+.brand__text {
+    display: grid;
+    min-width: 0;
+}
+
+/* Tên trường dưới tên CLB (EI-01); điện thoại không đủ chỗ cạnh nút tìm kiếm và menu nên chỉ hiện từ tablet */
+.brand__school {
+    display: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-meta);
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 48em) {
+    .brand__school {
+        display: block;
+    }
+}
+
 @media (hover: hover) {
     .brand:hover {
         color: var(--color-heading);

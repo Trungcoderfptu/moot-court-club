@@ -14,6 +14,8 @@ import lombok.Setter;
 public class ClubInfoResponse {
 
     private String clubName;
+    private String schoolName;
+    private String slogan;
     private String clubShortIntro;
     private String aboutUsHtml;
     private String contactEmail;

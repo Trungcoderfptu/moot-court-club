@@ -20,6 +20,12 @@ public class ClubSettingsUpdateRequest {
     @Size(max = 200, message = "Tên câu lạc bộ tối đa 200 ký tự.")
     private String clubName;
 
+    @Size(max = 200, message = "{admin.settings.schoolname.size}")
+    private String schoolName;
+
+    @Size(max = 200, message = "{admin.settings.slogan.size}")
+    private String slogan;
+
     @Size(max = 1000, message = "Giới thiệu ngắn tối đa 1000 ký tự.")
     private String clubShortIntro;
 

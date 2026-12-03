@@ -220,9 +220,11 @@ class ClubInfoServiceTest {
     }
 
     @Test
-    void getClubInfo_shouldMapAllSixKeys_whenAllSettingsPresent() {
+    void getClubInfo_shouldMapAllKeys_whenAllSettingsPresent() {
         List<ClubSetting> settings = List.of(
                 ClubSetting.builder().settingKey(PortalConstants.KEY_CLUB_NAME).settingValue("Moot Court Club").build(),
+                ClubSetting.builder().settingKey(PortalConstants.KEY_CLUB_SCHOOL_NAME).settingValue("University of Law").build(),
+                ClubSetting.builder().settingKey(PortalConstants.KEY_CLUB_SLOGAN).settingValue("Let Moot lead the way").build(),
                 ClubSetting.builder().settingKey(PortalConstants.KEY_CLUB_SHORT_INTRO).settingValue("Academic club for law students").build(),
                 ClubSetting.builder().settingKey(PortalConstants.KEY_ABOUT_US_HTML).settingValue("<h2>About</h2><p>Overview</p>").build(),
                 ClubSetting.builder().settingKey(PortalConstants.KEY_CONTACT_EMAIL).settingValue("contact@mootcourtclub.edu.vn").build(),
@@ -236,6 +238,8 @@ class ClubInfoServiceTest {
         ClubInfoResponse result = clubInfoService.getClubInfo();
 
         assertEquals("Moot Court Club", result.getClubName());
+        assertEquals("University of Law", result.getSchoolName());
+        assertEquals("Let Moot lead the way", result.getSlogan());
         assertEquals("Academic club for law students", result.getClubShortIntro());
         assertEquals("<h2>About</h2><p>Overview</p>", result.getAboutUsHtml());
         assertEquals("contact@mootcourtclub.edu.vn", result.getContactEmail());
@@ -258,6 +262,8 @@ class ClubInfoServiceTest {
         ClubInfoResponse result = clubInfoService.getClubInfo();
 
         assertEquals("", result.getClubName());
+        assertEquals("", result.getSchoolName());
+        assertEquals("", result.getSlogan());
         assertEquals("Only short intro available", result.getClubShortIntro());
         assertEquals("", result.getAboutUsHtml());
         assertEquals("", result.getContactEmail());

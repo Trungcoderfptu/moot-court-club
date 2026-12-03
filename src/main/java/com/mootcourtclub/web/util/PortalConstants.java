@@ -42,6 +42,8 @@ public final class PortalConstants {
 
     // Club setting keys for club_settings table
     public static final String KEY_CLUB_NAME = "club_name";
+    public static final String KEY_CLUB_SCHOOL_NAME = "club_school_name";
+    public static final String KEY_CLUB_SLOGAN = "club_slogan";
     public static final String KEY_CLUB_SHORT_INTRO = "club_short_intro";
     public static final String KEY_ABOUT_US_HTML = "about_us_html";
     public static final String KEY_CONTACT_EMAIL = "contact_email";
@@ -50,6 +52,8 @@ public final class PortalConstants {
 
     public static final List<String> ALL_CLUB_SETTING_KEYS = List.of(
             KEY_CLUB_NAME,
+            KEY_CLUB_SCHOOL_NAME,
+            KEY_CLUB_SLOGAN,
             KEY_CLUB_SHORT_INTRO,
             KEY_ABOUT_US_HTML,
             KEY_CONTACT_EMAIL,

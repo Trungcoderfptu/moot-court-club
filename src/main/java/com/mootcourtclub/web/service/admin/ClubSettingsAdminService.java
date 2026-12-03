@@ -25,6 +25,8 @@ import java.util.stream.Collectors;
 public class ClubSettingsAdminService {
 
     private static final int MAX_CLUB_NAME_LENGTH = 200;
+    private static final int MAX_SCHOOL_NAME_LENGTH = 200;
+    private static final int MAX_SLOGAN_LENGTH = 200;
     private static final int MAX_SHORT_INTRO_LENGTH = 1000;
     private static final int MAX_EMAIL_LENGTH = 100;
     private static final int MAX_FACEBOOK_URL_LENGTH = 500;
@@ -44,6 +46,8 @@ public class ClubSettingsAdminService {
 
         return ClubSettingsUpdateRequest.builder()
                 .clubName(getSettingValueOrDefault(settings, PortalConstants.KEY_CLUB_NAME))
+                .schoolName(getSettingValueOrDefault(settings, PortalConstants.KEY_CLUB_SCHOOL_NAME))
+                .slogan(getSettingValueOrDefault(settings, PortalConstants.KEY_CLUB_SLOGAN))
                 .clubShortIntro(getSettingValueOrDefault(settings, PortalConstants.KEY_CLUB_SHORT_INTRO))
                 .aboutUsHtml(getSettingValueOrDefault(settings, PortalConstants.KEY_ABOUT_US_HTML))
                 .contactEmail(getSettingValueOrDefault(settings, PortalConstants.KEY_CONTACT_EMAIL))
@@ -59,6 +63,9 @@ public class ClubSettingsAdminService {
         }
 
         Validator.validateLength(request.getClubName(), 1, MAX_CLUB_NAME_LENGTH, CommonConstants.E_INVALID_LENGTH);
+
+        validateOptionalLength(request.getSchoolName(), MAX_SCHOOL_NAME_LENGTH);
+        validateOptionalLength(request.getSlogan(), MAX_SLOGAN_LENGTH);
 
         if (request.getClubShortIntro() != null && request.getClubShortIntro().trim().length() > MAX_SHORT_INTRO_LENGTH) {
             throw new AppException(CommonConstants.E_INVALID_LENGTH, HttpStatus.BAD_REQUEST, 0, MAX_SHORT_INTRO_LENGTH);
@@ -86,6 +93,8 @@ public class ClubSettingsAdminService {
 
         Map<String, String> targetValues = new HashMap<>();
         targetValues.put(PortalConstants.KEY_CLUB_NAME, request.getClubName().trim());
+        targetValues.put(PortalConstants.KEY_CLUB_SCHOOL_NAME, normalizeNullable(request.getSchoolName()));
+        targetValues.put(PortalConstants.KEY_CLUB_SLOGAN, normalizeNullable(request.getSlogan()));
         targetValues.put(PortalConstants.KEY_CLUB_SHORT_INTRO, normalizeNullable(request.getClubShortIntro()));
         targetValues.put(PortalConstants.KEY_ABOUT_US_HTML, normalizeNullable(sanitizedAboutUs));
         targetValues.put(PortalConstants.KEY_CONTACT_EMAIL, normalizeNullable(request.getContactEmail()));
@@ -113,6 +122,12 @@ public class ClubSettingsAdminService {
         }
 
         clubSettingRepository.saveAll(toSave);
+    }
+
+    private void validateOptionalLength(String value, int maxLength) {
+        if (value != null && value.trim().length() > maxLength) {
+            throw new AppException(CommonConstants.E_INVALID_LENGTH, HttpStatus.BAD_REQUEST, 0, maxLength);
+        }
     }
 
     private String getSettingValueOrDefault(Map<String, String> settings, String key) {

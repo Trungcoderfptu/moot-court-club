@@ -76,7 +76,7 @@ public class ClubInfoService {
     }
 
     /**
-     * Retrieves and groups the 6 core club settings into a unified response.
+     * Retrieves and groups the core club settings into a unified response.
      * Missing keys or null values fall back safely to empty strings.
      *
      * @return club information response
@@ -92,6 +92,8 @@ public class ClubInfoService {
 
         return ClubInfoResponse.builder()
                 .clubName(getSettingValueOrDefault(settings, PortalConstants.KEY_CLUB_NAME))
+                .schoolName(getSettingValueOrDefault(settings, PortalConstants.KEY_CLUB_SCHOOL_NAME))
+                .slogan(getSettingValueOrDefault(settings, PortalConstants.KEY_CLUB_SLOGAN))
                 .clubShortIntro(getSettingValueOrDefault(settings, PortalConstants.KEY_CLUB_SHORT_INTRO))
                 .aboutUsHtml(getSettingValueOrDefault(settings, PortalConstants.KEY_ABOUT_US_HTML))
                 .contactEmail(getSettingValueOrDefault(settings, PortalConstants.KEY_CONTACT_EMAIL))

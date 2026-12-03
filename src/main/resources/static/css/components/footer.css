@@ -35,6 +35,11 @@
     overflow-wrap: anywhere;
 }
 
+.site-footer__about > .site-footer__slogan {
+    color: var(--color-accent);
+    font-weight: var(--weight-semibold);
+}
+
 /* Logo có chữ M màu than nên trên nền ink đặt trên ô tròn trắng */
 .site-footer .brand > img {
     box-sizing: content-box;

@@ -6,7 +6,10 @@
         <div class="container site-header__top">
             <a class="brand" th:href="@{/}">
                 <img th:src="@{/images/logo/logo-mark.png}" alt="" width="48" height="48">
-                <span class="brand__name">Moot Court Club</span>
+                <span class="brand__text">
+                    <span class="brand__name">Moot Court Club</span>
+                    <span class="brand__school" th:if="${clubInfo != null and !#strings.isEmpty(clubInfo.schoolName)}" th:text="${clubInfo.schoolName}"></span>
+                </span>
             </a>
             <details class="header-search">
                 <summary class="header-search__toggle">
