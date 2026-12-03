@@ -862,3 +862,7 @@ Khi deploy
   - Lệnh Bash `cat > file` không kèm dữ liệu sẽ chờ đầu vào và treo; sửa file bằng công cụ Edit.
   - Chạy SQL lên CSDL dùng chung: chương trình kiểm lệnh chỉ-thêm-mới, kiểm bảng chưa tồn tại, chạy trong một giao dịch, không in thông tin kết nối.
 - **Kiểm tra:** `.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"` **249/249** pass (thêm 18 test: cây, BR-03, URL, xóa, đổi thứ tự, lọc, cache, breadcrumb). Ứng dụng khởi động với `ddl-auto=validate` trên Neon dev thành công.
+
+### 2026-12-03 — [UI] Task 9.1: Dùng file logo PNG nền trong suốt
+- **Thay đổi thực hiện:** tạo lại `logo-mark.png`, `favicon-32.png`, `apple-touch-icon.png` từ file PNG nền trong suốt vừa được thêm vào `ui-prototype/logo/` (chỉ cắt và thu nhỏ, không phải tách nền); commit file nguồn đó.
+- **Bài học kỹ thuật:** kiểm độ trong suốt bằng giá trị alpha ở góc ảnh trước khi dùng; thư mục logo có thể được cập nhật giữa chừng nên xem lại trước khi commit.
