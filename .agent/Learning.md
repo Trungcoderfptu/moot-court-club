@@ -866,3 +866,8 @@ Khi deploy
 ### 2026-12-03 — [UI] Task 9.1: Dùng file logo PNG nền trong suốt
 - **Thay đổi thực hiện:** tạo lại `logo-mark.png`, `favicon-32.png`, `apple-touch-icon.png` từ file PNG nền trong suốt vừa được thêm vào `ui-prototype/logo/` (chỉ cắt và thu nhỏ, không phải tách nền); commit file nguồn đó.
 - **Bài học kỹ thuật:** kiểm độ trong suốt bằng giá trị alpha ở góc ảnh trước khi dùng; thư mục logo có thể được cập nhật giữa chừng nên xem lại trước khi commit.
+
+### 2026-12-03 — [PORTAL] Task 9.3: Menu và breadcrumb vào mọi trang public (FR-01.06)
+- **Thay đổi thực hiện:** `PortalLayoutModelAdvice` thêm `menu` (`MenuViewResponse`) qua `ObjectProvider<MenuPublicService>`; tạo `fragments/breadcrumb.html` nhúng đầu `<main>` trong `public_layout.html` (không ở trang chủ); bỏ breadcrumb riêng ở 5 template; thêm `PortalMenuRenderingTest`.
+- **Bài học kỹ thuật:** `ObjectProvider` giúp các test `@WebMvcTest` cũ không cần biết service mới; `th:insert` vào `th:block` cho phép thêm phần tử trước nội dung trang mà không đổi fragment của trang.
+- **Kiểm tra:** **252/252** test pass.

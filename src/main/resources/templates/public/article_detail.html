@@ -4,20 +4,6 @@
 <body>
 <section>
     <div class="container prose-page article-page">
-        <!-- Đường dẫn điều hướng (Breadcrumb) -->
-        <nav class="breadcrumb" aria-label="Đường dẫn điều hướng (Breadcrumb)">
-            <ul>
-                <li><a th:href="@{/}">Trang chủ</a></li>
-                <li><a th:href="@{/tin-tuc}">Tin tức</a></li>
-                <li>
-                    <a th:if="${!#strings.isEmpty(article.categorySlug)}"
-                       th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}"
-                       th:text="${article.categoryName}">Danh mục</a>
-                </li>
-                <li aria-current="page" th:text="${article.title}">Tiêu đề bài viết</li>
-            </ul>
-        </nav>
-
         <!-- Nội dung chính bài viết -->
         <article>
             <header class="prose-head article-head">

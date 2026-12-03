@@ -48,7 +48,10 @@
 
 <div th:replace="~{fragments/header :: siteHeader}"></div>
 
-<main id="main-content" th:insert="${content}"></main>
+<main id="main-content">
+    <div th:replace="~{fragments/breadcrumb :: siteBreadcrumb(${pageTitle})}"></div>
+    <th:block th:insert="${content}"></th:block>
+</main>
 
 <div th:replace="~{fragments/footer :: siteFooter}"></div>
 
