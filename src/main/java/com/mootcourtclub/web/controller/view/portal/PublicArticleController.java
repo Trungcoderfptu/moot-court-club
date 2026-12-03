@@ -21,6 +21,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Locale;
 import java.util.Set;
@@ -36,6 +37,7 @@ public class PublicArticleController {
     private static final Locale DEFAULT_LOCALE = Locale.forLanguageTag("vi-VN");
     private static final String VIEW_ARTICLE_LIST = "public/article_list";
     private static final String VIEW_ARTICLE_DETAIL = "public/article_detail";
+    private static final String REDIRECT_LAST_COMMENT_PAGE = "redirect:/tin-tuc/{slug}?commentPage={commentPage}#comments";
 
     private final ArticlePublicService articlePublicService;
     private final CommentPublicService commentPublicService;
@@ -156,12 +158,15 @@ public class PublicArticleController {
     /**
      * Displays detailed view of a published article by slug.
      * Tracks unique view count per session using ConcurrentHashMap-backed key set.
+     * A comment page beyond the last one redirects to the last page.
      *
-     * @param slug    article slug
-     * @param request HTTP request
-     * @param session HTTP session
-     * @param model   UI model
-     * @return article detail view name
+     * @param slug               article slug
+     * @param commentPage        1-based comment page
+     * @param request            HTTP request
+     * @param session            HTTP session
+     * @param model              UI model
+     * @param redirectAttributes attributes for the redirect to the last comment page
+     * @return article detail view name or redirect
      */
     @GetMapping("/tin-tuc/{slug}")
     public String articleDetail(
@@ -169,9 +174,21 @@ public class PublicArticleController {
             @RequestParam(name = "commentPage", defaultValue = "1") int commentPage,
             HttpServletRequest request,
             HttpSession session,
-            Model model
+            Model model,
+            RedirectAttributes redirectAttributes
     ) {
         ArticleDetailResponse article = articlePublicService.getArticleDetail(slug);
+
+        int commentPageIndex = toCommentPageIndex(commentPage);
+        PageResponse<PublicCommentResponse> commentsPage = commentPublicService.getApprovedComments(
+                article.getId(),
+                PageRequest.of(commentPageIndex, PortalConstants.PUBLIC_COMMENT_PAGE_SIZE)
+        );
+        if (isBeyondLastPage(commentsPage, commentPageIndex)) {
+            redirectAttributes.addAttribute("slug", slug);
+            redirectAttributes.addAttribute("commentPage", commentsPage.getTotalPages());
+            return REDIRECT_LAST_COMMENT_PAGE;
+        }
 
         @SuppressWarnings("unchecked")
         Set<Integer> viewedIds = (Set<Integer>) session.getAttribute(CommonConstants.SESSION_VIEWED_ARTICLES);
@@ -189,12 +206,6 @@ public class PublicArticleController {
         String origin = buildOrigin(request);
         String ogImage = resolveAbsoluteUrl(article.getThumbnailUrl(), origin);
 
-        int normalizedCommentPage = Math.max(0, commentPage - 1);
-        PageResponse<PublicCommentResponse> commentsPage = commentPublicService.getApprovedComments(
-                article.getId(),
-                PageRequest.of(normalizedCommentPage, PortalConstants.PUBLIC_COMMENT_PAGE_SIZE)
-        );
-
         if (!model.containsAttribute("commentForm")) {
             model.addAttribute("commentForm", new CommentCreateRequest());
         }
@@ -206,6 +217,16 @@ public class PublicArticleController {
         model.addAttribute("hideHeaderFlash", Boolean.TRUE);
 
         return VIEW_ARTICLE_DETAIL;
+    }
+
+    // Chặn trên để offset truy vấn (chỉ số trang x cỡ trang) không vượt quá kiểu int
+    private int toCommentPageIndex(int commentPage) {
+        int maxIndex = Integer.MAX_VALUE / PortalConstants.PUBLIC_COMMENT_PAGE_SIZE;
+        return commentPage <= 1 ? 0 : Math.min(commentPage - 1, maxIndex);
+    }
+
+    private boolean isBeyondLastPage(PageResponse<?> page, int pageIndex) {
+        return page.getTotalPages() > 0 && pageIndex >= page.getTotalPages();
     }
 
     private String buildOrigin(HttpServletRequest request) {

@@ -52,6 +52,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -440,7 +441,45 @@ class PublicArticleControllerTest {
         assertCommentPageLinks(3, List.of("/tin-tuc/bai-nhieu-binh-luan?commentPage=2#comments"));
     }
 
-    private void assertCommentPageLinks(int commentPage, List<String> expectedLinks) throws Exception {
+    @Test
+    void articleDetail_commentPageBeyondLast_shouldRedirectToLastPageWithoutCountingView() throws Exception {
+        stubArticleWithComments(45, 98);
+
+        mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", "99"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/tin-tuc/bai-nhieu-binh-luan?commentPage=3#comments"));
+
+        verify(articlePublicService, never()).incrementViewCount(anyInt());
+    }
+
+    @Test
+    void articleDetail_hugeCommentPage_shouldKeepQueryOffsetInRangeAndRedirect() throws Exception {
+        // offset = chỉ số trang * cỡ trang phải vừa kiểu int, nếu không truy vấn phân trang ném lỗi 500
+        stubArticleWithComments(45, Integer.MAX_VALUE / PortalConstants.PUBLIC_COMMENT_PAGE_SIZE);
+
+        mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", String.valueOf(Integer.MAX_VALUE)))
+                .andExpect(redirectedUrl("/tin-tuc/bai-nhieu-binh-luan?commentPage=3#comments"));
+    }
+
+    @Test
+    void articleDetail_smallestCommentPage_shouldShowFirstPage() throws Exception {
+        stubArticleWithComments(45, 0);
+
+        mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", String.valueOf(Integer.MIN_VALUE)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("public/article_detail"));
+    }
+
+    @Test
+    void articleDetail_commentPageBeyondLastWithoutComments_shouldRenderEmptyStateInsteadOfRedirecting() throws Exception {
+        stubArticleWithComments(0, 98);
+
+        mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", "99"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Chưa có bình luận nào được hiển thị.")));
+    }
+
+    private void stubArticleWithComments(int total, int pageIndex) {
         when(articlePublicService.getArticleDetail("bai-nhieu-binh-luan")).thenReturn(ArticleDetailResponse.builder()
                 .id(102)
                 .title("Bài nhiều bình luận")
@@ -457,13 +496,16 @@ class PublicArticleControllerTest {
                 .content("Bình luận đã duyệt")
                 .createdAt(LocalDateTime.of(2026, 12, 1, 9, 0))
                 .build();
-        int total = 45;
         int size = PortalConstants.PUBLIC_COMMENT_PAGE_SIZE;
+        int onThisPage = (int) Math.max(0, Math.min(size, total - (long) pageIndex * size));
         Page<PublicCommentResponse> springPage = new PageImpl<>(
-                Collections.nCopies(Math.min(size, total - (commentPage - 1) * size), comment),
-                PageRequest.of(commentPage - 1, size), total);
-        when(commentPublicService.getApprovedComments(eq(102), eq(PageRequest.of(commentPage - 1, size))))
+                Collections.nCopies(onThisPage, comment), PageRequest.of(pageIndex, size), total);
+        when(commentPublicService.getApprovedComments(eq(102), eq(PageRequest.of(pageIndex, size))))
                 .thenReturn(PageResponse.from(springPage));
+    }
+
+    private void assertCommentPageLinks(int commentPage, List<String> expectedLinks) throws Exception {
+        stubArticleWithComments(45, commentPage - 1);
 
         String html = mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", String.valueOf(commentPage)))
                 .andExpect(status().isOk())
