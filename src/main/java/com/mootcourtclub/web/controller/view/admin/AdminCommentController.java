@@ -6,6 +6,8 @@ import com.mootcourtclub.web.exception.AppException;
 import com.mootcourtclub.web.service.admin.CommentAdminService;
 import com.mootcourtclub.web.util.AdminConstants;
 import com.mootcourtclub.web.util.CommonConstants;
+import com.mootcourtclub.web.util.FlashMessageUtil;
+import com.mootcourtclub.web.util.PageIndexUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Locale;
+import java.util.OptionalInt;
 
 @Controller
 @RequestMapping("/admin/comments")
@@ -35,13 +38,20 @@ public class AdminCommentController {
     public String listComments(
             @RequestParam(value = "status", required = false) String status,
             @RequestParam(value = "page", defaultValue = "0") int page,
-            Model model
+            Model model,
+            RedirectAttributes redirectAttributes
     ) {
         Page<AdminCommentResponse> commentPage = commentAdminService.getCommentPage(
                 status,
                 page,
                 AdminConstants.DEFAULT_ADMIN_PAGE_SIZE
         );
+        OptionalInt validPage = PageIndexUtil.redirectIndex(page, commentPage.getTotalPages());
+        if (validPage.isPresent()) {
+            preserveFilterAttributes(redirectAttributes, status, validPage.getAsInt());
+            FlashMessageUtil.carryOver(model, redirectAttributes);
+            return "redirect:/admin/comments";
+        }
 
         model.addAttribute("commentPage", commentPage);
         model.addAttribute("statuses", CommentStatus.values());

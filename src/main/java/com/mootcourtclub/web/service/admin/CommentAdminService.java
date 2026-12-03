@@ -7,6 +7,7 @@ import com.mootcourtclub.web.entity.CommentStatus;
 import com.mootcourtclub.web.exception.AppException;
 import com.mootcourtclub.web.repository.CommentRepository;
 import com.mootcourtclub.web.util.AdminConstants;
+import com.mootcourtclub.web.util.PageIndexUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -28,10 +29,10 @@ public class CommentAdminService {
     @Transactional(readOnly = true)
     public Page<AdminCommentResponse> getCommentPage(String statusParam, int page, int size) {
         CommentStatus parsedStatus = parseOptionalStatusWithFallback(statusParam);
-        int safePage = Math.max(0, page);
         int safeSize = (size <= 0)
                 ? AdminConstants.DEFAULT_ADMIN_PAGE_SIZE
                 : Math.min(size, AdminConstants.MAX_ADMIN_PAGE_SIZE);
+        int safePage = PageIndexUtil.toQueryIndex(page, safeSize);
 
         Pageable pageable = PageRequest.of(safePage, safeSize);
         Page<Comment> comments = (parsedStatus == null)

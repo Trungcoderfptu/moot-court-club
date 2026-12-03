@@ -6,11 +6,13 @@ import com.mootcourtclub.web.entity.Category;
 import com.mootcourtclub.web.exception.AppException;
 import com.mootcourtclub.web.repository.ArticleRepository;
 import com.mootcourtclub.web.repository.CategoryRepository;
+import com.mootcourtclub.web.service.MenuChangedEvent;
 import com.mootcourtclub.web.util.AdminConstants;
 import com.mootcourtclub.web.util.CommonConstants;
 import com.mootcourtclub.web.util.SlugUtil;
 import com.mootcourtclub.web.util.Validator;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,7 @@ public class CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final ArticleRepository articleRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public List<CategoryAdminResponse> getAllCategories() {
@@ -80,6 +83,7 @@ public class CategoryService {
         category.setDisplayOrder(request.getDisplayOrder() != null ? Math.max(0, request.getDisplayOrder()) : 0);
 
         Category saved = categoryRepository.save(category);
+        eventPublisher.publishEvent(new MenuChangedEvent());
         return toResponse(saved);
     }
 
@@ -91,6 +95,7 @@ public class CategoryService {
             throw new AppException(AdminConstants.E_CATEGORY_HAS_ARTICLES, HttpStatus.CONFLICT);
         }
         categoryRepository.delete(category);
+        eventPublisher.publishEvent(new MenuChangedEvent());
     }
 
     private Category findCategoryOrThrow(Integer id) {

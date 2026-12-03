@@ -20,6 +20,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -125,5 +126,15 @@ class AdminMediaControllerTest {
                 .andExpect(flash().attributeExists(CommonConstants.FLASH_SUCCESS_MESSAGE));
 
         verify(mediaService).deleteMedia(1);
+    }
+    @Test
+    void mediaList_pageOutOfRange_shouldRedirectToNearestValidPage() throws Exception {
+        when(mediaService.getMediaPage(anyInt(), anyInt()))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(98, 12), 20));
+
+        mockMvc.perform(get("/admin/media").with(user("admin").roles("ADMIN")).param("page", "99"))
+                .andExpect(redirectedUrl("/admin/media?page=1"));
+        mockMvc.perform(get("/admin/media").with(user("admin").roles("ADMIN")).param("page", "-3"))
+                .andExpect(redirectedUrl("/admin/media"));
     }
 }

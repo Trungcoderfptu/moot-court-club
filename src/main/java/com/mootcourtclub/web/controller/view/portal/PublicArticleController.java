@@ -10,6 +10,7 @@ import com.mootcourtclub.web.dto.portal.TagResponse;
 import com.mootcourtclub.web.service.portal.ArticlePublicService;
 import com.mootcourtclub.web.service.portal.CommentPublicService;
 import com.mootcourtclub.web.util.CommonConstants;
+import com.mootcourtclub.web.util.PageIndexUtil;
 import com.mootcourtclub.web.util.PortalConstants;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -21,7 +22,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.OptionalInt;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -35,7 +38,10 @@ public class PublicArticleController {
 
     private static final Locale DEFAULT_LOCALE = Locale.forLanguageTag("vi-VN");
     private static final String VIEW_ARTICLE_LIST = "public/article_list";
+    private static final String REDIRECT_CATEGORY_LIST = "redirect:/danh-muc/{slug}";
+    private static final String REDIRECT_TAG_LIST = "redirect:/the/{slug}";
     private static final String VIEW_ARTICLE_DETAIL = "public/article_detail";
+    private static final String REDIRECT_COMMENT_PAGE = "redirect:/tin-tuc/{slug}?commentPage={commentPage}#comments";
 
     private final ArticlePublicService articlePublicService;
     private final CommentPublicService commentPublicService;
@@ -53,16 +59,21 @@ public class PublicArticleController {
     public String articleList(
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "page", defaultValue = "1") int page,
-            Model model
+            Model model,
+            RedirectAttributes redirectAttributes
     ) {
-        int zeroBasedPage = Math.max(0, page - 1);
+        long requestedIndex = (long) page - 1;
         PageResponse<ArticleCardResponse> pageData = articlePublicService.getArticlePage(
                 null,
                 null,
                 keyword,
-                zeroBasedPage,
+                PageIndexUtil.toQueryIndex(requestedIndex, PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE),
                 PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE
         );
+        OptionalInt validIndex = PageIndexUtil.redirectIndex(requestedIndex, pageData.getTotalPages());
+        if (validIndex.isPresent()) {
+            return redirectToListPage("redirect:/tin-tuc", validIndex.getAsInt(), keyword, redirectAttributes);
+        }
 
         model.addAttribute("pageData", pageData);
         model.addAttribute("categories", articlePublicService.getActiveCategories());
@@ -90,17 +101,23 @@ public class PublicArticleController {
             @PathVariable("slug") String slug,
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "page", defaultValue = "1") int page,
-            Model model
+            Model model,
+            RedirectAttributes redirectAttributes
     ) {
         CategoryResponse category = articlePublicService.getCategoryBySlug(slug);
-        int zeroBasedPage = Math.max(0, page - 1);
+        long requestedIndex = (long) page - 1;
         PageResponse<ArticleCardResponse> pageData = articlePublicService.getArticlePage(
                 slug,
                 null,
                 keyword,
-                zeroBasedPage,
+                PageIndexUtil.toQueryIndex(requestedIndex, PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE),
                 PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE
         );
+        OptionalInt validIndex = PageIndexUtil.redirectIndex(requestedIndex, pageData.getTotalPages());
+        if (validIndex.isPresent()) {
+            redirectAttributes.addAttribute("slug", slug);
+            return redirectToListPage(REDIRECT_CATEGORY_LIST, validIndex.getAsInt(), keyword, redirectAttributes);
+        }
 
         model.addAttribute("pageData", pageData);
         model.addAttribute("categories", articlePublicService.getActiveCategories());
@@ -129,17 +146,23 @@ public class PublicArticleController {
             @PathVariable("slug") String slug,
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "page", defaultValue = "1") int page,
-            Model model
+            Model model,
+            RedirectAttributes redirectAttributes
     ) {
         TagResponse tag = articlePublicService.getTagBySlug(slug);
-        int zeroBasedPage = Math.max(0, page - 1);
+        long requestedIndex = (long) page - 1;
         PageResponse<ArticleCardResponse> pageData = articlePublicService.getArticlePage(
                 null,
                 slug,
                 keyword,
-                zeroBasedPage,
+                PageIndexUtil.toQueryIndex(requestedIndex, PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE),
                 PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE
         );
+        OptionalInt validIndex = PageIndexUtil.redirectIndex(requestedIndex, pageData.getTotalPages());
+        if (validIndex.isPresent()) {
+            redirectAttributes.addAttribute("slug", slug);
+            return redirectToListPage(REDIRECT_TAG_LIST, validIndex.getAsInt(), keyword, redirectAttributes);
+        }
 
         model.addAttribute("pageData", pageData);
         model.addAttribute("categories", articlePublicService.getActiveCategories());
@@ -156,12 +179,15 @@ public class PublicArticleController {
     /**
      * Displays detailed view of a published article by slug.
      * Tracks unique view count per session using ConcurrentHashMap-backed key set.
+     * A comment page outside the valid range redirects to the nearest valid page.
      *
-     * @param slug    article slug
-     * @param request HTTP request
-     * @param session HTTP session
-     * @param model   UI model
-     * @return article detail view name
+     * @param slug               article slug
+     * @param commentPage        1-based comment page
+     * @param request            HTTP request
+     * @param session            HTTP session
+     * @param model              UI model
+     * @param redirectAttributes attributes for the redirect to the last comment page
+     * @return article detail view name or redirect
      */
     @GetMapping("/tin-tuc/{slug}")
     public String articleDetail(
@@ -169,9 +195,23 @@ public class PublicArticleController {
             @RequestParam(name = "commentPage", defaultValue = "1") int commentPage,
             HttpServletRequest request,
             HttpSession session,
-            Model model
+            Model model,
+            RedirectAttributes redirectAttributes
     ) {
         ArticleDetailResponse article = articlePublicService.getArticleDetail(slug);
+
+        long requestedIndex = (long) commentPage - 1;
+        PageResponse<PublicCommentResponse> commentsPage = commentPublicService.getApprovedComments(
+                article.getId(),
+                PageRequest.of(PageIndexUtil.toQueryIndex(requestedIndex, PortalConstants.PUBLIC_COMMENT_PAGE_SIZE),
+                        PortalConstants.PUBLIC_COMMENT_PAGE_SIZE)
+        );
+        OptionalInt validIndex = PageIndexUtil.redirectIndex(requestedIndex, commentsPage.getTotalPages());
+        if (validIndex.isPresent()) {
+            redirectAttributes.addAttribute("slug", slug);
+            redirectAttributes.addAttribute("commentPage", validIndex.getAsInt() + 1);
+            return REDIRECT_COMMENT_PAGE;
+        }
 
         @SuppressWarnings("unchecked")
         Set<Integer> viewedIds = (Set<Integer>) session.getAttribute(CommonConstants.SESSION_VIEWED_ARTICLES);
@@ -189,12 +229,6 @@ public class PublicArticleController {
         String origin = buildOrigin(request);
         String ogImage = resolveAbsoluteUrl(article.getThumbnailUrl(), origin);
 
-        int normalizedCommentPage = Math.max(0, commentPage - 1);
-        PageResponse<PublicCommentResponse> commentsPage = commentPublicService.getApprovedComments(
-                article.getId(),
-                PageRequest.of(normalizedCommentPage, PortalConstants.PUBLIC_COMMENT_PAGE_SIZE)
-        );
-
         if (!model.containsAttribute("commentForm")) {
             model.addAttribute("commentForm", new CommentCreateRequest());
         }
@@ -206,6 +240,15 @@ public class PublicArticleController {
         model.addAttribute("hideHeaderFlash", Boolean.TRUE);
 
         return VIEW_ARTICLE_DETAIL;
+    }
+
+    // URL công khai đánh số trang từ 1; giữ lại từ khóa đang tìm
+    private String redirectToListPage(String target, int pageIndex, String keyword, RedirectAttributes redirectAttributes) {
+        if (keyword != null && !keyword.isBlank()) {
+            redirectAttributes.addAttribute("keyword", keyword);
+        }
+        redirectAttributes.addAttribute("page", pageIndex + 1);
+        return target;
     }
 
     private String buildOrigin(HttpServletRequest request) {

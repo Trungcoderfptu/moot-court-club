@@ -4,13 +4,6 @@
 <body>
 <section>
     <div class="container page-header">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-            <ol>
-                <li><a th:href="@{/}">Trang chủ</a></li>
-                <li aria-current="page">Ban chủ nhiệm</li>
-            </ol>
-        </nav>
-
         <header>
             <h1 class="page-title">Ban chủ nhiệm</h1>
             <p class="lead">Đội ngũ điều hành và ban chuyên môn của câu lạc bộ.</p>
@@ -31,7 +24,7 @@
                     <div class="person__body">
                         <h2 class="person__name" th:text="${member.fullName}">Họ và tên</h2>
                         <p class="person__role" th:text="${member.roleTitle}">Chức vụ</p>
-                        <p class="person__term" th:text="${'Nhiệm kỳ: ' + member.term}">Nhiệm kỳ</p>
+                        <p class="person__term" th:if="${!#strings.isEmpty(member.term)}" th:text="${'Nhiệm kỳ: ' + member.term}">Nhiệm kỳ</p>
                         <p class="person__bio" th:if="${!#strings.isEmpty(member.bio)}" th:text="${member.bio}">Tiểu sử</p>
                     </div>
                 </article>

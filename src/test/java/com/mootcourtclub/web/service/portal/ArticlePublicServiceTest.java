@@ -316,7 +316,9 @@ class ArticlePublicServiceTest {
                 .displayOrder(2)
                 .build();
 
-        when(categoryRepository.findAllByOrderByDisplayOrderAscNameAsc()).thenReturn(List.of(category, cat2));
+        Category empty = Category.builder().id(99).name("Chưa có bài").slug("chua-co-bai").displayOrder(3).build();
+        when(categoryRepository.findAllByOrderByDisplayOrderAscNameAsc()).thenReturn(List.of(category, cat2, empty));
+        when(articleRepository.findCategoryIdsByStatus(ArticleStatus.PUBLISHED)).thenReturn(List.of(category.getId(), 2));
 
         List<CategoryResponse> results = articlePublicService.getActiveCategories();
 
@@ -625,5 +627,18 @@ class ArticlePublicServiceTest {
 
         verify(cb).like(lowerTitle, "%\\%\\_\\\\%", '\\');
         verify(cb).like(lowerSummary, "%\\%\\_\\\\%", '\\');
+    }
+    @Test
+    @SuppressWarnings("unchecked")
+    void getArticlePage_hugePage_shouldKeepQueryOffsetInRange() {
+        when(articleRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class),
+                any(org.springframework.data.domain.Pageable.class))).thenReturn(org.springframework.data.domain.Page.empty());
+
+        articlePublicService.getArticlePage(null, null, null, Integer.MAX_VALUE, 9);
+
+        org.mockito.ArgumentCaptor<org.springframework.data.domain.Pageable> captor =
+                org.mockito.ArgumentCaptor.forClass(org.springframework.data.domain.Pageable.class);
+        verify(articleRepository).findAll(any(org.springframework.data.jpa.domain.Specification.class), captor.capture());
+        assertEquals(Integer.MAX_VALUE / 9, captor.getValue().getPageNumber());
     }
 }

@@ -3,33 +3,45 @@
 <body>
 <header th:fragment="siteHeader" class="site-header">
     <div class="site-header__bar">
-        <div class="container site-header__inner">
-            <div class="site-header__brand">
-                <a class="brand" th:href="@{/}">
-                    <img th:src="@{/images/logo-mark.svg}" alt="" width="40" height="40">
+        <div class="container site-header__top">
+            <a class="brand" th:href="@{/}">
+                <img th:src="@{/images/logo/logo-mark.png}" alt="" width="48" height="48">
+                <span class="brand__text">
                     <span class="brand__name">Moot Court Club</span>
-                </a>
-            </div>
+                    <span class="brand__school" th:if="${clubInfo != null and !#strings.isEmpty(clubInfo.schoolName)}" th:text="${clubInfo.schoolName}"></span>
+                </span>
+            </a>
+            <details class="header-search">
+                <summary class="header-search__toggle">
+                    <svg class="header-search__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20"></path></svg>
+                    <span class="sr-only">Tìm kiếm bài viết</span>
+                </summary>
+                <form class="search-form header-search__form" th:action="@{/tin-tuc}" method="get" role="search">
+                    <label class="sr-only" for="header-search-keyword">Tìm kiếm</label>
+                    <input class="field__control" id="header-search-keyword" type="search" name="keyword" th:value="${keyword}" placeholder="Nhập từ khóa bài viết">
+                    <button class="btn btn--primary" type="submit">Tìm</button>
+                </form>
+            </details>
             <button type="button" class="site-header__toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
                 <span class="site-header__icon" aria-hidden="true"></span>
             </button>
-            <div class="site-header__panel" id="site-menu">
-                <nav class="site-nav" aria-label="Điều hướng chính">
-                    <ul>
-                        <li><a class="site-nav__home" th:href="@{/}" th:aria-current="${activeMenu == 'home' ? 'page' : null}"><svg class="site-nav__icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5V14h4v5.5h4.5V10"></path></svg><span class="site-nav__label">Trang chủ</span></a></li>
-                        <li><a th:href="@{/ve-chung-toi}" th:aria-current="${activeMenu == 'about' ? 'page' : null}">Giới thiệu</a></li>
-                        <li><a th:href="@{/ban-chu-nhiem}" th:aria-current="${activeMenu == 'members' ? 'page' : null}">Ban chủ nhiệm</a></li>
-                        <li><a th:href="@{/thanh-tuu}" th:aria-current="${activeMenu == 'achievements' ? 'page' : null}">Thành tựu</a></li>
-                        <li><a th:href="@{/tin-tuc}" th:aria-current="${activeMenu == 'articles' ? 'page' : null}">Tin tức</a></li>
-                        <li><a th:href="@{/lien-he}" th:aria-current="${activeMenu == 'contact' ? 'page' : null}">Liên hệ</a></li>
-                    </ul>
-                </nav>
-                <form class="search-form site-header__search" th:action="@{/tin-tuc}" method="get" role="search">
-                    <label class="sr-only" for="header-search-keyword">Tìm kiếm</label>
-                    <input class="field__control" id="header-search-keyword" type="search" name="keyword" th:value="${keyword}" placeholder="Nhập từ khóa bài viết">
-                    <button class="btn btn--secondary" type="submit">Tìm</button>
-                </form>
-            </div>
+        </div>
+        <div class="site-header__panel" id="site-menu">
+            <nav class="site-nav" aria-label="Điều hướng chính">
+                <ul class="container site-menu">
+                    <li class="site-menu__item site-menu__item--home">
+                        <div class="site-menu__row">
+                            <a class="site-menu__link" th:href="@{/}" th:aria-current="${menu != null and menu.home} ? 'page'">
+                                <svg class="site-nav__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5V14h4v5.5h4.5V10"></path></svg>
+                                <span class="site-nav__label">Trang chủ</span>
+                            </a>
+                        </div>
+                    </li>
+                    <th:block th:each="node : ${menu?.items}">
+                        <li th:replace="~{fragments/menu :: item(${node})}"></li>
+                    </th:block>
+                </ul>
+            </nav>
         </div>
     </div>
     <div class="container flash flash--success" th:if="${SUCCESS_MESSAGE != null and !(hideHeaderFlash == true)}" role="status">

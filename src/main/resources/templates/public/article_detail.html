@@ -4,20 +4,6 @@
 <body>
 <section>
     <div class="container prose-page article-page">
-        <!-- Đường dẫn điều hướng (Breadcrumb) -->
-        <nav class="breadcrumb" aria-label="Đường dẫn điều hướng (Breadcrumb)">
-            <ul>
-                <li><a th:href="@{/}">Trang chủ</a></li>
-                <li><a th:href="@{/tin-tuc}">Tin tức</a></li>
-                <li>
-                    <a th:if="${!#strings.isEmpty(article.categorySlug)}"
-                       th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}"
-                       th:text="${article.categoryName}">Danh mục</a>
-                </li>
-                <li aria-current="page" th:text="${article.title}">Tiêu đề bài viết</li>
-            </ul>
-        </nav>
-
         <!-- Nội dung chính bài viết -->
         <article>
             <header class="prose-head article-head">
@@ -182,13 +168,13 @@
                 <nav class="pagination pagination--stacked comment-pagination" aria-label="Phân trang bình luận" th:if="${commentsPage.totalPages > 1}">
                     <ul class="pagination__links">
                         <li th:if="${commentsPage.hasPrevious}">
-                            <a class="pagination__link" th:href="@{/tin-tuc/{slug}(slug=${article.slug}, commentPage=${commentsPage.page})}#comments">« Trang trước</a>
+                            <a class="pagination__link" th:href="@{/tin-tuc/{slug}#comments(slug=${article.slug}, commentPage=${commentsPage.page})}">« Trang trước</a>
                         </li>
                         <li>
                             <span class="pagination__status" th:text="${'Trang ' + commentsPage.currentPage + ' / ' + commentsPage.totalPages}">Trang 1 / 1</span>
                         </li>
                         <li th:if="${commentsPage.hasNext}">
-                            <a class="pagination__link" th:href="@{/tin-tuc/{slug}(slug=${article.slug}, commentPage=${commentsPage.page + 2})}#comments">Trang sau »</a>
+                            <a class="pagination__link" th:href="@{/tin-tuc/{slug}#comments(slug=${article.slug}, commentPage=${commentsPage.page + 2})}">Trang sau »</a>
                         </li>
                     </ul>
                 </nav>

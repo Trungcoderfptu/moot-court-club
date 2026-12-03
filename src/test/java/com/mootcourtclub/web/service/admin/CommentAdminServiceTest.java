@@ -102,4 +102,15 @@ class CommentAdminServiceTest {
         AppException deleteEx = assertThrows(AppException.class, () -> commentAdminService.deleteComment(null));
         assertEquals(AdminConstants.E_COMMENT_NOT_FOUND, deleteEx.getErrorCode());
     }
+    @Test
+    void getCommentPage_hugePage_shouldKeepQueryOffsetInRange() {
+        when(commentRepository.findAllWithArticleOrderByCreatedAtDesc(any())).thenReturn(org.springframework.data.domain.Page.empty());
+
+        commentAdminService.getCommentPage(null, Integer.MAX_VALUE, 10);
+
+        org.mockito.ArgumentCaptor<org.springframework.data.domain.Pageable> captor =
+                org.mockito.ArgumentCaptor.forClass(org.springframework.data.domain.Pageable.class);
+        verify(commentRepository).findAllWithArticleOrderByCreatedAtDesc(captor.capture());
+        assertEquals(Integer.MAX_VALUE / 10, captor.getValue().getPageNumber());
+    }
 }

@@ -22,6 +22,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.any;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.Mockito.doNothing;
@@ -139,5 +141,18 @@ class AdminCommentControllerTest {
         verify(commentAdminService).approveComment(10);
         verify(commentAdminService).hideComment(10);
         verify(commentAdminService).deleteComment(10);
+    }
+    @Test
+    void listComments_pageOutOfRange_shouldRedirectKeepingFilterAndFlash() throws Exception {
+        when(commentAdminService.getCommentPage(any(), anyInt(), anyInt()))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(98, 10), 25));
+
+        mockMvc.perform(get("/admin/comments").with(user("admin").roles("ADMIN"))
+                        .param("status", "PENDING").param("page", "99")
+                        .flashAttr(CommonConstants.FLASH_ERROR_MESSAGE, "Không tìm thấy bình luận."))
+                .andExpect(redirectedUrl("/admin/comments?status=PENDING&page=2"))
+                .andExpect(flash().attribute(CommonConstants.FLASH_ERROR_MESSAGE, "Không tìm thấy bình luận."));
+        mockMvc.perform(get("/admin/comments").with(user("admin").roles("ADMIN")).param("page", "-3"))
+                .andExpect(redirectedUrl("/admin/comments"));
     }
 }

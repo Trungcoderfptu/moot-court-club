@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-label="Placeholder">
-  <rect width="400" height="400" fill="#e9ecf2"/>
-  <circle cx="200" cy="158" r="64" fill="#c3cbdb"/>
-  <path d="M80 400 C80 300 140 250 200 250 C260 250 320 300 320 400 Z" fill="#c3cbdb"/>
+  <rect width="400" height="400" fill="#e8f1f8"/>
+  <circle cx="200" cy="158" r="64" fill="#b5d4eb"/>
+  <path d="M80 400 C80 300 140 250 200 250 C260 250 320 300 320 400 Z" fill="#b5d4eb"/>
 </svg>

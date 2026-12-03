@@ -156,4 +156,15 @@ class MediaServiceTest {
         assertEquals(AdminConstants.E_MEDIA_NOT_FOUND, ex.getErrorCode());
         verify(fileStorageService, never()).delete(any());
     }
+    @Test
+    void getMediaPage_hugePage_shouldKeepQueryOffsetInRange() {
+        when(mediaFileRepository.findAllByOrderByCreatedAtDesc(any())).thenReturn(org.springframework.data.domain.Page.empty());
+
+        mediaService.getMediaPage(Integer.MAX_VALUE, 12);
+
+        org.mockito.ArgumentCaptor<org.springframework.data.domain.Pageable> captor =
+                org.mockito.ArgumentCaptor.forClass(org.springframework.data.domain.Pageable.class);
+        verify(mediaFileRepository).findAllByOrderByCreatedAtDesc(captor.capture());
+        assertEquals(Integer.MAX_VALUE / 12, captor.getValue().getPageNumber());
+    }
 }

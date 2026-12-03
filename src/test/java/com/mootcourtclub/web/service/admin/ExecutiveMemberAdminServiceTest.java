@@ -9,6 +9,7 @@ import com.mootcourtclub.web.util.AdminConstants;
 import com.mootcourtclub.web.util.CommonConstants;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -175,13 +176,28 @@ class ExecutiveMemberAdminServiceTest {
         AppException exRole = assertThrows(AppException.class, () -> memberAdminService.saveMember(blankRole));
         assertEquals(CommonConstants.E_INVALID_LENGTH, exRole.getErrorCode());
 
-        ExecutiveMemberSaveRequest blankTerm = ExecutiveMemberSaveRequest.builder()
+        ExecutiveMemberSaveRequest longTerm = ExecutiveMemberSaveRequest.builder()
+                .fullName("Tên")
+                .roleTitle("Chức vụ")
+                .term("A".repeat(51))
+                .build();
+        AppException exTerm = assertThrows(AppException.class, () -> memberAdminService.saveMember(longTerm));
+        assertEquals(CommonConstants.E_INVALID_LENGTH, exTerm.getErrorCode());
+    }
+
+    @Test
+    void saveMember_whenTermBlank_shouldSaveEmptyTerm() {
+        when(memberRepository.save(any(ExecutiveMember.class))).thenAnswer(call -> call.getArgument(0));
+
+        memberAdminService.saveMember(ExecutiveMemberSaveRequest.builder()
                 .fullName("Tên")
                 .roleTitle("Chức vụ")
                 .term("   ")
-                .build();
-        AppException exTerm = assertThrows(AppException.class, () -> memberAdminService.saveMember(blankTerm));
-        assertEquals(CommonConstants.E_INVALID_LENGTH, exTerm.getErrorCode());
+                .build());
+
+        ArgumentCaptor<ExecutiveMember> captor = ArgumentCaptor.forClass(ExecutiveMember.class);
+        verify(memberRepository).save(captor.capture());
+        assertEquals("", captor.getValue().getTerm());
     }
 
     @Test

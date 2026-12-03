@@ -39,13 +39,12 @@
         </div>
 
         <div class="field">
-            <label class="field__label" for="member-term">Nhiệm kỳ hoạt động <span class="required-mark" aria-hidden="true">*</span></label>
+            <label class="field__label" for="member-term">Nhiệm kỳ hoạt động (để trống nếu chưa có)</label>
             <input class="field__control" id="member-term"
                    type="text"
                    th:field="*{term}"
                    th:classappend="${#fields.hasErrors('term')} ? 'is-invalid'"
                    th:aria-invalid="${#fields.hasErrors('term')}"
-                   required
                    maxlength="50"
                    placeholder="2025 - 2026">
             <span class="field-error" th:if="${#fields.hasErrors('term')}" th:errors="*{term}"></span>

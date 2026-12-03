@@ -32,6 +32,28 @@
         </div>
 
         <div class="field">
+            <label class="field__label" for="settings-school-name">Tên trường (hiện ở đầu và chân trang)</label>
+            <input class="field__control" id="settings-school-name"
+                   type="text"
+                   th:field="*{schoolName}"
+                   th:classappend="${#fields.hasErrors('schoolName')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('schoolName')}"
+                   maxlength="200">
+            <span class="field-error" th:if="${#fields.hasErrors('schoolName')}" th:errors="*{schoolName}"></span>
+        </div>
+
+        <div class="field">
+            <label class="field__label" for="settings-slogan">Khẩu hiệu (hiện ở chân trang)</label>
+            <input class="field__control" id="settings-slogan"
+                   type="text"
+                   th:field="*{slogan}"
+                   th:classappend="${#fields.hasErrors('slogan')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('slogan')}"
+                   maxlength="200">
+            <span class="field-error" th:if="${#fields.hasErrors('slogan')}" th:errors="*{slogan}"></span>
+        </div>
+
+        <div class="field">
             <label class="field__label" for="settings-short-intro">Giới thiệu ngắn gọn về CLB</label>
             <textarea class="field__control" id="settings-short-intro"
                       th:field="*{clubShortIntro}"

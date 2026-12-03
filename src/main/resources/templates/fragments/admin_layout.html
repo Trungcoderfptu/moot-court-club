@@ -7,7 +7,10 @@
     <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
     <title th:text="${!#strings.isEmpty(pageTitle) ? pageTitle + ' | CMS Moot Court Club' : 'CMS Moot Court Club'}">CMS Moot Court Club</title>
-    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/images/logo/favicon-32.png}">
+    <link rel="apple-touch-icon" th:href="@{/images/logo/apple-touch-icon.png}">
+    <link rel="icon" type="image/png" sizes="192x192" th:href="@{/images/logo/icon-192.png}">
+    <link rel="icon" type="image/png" sizes="512x512" th:href="@{/images/logo/icon-512.png}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap">
@@ -35,7 +38,7 @@
 <header class="admin-header">
     <div class="admin-topbar">
         <a class="brand" th:href="@{/admin}">
-            <img th:src="@{/images/logo-mark.svg}" alt="" width="40" height="40">
+            <img th:src="@{/images/logo/logo-mark.png}" alt="" width="40" height="40">
             <span class="brand__name">CMS Moot Court Club</span>
         </a>
         <button type="button" class="site-header__toggle admin-header__toggle" aria-label="Menu" aria-expanded="false" aria-controls="admin-menu">
@@ -53,6 +56,7 @@
             <li><a th:href="@{/admin/banners}">Banner</a></li>
             <li><a th:href="@{/admin/members}">Ban chủ nhiệm</a></li>
             <li><a th:href="@{/admin/achievements}">Thành tựu</a></li>
+            <li><a th:href="@{/admin/menus}">Menu</a></li>
             <li><a th:href="@{/admin/settings}">Cài đặt CLB</a></li>
             <li class="admin-nav__separated"><a th:href="@{/admin/change-password}">Đổi mật khẩu</a></li>
             <li><a th:href="@{/}" target="_blank" rel="noopener noreferrer">Xem trang công khai</a></li>
@@ -67,7 +71,7 @@
     </nav>
     <div class="admin-flash">
         <div class="flash flash--success" th:if="${SUCCESS_MESSAGE != null}" role="status">
-            <p th:text="${SUCCESS_MESSAGE}"></p>
+            <p th:text="${SUCCESS_MESSAGE}" data-autotoast></p>
         </div>
         <div class="flash flash--error" th:if="${ERROR_MESSAGE != null}" role="alert">
             <p th:text="${ERROR_MESSAGE}"></p>
@@ -90,6 +94,12 @@
         <button type="button" class="btn btn--primary" data-confirm-accept data-default-label="Đồng ý">Đồng ý</button>
     </div>
 </dialog>
+
+<!-- Toast báo kết quả (EI-05); khung flash phía trên vẫn giữ cho trình đọc màn hình và khi không có JavaScript -->
+<div class="toast" data-toast-duration="5000">
+    <p class="toast__message" aria-hidden="true"></p>
+    <button type="button" class="toast__close" aria-label="Đóng thông báo"><span aria-hidden="true">×</span></button>
+</div>
 
 <script th:src="@{/js/main.js}"></script>
 <script th:if="${useQuillEditor}" src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>

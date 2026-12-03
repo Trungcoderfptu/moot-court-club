@@ -14,6 +14,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -64,6 +66,8 @@ class ClubSettingsAdminServiceTest {
 
         assertNotNull(form);
         assertEquals("", form.getClubName());
+        assertEquals("", form.getSchoolName());
+        assertEquals("", form.getSlogan());
         assertEquals("", form.getClubShortIntro());
         assertEquals("", form.getAboutUsHtml());
         assertEquals("", form.getContactEmail());
@@ -96,7 +100,7 @@ class ClubSettingsAdminServiceTest {
         verify(clubSettingRepository).saveAll(captor.capture());
 
         List<ClubSetting> saved = captor.getValue();
-        assertEquals(6, saved.size());
+        assertEquals(8, saved.size());
 
         for (ClubSetting setting : saved) {
             if (PortalConstants.KEY_CLUB_NAME.equals(setting.getSettingKey())) {
@@ -126,6 +130,37 @@ class ClubSettingsAdminServiceTest {
     void updateSettings_whenClubNameTooLong_shouldThrowException() {
         ClubSettingsUpdateRequest request = ClubSettingsUpdateRequest.builder()
                 .clubName("A".repeat(201))
+                .build();
+
+        AppException ex = assertThrows(AppException.class, () -> settingsAdminService.updateSettings(request));
+        assertEquals(CommonConstants.E_INVALID_LENGTH, ex.getErrorCode());
+    }
+
+    @Test
+    void updateSettings_shouldTrimAndSaveSchoolNameAndSlogan() {
+        ClubSettingsUpdateRequest request = ClubSettingsUpdateRequest.builder()
+                .clubName("CLB Luật")
+                .schoolName("  Trường Đại học Luật  ")
+                .slogan("Let Moot lead the way you grow!")
+                .build();
+        when(clubSettingRepository.findBySettingKeyIn(PortalConstants.ALL_CLUB_SETTING_KEYS)).thenReturn(List.of());
+
+        settingsAdminService.updateSettings(request);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<ClubSetting>> captor = ArgumentCaptor.forClass(List.class);
+        verify(clubSettingRepository).saveAll(captor.capture());
+        Map<String, String> saved = captor.getValue().stream()
+                .collect(Collectors.toMap(ClubSetting::getSettingKey, ClubSetting::getSettingValue));
+        assertEquals("Trường Đại học Luật", saved.get(PortalConstants.KEY_CLUB_SCHOOL_NAME));
+        assertEquals("Let Moot lead the way you grow!", saved.get(PortalConstants.KEY_CLUB_SLOGAN));
+    }
+
+    @Test
+    void updateSettings_whenSchoolNameTooLong_shouldThrowException() {
+        ClubSettingsUpdateRequest request = ClubSettingsUpdateRequest.builder()
+                .clubName("CLB Luật")
+                .schoolName("A".repeat(201))
                 .build();
 
         AppException ex = assertThrows(AppException.class, () -> settingsAdminService.updateSettings(request));
@@ -175,7 +210,7 @@ class ClubSettingsAdminServiceTest {
         verify(clubSettingRepository).saveAll(captor.capture());
 
         List<ClubSetting> saved = captor.getValue();
-        assertEquals(6, saved.size());
+        assertEquals(8, saved.size());
 
         for (ClubSetting setting : saved) {
             if (!PortalConstants.KEY_CLUB_NAME.equals(setting.getSettingKey())) {

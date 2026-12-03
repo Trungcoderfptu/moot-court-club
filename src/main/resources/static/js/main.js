@@ -6,6 +6,7 @@
     var PUBLIC_DESKTOP_QUERY = "(min-width: 64em)";
     var ADMIN_DESKTOP_QUERY = "(min-width: 64em)";
     var DEFAULT_TOAST_DURATION = 5000;
+    var MENU_CLOSE_DELAY = 250;
     var HERO_DEFAULT_INTERVAL = 6000;
     var HERO_SWIPE_MIN_PX = 50;
     var HERO_TITLE_SIZE_CLASSES = ["hero__title--md", "hero__title--sm"];
@@ -487,7 +488,6 @@
             header: header,
             toggle: header.querySelector(".site-header__toggle"),
             panel: header.querySelector(".site-header__panel"),
-            search: header.querySelector(".site-header__search"),
             desktop: window.matchMedia(PUBLIC_DESKTOP_QUERY)
         };
         if (!menu.toggle || !menu.panel) {
@@ -495,7 +495,6 @@
         }
         bindMenuToggle(menu);
         bindPublicMenu(menu);
-        placeSearch(menu);
     }
 
     function initAdminMenu() {
@@ -572,12 +571,174 @@
         });
     }
 
-    /* O tim kiem luon dung truoc menu (tren man hinh nho nam tren danh sach, tren desktop nam o tang tren): doi trong DOM de thu tu Tab khop voi thu tu nhin thay */
-    function placeSearch(menu) {
-        if (!menu.search) {
+    /* ---------- Menu nhieu cap: moi .site-menu__item.has-children dong/mo bang lop is-open ---------- */
+
+    function initSiteMenu() {
+        var nav = document.querySelector(".site-nav");
+        if (!nav) {
             return;
         }
-        menu.panel.insertBefore(menu.search, menu.panel.firstElementChild);
+        var tree = {
+            nav: nav,
+            desktop: window.matchMedia(PUBLIC_DESKTOP_QUERY),
+            timers: new Map()
+        };
+        bindBranchClicks(tree);
+        bindBranchHover(tree);
+        bindBranchDismiss(tree);
+        resetBranches(tree);
+        tree.desktop.addEventListener("change", function () {
+            resetBranches(tree);
+        });
+    }
+
+    function branchItems(tree) {
+        return Array.prototype.slice.call(tree.nav.querySelectorAll(".site-menu__item.has-children"));
+    }
+
+    function branchToggle(item) {
+        return item.querySelector(":scope > .site-menu__row > .site-menu__toggle");
+    }
+
+    function setBranch(tree, item, open) {
+        window.clearTimeout(tree.timers.get(item));
+        item.classList.toggle("is-open", open);
+        item.classList.remove("is-flipped");
+        var toggle = branchToggle(item);
+        if (toggle) {
+            toggle.setAttribute("aria-expanded", String(open));
+        }
+        if (!open) {
+            delete item.dataset.openedByHover;
+            item.querySelectorAll(".site-menu__item.is-open").forEach(function (child) {
+                setBranch(tree, child, false);
+            });
+        } else if (tree.desktop.matches) {
+            closeUnrelatedBranches(tree, item);
+            flipBranchIfNeeded(item);
+        }
+    }
+
+    function closeUnrelatedBranches(tree, keep) {
+        branchItems(tree).forEach(function (item) {
+            if (item !== keep && !item.contains(keep) && item.classList.contains("is-open")) {
+                setBranch(tree, item, false);
+            }
+        });
+    }
+
+    /* Nhanh vuot mep phai thi mo sang trai */
+    function flipBranchIfNeeded(item) {
+        var sub = item.querySelector(":scope > .site-menu__sub");
+        if (sub && sub.getBoundingClientRect().right > document.documentElement.clientWidth - 8) {
+            item.classList.add("is-flipped");
+        }
+    }
+
+    /* Man hep: mo san nhanh chua trang dang xem; man rong: dong het */
+    function resetBranches(tree) {
+        branchItems(tree).forEach(function (item) {
+            var holdsCurrent = Boolean(item.querySelector(":scope > .site-menu__sub [aria-current], :scope > .site-menu__sub .is-trail"));
+            setBranch(tree, item, !tree.desktop.matches && holdsCurrent);
+        });
+    }
+
+    function bindBranchClicks(tree) {
+        tree.nav.addEventListener("click", function (event) {
+            var toggle = event.target.closest(".site-menu__toggle");
+            if (!toggle) {
+                return;
+            }
+            var item = toggle.closest(".site-menu__item");
+            if (item.classList.contains("is-open") && item.dataset.openedByHover) {
+                delete item.dataset.openedByHover;
+                return;
+            }
+            setBranch(tree, item, !item.classList.contains("is-open"));
+        });
+    }
+
+    /* Chi chuot (khong phai cham) tren man rong: re vao thi mo, roi ra thi dong sau mot nhip */
+    function bindBranchHover(tree) {
+        branchItems(tree).forEach(function (item) {
+            item.addEventListener("pointerenter", function (event) {
+                if (!tree.desktop.matches || event.pointerType !== "mouse") {
+                    return;
+                }
+                window.clearTimeout(tree.timers.get(item));
+                if (!item.classList.contains("is-open")) {
+                    setBranch(tree, item, true);
+                    item.dataset.openedByHover = "true";
+                }
+            });
+            item.addEventListener("pointerleave", function (event) {
+                if (!tree.desktop.matches || event.pointerType !== "mouse") {
+                    return;
+                }
+                tree.timers.set(item, window.setTimeout(function () {
+                    setBranch(tree, item, false);
+                }, MENU_CLOSE_DELAY));
+            });
+        });
+    }
+
+    /* Man rong: Esc dong cap dang mo va tra focus ve nut cua no; focus hoac bam ra ngoai thi dong */
+    function bindBranchDismiss(tree) {
+        tree.nav.addEventListener("keydown", function (event) {
+            var item = event.key === "Escape" && tree.desktop.matches
+                ? event.target.closest(".site-menu__item.is-open") : null;
+            if (item) {
+                event.stopPropagation();
+                setBranch(tree, item, false);
+                var toggle = branchToggle(item);
+                if (toggle) {
+                    toggle.focus();
+                }
+            }
+        });
+        tree.nav.addEventListener("focusout", function (event) {
+            if (!tree.desktop.matches || !event.relatedTarget) {
+                return;
+            }
+            branchItems(tree).forEach(function (item) {
+                if (item.classList.contains("is-open") && !item.contains(event.relatedTarget)) {
+                    setBranch(tree, item, false);
+                }
+            });
+        });
+        document.addEventListener("click", function (event) {
+            if (tree.desktop.matches && !tree.nav.contains(event.target)) {
+                resetBranches(tree);
+            }
+        });
+    }
+
+    /* ---------- O tim kiem tren header: the details mo bang kinh lup ---------- */
+
+    function initHeaderSearch() {
+        var search = document.querySelector(".header-search");
+        if (!search) {
+            return;
+        }
+        var summary = search.querySelector("summary");
+        var input = search.querySelector("input[type='search']");
+        search.addEventListener("toggle", function () {
+            if (search.open && input) {
+                input.focus();
+            }
+        });
+        search.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && search.open) {
+                event.stopPropagation();
+                search.open = false;
+                summary.focus();
+            }
+        });
+        document.addEventListener("click", function (event) {
+            if (search.open && !search.contains(event.target)) {
+                search.open = false;
+            }
+        });
     }
 
     /* ---------- Slider hero trang chu: chu o data-*, slide hien tai o data-index, trang thai o data-state ---------- */
@@ -867,6 +1028,15 @@
             timer: null
         };
         bindToastEvents(pageToast);
+        showResultToast(pageToast);
+    }
+
+    /* Thong bao thanh cong tra ve sau khi chuyen trang (data-autotoast) duoc hien them dang toast */
+    function showResultToast(toast) {
+        var result = document.querySelector("[data-autotoast]");
+        if (result) {
+            showToast(toast, result.textContent.trim());
+        }
     }
 
     function bindToastEvents(toast) {
@@ -923,6 +1093,8 @@
         initSubmitState();
         bindCopyButtons();
         initNavToggle();
+        initSiteMenu();
+        initHeaderSearch();
         initAdminMenu();
         initAdminCurrentPage();
         initModal();

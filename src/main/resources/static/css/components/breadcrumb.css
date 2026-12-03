@@ -1,4 +1,13 @@
-/* Đường dẫn điều hướng. Nằm cùng mép với cột đọc của .prose-page. */
+/* Đường dẫn điều hướng ngay dưới thanh menu (fragments/breadcrumb.html), cùng mép với .container. */
+
+.breadcrumb--page {
+    margin-block: var(--space-4) 0;
+}
+
+/* Đã có breadcrumb phía trên thì đầu trang bớt đệm */
+.breadcrumb--page + section :is(.page-header, .prose-page) {
+    padding-top: var(--space-5);
+}
 
 .breadcrumb {
     max-width: var(--prose-text, none);

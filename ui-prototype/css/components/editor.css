@@ -168,7 +168,7 @@
 }
 
 .editor .ql-editor a {
-    color: var(--color-action);
+    color: var(--color-link);
 }
 
 .editor .ql-editor.ql-blank::before {
@@ -180,18 +180,18 @@
 .editor .ql-snow.ql-toolbar button:is(:hover, :focus, .ql-active),
 .editor .ql-snow.ql-toolbar .ql-picker-label:is(:hover, .ql-active),
 .editor .ql-snow.ql-toolbar .ql-picker-item:is(:hover, .ql-selected) {
-    color: var(--color-action);
+    color: var(--color-link);
 }
 
 .editor .ql-snow.ql-toolbar button:is(:hover, :focus, .ql-active) .ql-stroke,
 .editor .ql-snow.ql-toolbar .ql-picker-label:is(:hover, .ql-active) .ql-stroke,
 .editor .ql-snow.ql-toolbar .ql-picker-item:is(:hover, .ql-selected) .ql-stroke {
-    stroke: var(--color-action);
+    stroke: var(--color-link);
 }
 
 .editor .ql-snow.ql-toolbar button:is(:hover, :focus, .ql-active) .ql-fill,
 .editor .ql-snow.ql-toolbar .ql-picker-label:is(:hover, .ql-active) .ql-fill {
-    fill: var(--color-action);
+    fill: var(--color-link);
 }
 
 .editor .ql-snow.ql-toolbar button.ql-active {
@@ -230,7 +230,7 @@
     min-width: var(--target-min);
     min-height: var(--target-min);
     margin: 0;
-    color: var(--color-action);
+    color: var(--color-link);
     line-height: var(--leading-meta);
 }
 

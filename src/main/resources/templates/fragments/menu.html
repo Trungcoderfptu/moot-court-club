@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<ul>
+    <!-- Một mục menu và các nhánh con (đệ quy, tối đa 3 cấp). Tên mục luôn dùng th:text để thoát HTML (QA-08) -->
+    <li th:fragment="item(node)" class="site-menu__item" th:classappend="${node.hasChildren()} ? 'has-children'"
+        th:with="state=${menu.ariaCurrent(node.id)}">
+        <div class="site-menu__row">
+            <a th:if="${node.url != null}" class="site-menu__link" th:href="@{${node.url}}" th:text="${node.title}"
+               th:target="${node.openInNewTab} ? '_blank'" th:rel="${node.openInNewTab} ? 'noopener noreferrer'"
+               th:aria-current="${state}">Mục</a>
+            <!-- Mục chỉ gom nhóm: cả chữ là nút mở nhánh -->
+            <button th:if="${node.url == null}" type="button" class="site-menu__link site-menu__toggle site-menu__toggle--group"
+                    th:classappend="${state != null} ? 'is-trail'" aria-expanded="false"
+                    th:attr="aria-controls=${'menu-' + node.id}">
+                <span th:text="${node.title}">Nhóm</span>
+                <svg class="site-menu__chevron" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg>
+            </button>
+            <button th:if="${node.url != null and node.hasChildren()}" type="button" class="site-menu__toggle site-menu__toggle--icon"
+                    aria-expanded="false" th:attr="aria-controls=${'menu-' + node.id}, aria-label=${'Mở nhánh ' + node.title}">
+                <svg class="site-menu__chevron" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg>
+            </button>
+        </div>
+        <ul th:if="${node.hasChildren()}" class="site-menu__sub" th:id="${'menu-' + node.id}">
+            <th:block th:each="child : ${node.children}">
+                <li th:replace="~{fragments/menu :: item(${child})}"></li>
+            </th:block>
+        </ul>
+    </li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Breadcrumb ngay dưới thanh menu ở mọi trang con (FR-01.06, EI-01) -->
+<nav th:fragment="siteBreadcrumb(pageTitle)" class="container breadcrumb breadcrumb--page"
+     aria-label="Đường dẫn điều hướng" th:unless="${menu != null and menu.home}">
+    <ol>
+        <li><a th:href="@{/}">Trang chủ</a></li>
+        <!-- Trang trùng một mục menu: đường dẫn theo cây menu -->
+        <th:block th:if="${menu != null and menu.currentId != null}">
+            <li th:each="crumb, step : ${menu.breadcrumbs}" th:attr="aria-current=${step.last ? 'page' : null}">
+                <a th:if="${!step.last and crumb.url != null}" th:href="@{${crumb.url}}" th:text="${crumb.title}">Mục</a>
+                <span th:if="${step.last or crumb.url == null}" th:text="${crumb.title}">Mục</span>
+            </li>
+        </th:block>
+        <!-- Trang con của một mục (hoặc trang không có trong menu) -->
+        <th:block th:unless="${menu != null and menu.currentId != null}">
+            <th:block th:if="${menu != null}">
+                <li th:each="crumb : ${menu.breadcrumbs}">
+                    <a th:if="${crumb.url != null}" th:href="@{${crumb.url}}" th:text="${crumb.title}">Mục</a>
+                    <span th:if="${crumb.url == null}" th:text="${crumb.title}">Mục</span>
+                </li>
+            </th:block>
+            <li th:if="${article != null and (menu == null or #lists.isEmpty(menu.breadcrumbs))}"><a th:href="@{/tin-tuc}">Tin tức</a></li>
+            <li th:if="${article != null and !#strings.isEmpty(article.categorySlug)}">
+                <a th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}" th:text="${article.categoryName}">Danh mục</a>
+            </li>
+            <li aria-current="page"><span th:text="${pageTitle}">Trang hiện tại</span></li>
+        </th:block>
+    </ol>
+</nav>
+</body>
+</html>

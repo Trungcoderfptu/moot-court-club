@@ -4,13 +4,6 @@
 <body>
 <section>
     <div class="container prose-page">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-            <ol>
-                <li><a th:href="@{/}">Trang chủ</a></li>
-                <li aria-current="page">Giới thiệu</li>
-            </ol>
-        </nav>
-
         <article>
             <h1 class="page-title prose-head">Giới thiệu</h1>
             <div class="prose" th:if="${!#strings.isEmpty(clubInfo?.aboutUsHtml)}" th:utext="${clubInfo.aboutUsHtml}"></div>

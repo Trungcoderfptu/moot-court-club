@@ -117,7 +117,7 @@ class AdminMemberControllerTest {
                         .param("displayOrder", "-1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/member_form"))
-                .andExpect(model().attributeHasFieldErrors("memberForm", "fullName", "roleTitle", "term", "displayOrder"));
+                .andExpect(model().attributeHasFieldErrors("memberForm", "fullName", "roleTitle", "displayOrder"));
     }
 
     @Test

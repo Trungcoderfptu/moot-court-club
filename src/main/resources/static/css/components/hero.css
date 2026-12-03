@@ -1,9 +1,9 @@
 /*
  * Hero trang chủ: slider, mỗi banner là một slide (tối đa 5, FR-01.01). Ảnh phủ cả khối, chữ nằm
- * trên lớp nền navy chuyển sắc; trạng thái (slide hiện tại) nằm ở data-index trên .hero__slider
+ * trên lớp nền tối chuyển sắc; trạng thái (slide hiện tại) nằm ở data-index trên .hero__slider
  * nên CSS không cần thuộc tính style. Token nền tối khai báo ở base.css (.hero__slider).
  * Cần base.css, buttons.css và js/main.js (initHeroSlider).
- * Không có banner đang bật: .hero__fallback là khối chữ nền navy (kèm .on-dark).
+ * Không có banner đang bật: .hero__fallback là khối chữ ink trên nền sky.
  *
  *   <section class="hero">
  *     <div class="hero__slider" data-hero-slider>
@@ -13,7 +13,7 @@
  *                                               <a class="btn btn--primary hero__action"></a></div></li>
  *       <div class="container hero__bar"><button class="hero__toggle"></button><div class="hero__dots"></div></div>
  *       <button class="hero__nav hero__nav--prev"></button><button class="hero__nav hero__nav--next"></button> (dải bấm dọc ở mép)
- *     <div class="container hero__fallback on-dark"><h3 class="hero__title"></h3><p class="hero__subtitle"></p></div>
+ *     <div class="container hero__fallback"><h3 class="hero__title"></h3><p class="hero__subtitle"></p></div>
  */
 
 /* Có slider thì ảnh phủ sát header; chỉ hero dự phòng và câu báo trống cần khoảng đệm phía trên */
@@ -26,6 +26,8 @@
 .hero__fallback {
     padding: var(--space-6) var(--space-4);
     border-radius: var(--radius-lg);
+    background: var(--sky-200);
+    color: var(--color-text);
     overflow-wrap: anywhere;
 }
 
@@ -34,6 +36,7 @@
 }
 
 .hero__fallback > .hero__title {
+    color: var(--color-heading);
     font-size: var(--text-h1);
     line-height: var(--leading-h1);
 }
@@ -121,7 +124,7 @@
 .hero__media {
     position: absolute;
     inset: 0;
-    background: var(--navy-900);
+    background: var(--ink);
 }
 
 .hero__media > img {
@@ -138,9 +141,10 @@
     inset: 0;
     background: linear-gradient(
         to top,
-        rgb(11 24 48 / 0.94) 0%,
-        rgb(11 24 48 / 0.84) 55%,
-        rgb(11 24 48 / 0.3) 100%
+        rgb(26 48 66 / 0.95) 0%,
+        rgb(26 48 66 / 0.88) 55%,
+        rgb(26 48 66 / 0.72) 78%,
+        rgb(26 48 66 / 0.35) 100%
     );
 }
 
@@ -213,6 +217,8 @@
     right: 0;
     bottom: var(--space-3);
     left: 0;
+    /* nằm trên khối chữ (z-index 1): ở slide đầu đường trượt chưa có transform nên khối chữ sẽ đè lên chấm tròn */
+    z-index: 2;
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -255,7 +261,9 @@
 .hero__nav .hero__icon {
     width: 1.75rem;
     height: 1.75rem;
-    opacity: 0.8;
+    /* quầng ink bám theo nét dấu để vẫn thấy trên phần ảnh sáng, không phủ tối mép slide */
+    filter: drop-shadow(0 0 2px var(--ink)) drop-shadow(0 0 4px var(--ink));
+    opacity: 0.9;
     stroke-width: 1.5;
     transition: opacity var(--duration) var(--ease);
 }
@@ -266,9 +274,9 @@
     stroke-width: 2;
 }
 
-/* Focus bàn phím: viền vàng đồng bao quanh cả dải (nằm trong dải nên không bị khung cắt) */
+/* Focus bàn phím: viền sky sáng bao quanh cả dải (nằm trong dải nên không bị khung cắt) */
 .hero__nav:focus-visible {
-    outline: var(--focus-width) solid var(--gold-400);
+    outline: var(--focus-width) solid var(--sky-300);
     outline-offset: calc(-1 * var(--focus-width));
 }
 
@@ -283,7 +291,7 @@
     border: 0;
     border-radius: 50%;
     background: var(--white);
-    color: var(--navy-900);
+    color: var(--ink);
     cursor: pointer;
 }
 
@@ -340,12 +348,12 @@
 
 @media (hover: hover) {
     .hero__toggle:hover {
-        background: var(--gold-400);
+        background: var(--sky-300);
     }
 
     .hero__dot:hover::before {
-        background: var(--gold-400);
-        border-color: var(--gold-400);
+        background: var(--sky-300);
+        border-color: var(--sky-300);
     }
 }
 
@@ -410,14 +418,14 @@
         justify-content: center;
     }
 
-    /* Lớp nền theo chiều ngang: đậm ở phía chữ (60% bên trái), nhạt dần sang phía ảnh */
+    /* Lớp nền theo chiều ngang: đậm ở phía chữ (68% bên trái, đủ cho chữ ở mốc 1024px), nhạt dần sang phía ảnh */
     .hero__media::after {
         background: linear-gradient(
             to right,
-            rgb(11 24 48 / 0.9) 0%,
-            rgb(11 24 48 / 0.74) 45%,
-            rgb(11 24 48 / 0.66) 60%,
-            rgb(11 24 48 / 0.15) 100%
+            rgb(26 48 66 / 0.92) 0%,
+            rgb(26 48 66 / 0.8) 45%,
+            rgb(26 48 66 / 0.72) 68%,
+            rgb(26 48 66 / 0.15) 100%
         );
     }
 

@@ -5,9 +5,11 @@
     <div class="container site-footer__grid">
         <div class="site-footer__about">
             <a class="brand" th:href="@{/}">
-                <img th:src="@{/images/logo-mark.svg}" alt="" width="40" height="40">
+                <img th:src="@{/images/logo/logo-mark.png}" alt="" width="40" height="40">
                 <span class="brand__name">Moot Court Club</span>
             </a>
+            <p class="site-footer__slogan" lang="en" th:if="${clubInfo != null and !#strings.isEmpty(clubInfo.slogan)}"
+               th:text="${clubInfo.slogan}"></p>
             <p th:if="${clubInfo != null and !#strings.isEmpty(clubInfo.clubShortIntro)}"
                th:text="${clubInfo.clubShortIntro}"></p>
         </div>
@@ -41,7 +43,7 @@
         </nav>
     </div>
     <div class="site-footer__legal">
-        <p class="container">Bản quyền thuộc về Câu lạc bộ Phiên tòa Giả định (Moot Court Club) — [Tên Trường Đại học].</p>
+        <p class="container">Bản quyền thuộc về Moot Court Club<span th:if="${clubInfo != null and !#strings.isEmpty(clubInfo.schoolName)}" th:text="' — ' + ${clubInfo.schoolName}"></span>.</p>
     </div>
 </footer>
 </body>

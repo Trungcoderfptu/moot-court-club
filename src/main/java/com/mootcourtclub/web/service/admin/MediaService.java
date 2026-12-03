@@ -8,6 +8,7 @@ import com.mootcourtclub.web.repository.AdminUserRepository;
 import com.mootcourtclub.web.repository.MediaFileRepository;
 import com.mootcourtclub.web.service.FileStorageService;
 import com.mootcourtclub.web.util.AdminConstants;
+import com.mootcourtclub.web.util.PageIndexUtil;
 import com.mootcourtclub.web.util.CommonConstants;
 import com.mootcourtclub.web.util.Validator;
 import lombok.RequiredArgsConstructor;
@@ -34,10 +35,10 @@ public class MediaService {
 
     @Transactional(readOnly = true)
     public Page<MediaFileResponse> getMediaPage(int page, int size) {
-        int safePage = Math.max(0, page);
         int safeSize = (size <= 0)
                 ? AdminConstants.MEDIA_PAGE_SIZE
                 : Math.min(size, AdminConstants.MAX_ADMIN_PAGE_SIZE);
+        int safePage = PageIndexUtil.toQueryIndex(page, safeSize);
 
         return mediaFileRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(safePage, safeSize))
                 .map(this::toResponse);

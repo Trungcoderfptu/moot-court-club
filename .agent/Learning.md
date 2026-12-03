@@ -838,3 +838,124 @@ Khi deploy
 - **Thay đổi thực hiện:** `hero.css`: xóa `.hero__nav::before` (lớp tối mỏng, mờ dần ở mép dải bấm). Dải bấm, dấu mũi tên và nội dung slide giữ nguyên.
 - **Hệ quả đã biết:** dấu ‹ › chỉ còn dựa vào lớp nền tối chung của slide, nên mờ đi trên ảnh sáng ở phía phải (lớp nền chuyển sắc nhạt dần về phía đó); ở ảnh mẫu trắng xám dấu bên phải khó thấy. Chưa đo tương phản của dấu bằng số. Có thể bù bằng cách tăng độ đậm đầu phải của lớp nền chung hoặc cho dấu có bóng chữ nếu khách thấy khó nhìn.
 - **Kiểm tra:** Playwright ở 375 và 1280: `::before` là `none`, dải vẫn 44px/110px, bấm vào dải vẫn chuyển slide, không tràn ngang. **231/231** test pass.
+
+### 2026-12-03 — [UI] Task 9.1: Bảng màu theo logo và logo thật (SRS 1.3)
+- **Thay đổi thực hiện** (nhánh `feat/menu-cms`, tách từ `feat/ui-integration` vì PR #4 chưa merge):
+  - `variables.css`: thay token gốc navy/đỏ đô/vàng đồng bằng bảng teal và than rút từ logo (`--teal-950…50`, `--ink-950/900`), thêm `--gradient-brand`; giữ tên token ngữ nghĩa. Đổi token trong các component và SVG placeholder.
+  - Logo: tách nền file JPG thành `static/images/logo/logo-mark.png`, `favicon-32.png`, `apple-touch-icon.png`; bỏ `logo-mark.svg`; footer đặt logo trên ô tròn trắng.
+  - `buttons.css`: `.btn--danger` dùng màu đỏ cảnh báo riêng, không theo màu hành động.
+- **Bài học kỹ thuật:**
+  - Khi màu thương hiệu thay đỏ, mọi chỗ "mượn" màu hành động làm màu cảnh báo (nút Xóa) bị đổi theo → tách token cảnh báo.
+  - Màu logo `#009ca0` chỉ đạt khoảng 3,3:1 trên trắng nên không dùng cho chữ thường; chữ và nút dùng `#007378` (khoảng 5,6:1).
+  - Tách nền logo: giữ điểm ảnh bão hòa hoặc tối, làm mờ dần vùng xám, trừ lại màu nền khỏi điểm ảnh bán trong suốt để mép không viền xám.
+- **Kiểm tra:** Playwright ở 375 và 1280 cho 9 trang public và 5 trang quản trị trên ứng dụng thật: tương phản, chữ ≥ 16px, vùng bấm đạt (chỉ có lỗi 404 đúng ý của trang thử và báo "wide" của slide ngoài khung). **231/231** test pass.
+
+### 2026-12-03 — [ADMIN] Task 9.2: Backend menu điều hướng động (FR-04.08, BR-03, QA-08)
+- **Thay đổi thực hiện:**
+  - Bảng `menu_items` (thêm vào `DATABASE.sql`, kèm `DATABASE/upgrade_menu_items.sql` cho CSDL đang chạy) và dữ liệu mẫu theo sơ đồ B.4; đã chạy file nâng cấp lên Neon dev (15 mục).
+  - `entity/MenuItem`, `MenuLinkType`; `repository/MenuItemRepository` (một truy vấn `LEFT JOIN FETCH parent`); `ArticleRepository.findByIdInAndStatus`.
+  - `service/MenuTreeSupport` (cây, cấp, chiều cao, con cháu, chặn vòng lặp), `service/MenuLinkResolver` (link theo slug hiện tại), `service/MenuChangedEvent`, `service/admin/MenuAdminService`, `service/portal/MenuPublicService` (cache trong bean, TTL 10 phút, làm mới sau commit).
+  - `Validator.isSafeMenuUrl`/`validateMenuUrl`; mã `S122–S124`, `E120–E126`; thông báo form dùng khóa messages. `CategoryService`, `ArticleAdminService` phát sự kiện khi sửa.
+- **Quyết định đã chốt:** thêm cột `ref_id`; xóa nhánh xóa từ lá lên (không `ON DELETE CASCADE`); đẩy con lên đứng đúng vị trí mục bị xóa; chuyển nhóm mà không đổi số thứ tự thì xếp cuối nhóm mới.
+- **Bài học kỹ thuật:**
+  - Thêm một phụ thuộc vào service cũ làm test `@InjectMocks` nhận `null` → khai báo thêm `@Mock ApplicationEventPublisher`.
+  - Lệnh Bash `cat > file` không kèm dữ liệu sẽ chờ đầu vào và treo; sửa file bằng công cụ Edit.
+  - Chạy SQL lên CSDL dùng chung: chương trình kiểm lệnh chỉ-thêm-mới, kiểm bảng chưa tồn tại, chạy trong một giao dịch, không in thông tin kết nối.
+- **Kiểm tra:** `.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"` **249/249** pass (thêm 18 test: cây, BR-03, URL, xóa, đổi thứ tự, lọc, cache, breadcrumb). Ứng dụng khởi động với `ddl-auto=validate` trên Neon dev thành công.
+
+### 2026-12-03 — [UI] Task 9.1: Dùng file logo PNG nền trong suốt
+- **Thay đổi thực hiện:** tạo lại `logo-mark.png`, `favicon-32.png`, `apple-touch-icon.png` từ file PNG nền trong suốt vừa được thêm vào `ui-prototype/logo/` (chỉ cắt và thu nhỏ, không phải tách nền); commit file nguồn đó.
+- **Bài học kỹ thuật:** kiểm độ trong suốt bằng giá trị alpha ở góc ảnh trước khi dùng; thư mục logo có thể được cập nhật giữa chừng nên xem lại trước khi commit.
+
+### 2026-12-03 — [PORTAL] Task 9.3: Menu và breadcrumb vào mọi trang public (FR-01.06)
+- **Thay đổi thực hiện:** `PortalLayoutModelAdvice` thêm `menu` (`MenuViewResponse`) qua `ObjectProvider<MenuPublicService>`; tạo `fragments/breadcrumb.html` nhúng đầu `<main>` trong `public_layout.html` (không ở trang chủ); bỏ breadcrumb riêng ở 5 template; thêm `PortalMenuRenderingTest`.
+- **Bài học kỹ thuật:** `ObjectProvider` giúp các test `@WebMvcTest` cũ không cần biết service mới; `th:insert` vào `th:block` cho phép thêm phần tử trước nội dung trang mà không đổi fragment của trang.
+- **Kiểm tra:** **252/252** test pass.
+
+### 2026-12-03 — [UI] Task 9.4: Header SRS 1.3 với dropdown 3 cấp và menu dạng cây (EI-01)
+- **Thay đổi thực hiện:**
+  - `fragments/header.html` viết lại: logo, kính lúp mở ô tìm kiếm (`details`), nút menu; dải menu lấy từ `menu`; giữ `th:action`, `name="keyword"`, `th:value`, flash và `hideHeaderFlash`.
+  - `fragments/menu.html`: fragment đệ quy cho một mục (link, nút mở nhánh, mục nhóm là nút); tên mục dùng `th:text`.
+  - `header.css` viết lại; `main.js`: `initSiteMenu` (đóng/mở nhánh, rê chuột bằng chuột thật, Esc, focus rời, bấm ra ngoài, lật trái khi sát mép), `initHeaderSearch`; bỏ `placeSearch`.
+  - Cập nhật `FragmentTemplateTest`, thêm kiểm thoát HTML và `rel` trong `PortalMenuRenderingTest`.
+- **Bài học kỹ thuật:**
+  - `th:each` có độ ưu tiên thấp hơn `th:replace`, nên đệ quy phải bọc `th:block th:each` ngoài phần tử có `th:replace`.
+  - Phần tử vừa là `.container` vừa đặt `margin: 0` làm mất canh giữa (menu sát mép trái) → chỉ đặt `margin-block: 0`.
+  - Mở nhánh bằng rê chuột rồi bấm vào nút thì lần bấm đầu phải giữ mở, không đóng.
+  - Công cụ đo tương phản không đọc được nền gradient và nội dung ẩn trong `details`; tính tay hai đầu gradient (đều ≥ 5,6:1 với chữ trắng).
+- **Kiểm tra:** Playwright trên ứng dụng thật (Neon dev) ở 360, 375, 430, 768, 1024, 1280, 1600: không tràn ngang; dropdown 3 cấp bằng rê chuột, bấm, bàn phím; lật sang trái khi sát mép; ô tìm kiếm mở, Esc, gửi; menu điện thoại dạng cây (vùng bấm ≥ 56px), Esc; tắt JavaScript. Breadcrumb đúng ở 9 trang. **253/253** test pass.
+
+### 2026-12-03 — [ADMIN] Task 9.5: Trang quản trị menu `/admin/menus` (FR-04.08, EI-05)
+- **Thay đổi thực hiện:**
+  - `AdminMenuController` (danh sách, thêm, sửa, lưu, bật/tắt, lên/xuống, xóa) theo mẫu PRG, lỗi nghiệp vụ gắn đúng trường; `templates/admin/menu_list.html`, `menu_form.html`; `static/js/admin-menu.js` (hiện ô theo loại liên kết, hộp thoại xóa 2 lựa chọn).
+  - `admin_layout.html`: mục "Menu", toast cho thông báo thành công (`data-autotoast`, `main.js showResultToast`); `data-table.css`: cột và thụt cấp cho cây menu. `CommonConstants.MENU_LINK_TYPES`, nhãn trong `messages_admin.properties`.
+  - `AdminMenuControllerTest` 9 test.
+- **Bài học kỹ thuật:**
+  - `.data-table--actions-below` đặt sẵn lưới 8 cột của trang bài viết; bảng khác dùng lại phải khai báo `grid-template-columns` riêng, nếu không cột đầu bị bóp còn một ký tự.
+  - Kiểm thông báo validation dạng khóa `{admin.menu.*}` trong test để chắc đã phân giải qua `MessageSource`.
+  - Khi thử trên CSDL dùng chung, so cả số thứ tự trước và sau; xóa mục không đánh lại thứ tự nên phải chỉnh lại mục bị đổi số.
+- **Kiểm tra:** **262/262** test pass. Playwright trên ứng dụng thật với dữ liệu `[TEST]` trên Neon dev: tạo nhóm, mục con, mục cấp 3; chặn `javascript:`; mục cha không gồm chính nó và con cháu; trang công khai cập nhật ngay; lên/xuống; tắt qua hộp xác nhận; xóa đẩy con lên và xóa cả nhánh; cây menu trả về đúng 15 mục như trước. Bố cục 375, 768, 1024, 1280 đạt; tắt JavaScript nút Xóa khóa.
+
+### 2026-12-03 — [UI] Task 9.6: Kiểm thử tổng thể SRS 1.3
+- **Kiểm tra:**
+  - `.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`: **262/262** test pass (231 cũ và 31 mới).
+  - Playwright (Chromium) trên ứng dụng thật nối Neon dev: 11 trang public ở 375, 768, 1280 và 14 trang quản trị ở 375, 1280 (61 lượt đo) đạt, chỉ còn lỗi 404 đúng ý của trang thử.
+  - Tương phản tính tay: dải menu 5,6:1 đến 10,5:1 với chữ trắng; nút và link teal 5,6:1 trên trắng; chữ phụ 7,3:1.
+  - Quét: 0 CSS/JS inline, 0 chuỗi tiếng Việt trong `.js`, không `System.out`; controller mới không import entity hay repository (hai controller cũ còn import enum entity, ghi NOTES M10).
+- **Chưa thử:** điện thoại thật, Firefox, Safari, trình đọc màn hình, chạy `DATABASE.sql` trên CSDL trống, `MootCourtClubApplicationTests` (cần PostgreSQL cục bộ; ứng dụng đã khởi động với `ddl-auto=validate` trên Neon dev).
+
+### 2026-12-03 — [UI] Đổi màu theo fanpage (xanh sky) và làm lại logo, favicon
+- **Thay đổi thực hiện:**
+  - `variables.css`: bảng sky và ink, chữ tối trên mọi nền sky; thêm `--color-link`, `--color-link-hover`, `--color-subheading`, `--color-selected-border` vì `--color-action` nay chỉ là nền nút. Giữ phông Be Vietnam Pro.
+  - Dải menu gradient sky chữ ink, nút chính sky-400, badge sky-100, footer nền ink; ảnh placeholder đổi tông; `public/home.html` bỏ `on-dark` ở hero dự phòng.
+  - Favicon 32, 180, 192, 512 chỉ có chữ M (tách mảng liên thông để bỏ vòng tròn); thêm link icon ở 6 template; xóa logo tạm SVG.
+  - `ui-prototype/` và `styleguide.html` đổi theo.
+  - Sửa lỗi slider: chấm tròn và nút Tạm dừng không bấm được ở slide đầu.
+- **Quyết định đã chốt:** footer nền ink chữ trắng; giữ nguyên màu logo; nút chính không viền.
+- **Bài học kỹ thuật:**
+  - Một token vừa làm nền nút vừa làm màu chữ link sẽ vỡ khi màu thương hiệu sáng → tách token theo vai trò.
+  - Phần tử có `z-index` trong đường trượt chỉ bị giữ trong đường trượt khi nó có `transform`; ở slide đầu nó thoát ra và đè lên thanh điều khiển. Đã bỏ sót vì không bấm thử bằng chuột thật ở slide đầu → kiểm `elementFromPoint` cho mọi nút điều khiển.
+  - Lớp nền chuyển sắc đổi sang màu sáng hơn thì phải đo lại trên ảnh trắng ở nhiều bề rộng: mốc 1024px và 360px từng tụt dưới 4,5:1.
+  - Công cụ đo chỉ đọc `background-color` sẽ bỏ qua gradient → đo theo từng điểm màu của gradient.
+- **Kiểm tra:** **262/262** test pass. Playwright (Chromium) trên ứng dụng thật: trang chủ, Giới thiệu, chi tiết bài, đăng nhập, danh sách bài viết ở 375 và 1280 (ảnh trong `_refs/mau-moi/`), thêm 14 trang đo cặp màu, các trạng thái rê chuột, dropdown, menu điện thoại, toast, hộp xác nhận, lỗi trường; slider trên ảnh trắng ở 360 đến 1600. Chưa thử điện thoại thật, Firefox, Safari.
+
+### 2026-12-03 — [PORTAL] Nhập nội dung thật từ fanpage và thêm cài đặt Tên trường, Khẩu hiệu
+- **Thay đổi thực hiện:**
+  - Thêm khóa `club_school_name`, `club_slogan` (constants, DTO, 2 service, form quản trị, messages); header hiện tên trường từ 768px, footer hiện khẩu hiệu và dòng bản quyền theo tên trường; thay chữ mẫu ở `footer.html`, `contact.html`.
+  - Neon dev riêng: nhập qua form quản trị 4 danh mục, 8 thẻ, 4 bài, 3 banner, 1 thành viên, cài đặt CLB, menu danh mục mới; xóa toàn bộ dữ liệu mẫu cũ (người dùng chọn). Chỉ dùng SQL `UPDATE` cho `published_at` của 4 bài. Không đổi schema.
+- **Quyết định đã chốt:** thêm 2 ô cài đặt; xóa hẳn dữ liệu mẫu cũ; `DATABASE.sql` chỉ đề xuất, chưa sửa (NOTES N11).
+- **Bài học kỹ thuật:**
+  - Form quản trị không cho chọn ngày đăng → bài nhập lùi ngày phải cập nhật `published_at` riêng.
+  - Ghi thẳng vào CSDL: chốt host dev trong chương trình, chạy trong giao dịch, kiểm mỗi lệnh đúng một dòng, không in thông tin kết nối.
+  - Xóa danh mục cũ phải làm sau khi xóa bài và trỏ menu sang danh mục mới.
+- **Kiểm tra:** **264/264** test pass. Playwright: trang chủ, Giới thiệu, Tin tức, Liên hệ ở 1280 và 375 (ảnh trong `_refs/noi-dung-that/`), thêm Ban chủ nhiệm, Thành tựu, danh mục, thẻ, trang chủ 768 và 1024: 200, không tràn ngang, không còn chữ mẫu; mọi link trên menu trả 200.
+
+### 2026-12-03 — [PORTAL] Hoàn thiện bản demo trên Neon dev
+- **Thay đổi thực hiện:**
+  - Nhiệm kỳ thành viên thành tùy chọn (lưu chuỗi rỗng), trang công khai ẩn dòng nhiệm kỳ khi trống; bộ lọc danh mục công khai chỉ còn danh mục có bài đã xuất bản.
+  - CSS: lưới thẻ chia theo số thẻ (1, 2, 4) và thẻ ngang khi chỉ có một mục hay một thành viên.
+  - Neon dev: tải 6 ảnh minh họa qua API thư viện ảnh, gắn cho 3 banner, 4 bài, 2 cột mốc 2019 và 2026; nhiệm kỳ để trống; tắt 3 mục menu (Sứ mệnh & Tầm nhìn, Các ban chuyên môn, Học thuật).
+- **Quyết định đã chốt:** bản demo không chờ CLB; thiếu thông tin thì ẩn, không bịa. Phải thay ảnh minh họa và bản nháp trước khi chạy thật (NOTES mục 11). Code nhiệm kỳ tùy chọn, ẩn danh mục rỗng và lưới thẻ được người dùng xác nhận là cần cho cả nhóm và đã commit; dữ liệu và file phục vụ demo (`_refs/`) không đưa vào git.
+- **Bài học kỹ thuật:**
+  - Thẻ ngang cho lưới một mục đã làm bài liên quan (lưới flex chia 4) bóp còn 23% bề ngang → thử mọi nơi dùng chung class khi thêm quy tắc theo số lượng.
+  - Ảnh trong thẻ ngang đặt `aspect-ratio` cố định để lại khoảng trắng dưới ảnh → cho ảnh lấp đầy chiều cao thẻ.
+  - Trình tải ảnh chỉ nhận JPG, PNG, WEBP → đổi AVIF sang JPG bằng canvas trước khi tải.
+- **Kiểm tra:** **265/265** test pass. Playwright: 53 lượt trang public (trang chính ở 375, 768, 1280; còn lại 375, 1280): không tràn ngang, ảnh hỏng, ảnh placeholder hay chữ mẫu; ảnh chụp trong `_refs/demo/`.
+
+### 2026-12-03 — [PORTAL] Sửa lỗi phân trang bình luận (Q1)
+- **Nguyên nhân:** hai `th:href` trong `public/article_detail.html` viết `@{...(...)}#comments`; phần neo nằm ngoài `@{}` nên Thymeleaf không đọc được biểu thức. Link chỉ được dựng khi có trang trước hoặc sau, nên chỉ bài hơn 20 bình luận đã duyệt mới lỗi.
+- **Thay đổi thực hiện:** viết lại thành `@{/tin-tuc/{slug}#comments(slug=..., commentPage=...)}`; thêm 3 test trong `PublicArticleControllerTest` (commit `25837fd`).
+- **Bài học kỹ thuật:** neo `#...` của link Thymeleaf phải nằm trong `@{}`, trước danh sách tham số; trang có phân trang phải có test render với dữ liệu từ hai trang trở lên.
+- **Kiểm tra:** test mới đỏ trên template cũ (`Could not parse as expression`), xanh sau khi sửa; **268/268** pass trên thư mục làm việc, **265/265** pass trên riêng commit này. Chưa thử trên ứng dụng thật với hơn 20 bình luận (không ghi thêm dữ liệu vào Neon dev).
+
+### 2026-12-03 — [PORTAL] Số trang bình luận quá lớn chuyển về trang cuối
+- **Thay đổi thực hiện:** `PublicArticleController.articleDetail` chuyển hướng `?commentPage` vượt trang cuối về trang cuối hợp lệ (bài chưa có bình luận thì giữ trang và câu báo trống); chặn trên chỉ số trang để offset không vượt kiểu `int`; thêm 4 test.
+- **Bài học kỹ thuật:** tham số số trang rất lớn làm offset truy vấn tràn `int` và trả 500 → chặn trên trước khi gọi `PageRequest`. Trên ứng dụng thật `/tin-tuc?page=2147483647` vẫn trả 500 (danh sách tin, chưa sửa).
+- **Kiểm tra:** **272/272** test pass; trên ứng dụng thật `?commentPage=99` và `?commentPage=2147483647` của bài chưa có bình luận trả 200.
+
+### 2026-12-03 — [PORTAL] Số trang không hợp lệ ở mọi trang có phân trang
+- **Thay đổi thực hiện:** thêm `util/PageIndexUtil` (chặn trên chỉ số trang, tìm trang hợp lệ gần nhất) và `util/FlashMessageUtil`; áp dụng cho `/tin-tuc`, danh mục, thẻ, bình luận, `/admin/articles`, `/admin/comments`, `/admin/media`; API `/api/admin/media` trả luôn trang cuối; 4 service chặn offset. Số âm hoặc quá trang cuối thì chuyển hướng, giữ bộ lọc, từ khóa và thông báo flash; danh sách không có dữ liệu thì giữ số trang và hiện trạng thái trống.
+- **Nguyên nhân lỗi 500:** offset = chỉ số trang x cỡ trang vượt kiểu `int`.
+- **Bài học kỹ thuật:** chuyển hướng thêm một lần sau thao tác xóa làm mất flash → mang flash theo; tính `page - 1` phải dùng `long` vì `Integer.MIN_VALUE - 1` tràn thành số dương lớn.
+- **Chưa xử lý:** số vượt phạm vi `int` (ví dụ `?page=99999999999`) vẫn đi theo trình xử lý lỗi sai kiểu có sẵn (404).
+- **Kiểm tra:** 12 test mới đỏ trước khi sửa; sau khi sửa **286/286** test pass; thử trên ứng dụng thật các trang public, quản trị và API với số âm, `99`, `2147483647` đều trả 200.

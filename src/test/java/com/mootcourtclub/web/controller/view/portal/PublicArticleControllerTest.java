@@ -7,6 +7,7 @@ import com.mootcourtclub.web.dto.portal.ArticleDetailResponse;
 import com.mootcourtclub.web.dto.portal.CategoryResponse;
 import com.mootcourtclub.web.dto.portal.ClubInfoResponse;
 import com.mootcourtclub.web.dto.portal.PageResponse;
+import com.mootcourtclub.web.dto.portal.PublicCommentResponse;
 import com.mootcourtclub.web.dto.portal.TagResponse;
 import com.mootcourtclub.web.exception.AppException;
 import com.mootcourtclub.web.exception.GlobalViewExceptionHandler;
@@ -15,11 +16,16 @@ import com.mootcourtclub.web.service.portal.ClubInfoService;
 import com.mootcourtclub.web.service.portal.CommentPublicService;
 import com.mootcourtclub.web.util.CommonConstants;
 import com.mootcourtclub.web.util.PortalConstants;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -46,6 +52,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -413,5 +420,159 @@ class PublicArticleControllerTest {
         int firstIdx = htmlWithSuccess.indexOf(successBannerText);
         assertTrue(firstIdx >= 0);
         assertEquals(-1, htmlWithSuccess.indexOf(successBannerText, firstIdx + 1));
+    }
+
+    // Hơn 20 bình luận đã duyệt thì trang mới có link phân trang (45 bình luận = 3 trang)
+
+    @Test
+    void articleDetail_firstCommentPage_shouldRenderOnlyNextLink() throws Exception {
+        assertCommentPageLinks(1, List.of("/tin-tuc/bai-nhieu-binh-luan?commentPage=2#comments"));
+    }
+
+    @Test
+    void articleDetail_middleCommentPage_shouldRenderPreviousAndNextLinks() throws Exception {
+        assertCommentPageLinks(2, List.of(
+                "/tin-tuc/bai-nhieu-binh-luan?commentPage=1#comments",
+                "/tin-tuc/bai-nhieu-binh-luan?commentPage=3#comments"));
+    }
+
+    @Test
+    void articleDetail_lastCommentPage_shouldRenderOnlyPreviousLink() throws Exception {
+        assertCommentPageLinks(3, List.of("/tin-tuc/bai-nhieu-binh-luan?commentPage=2#comments"));
+    }
+
+    @Test
+    void articleDetail_commentPageBeyondLast_shouldRedirectToLastPageWithoutCountingView() throws Exception {
+        stubArticleWithComments(45, 98);
+
+        mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", "99"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/tin-tuc/bai-nhieu-binh-luan?commentPage=3#comments"));
+
+        verify(articlePublicService, never()).incrementViewCount(anyInt());
+    }
+
+    @Test
+    void articleDetail_hugeCommentPage_shouldKeepQueryOffsetInRangeAndRedirect() throws Exception {
+        // offset = chỉ số trang * cỡ trang phải vừa kiểu int, nếu không truy vấn phân trang ném lỗi 500
+        stubArticleWithComments(45, Integer.MAX_VALUE / PortalConstants.PUBLIC_COMMENT_PAGE_SIZE);
+
+        mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", String.valueOf(Integer.MAX_VALUE)))
+                .andExpect(redirectedUrl("/tin-tuc/bai-nhieu-binh-luan?commentPage=3#comments"));
+    }
+
+    @Test
+    void articleDetail_commentPageBelowOne_shouldRedirectToFirstPage() throws Exception {
+        stubArticleWithComments(45, 0);
+
+        for (String commentPage : List.of("0", "-5", String.valueOf(Integer.MIN_VALUE))) {
+            mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", commentPage))
+                    .andExpect(redirectedUrl("/tin-tuc/bai-nhieu-binh-luan?commentPage=1#comments"));
+        }
+    }
+
+    @Test
+    void articleDetail_commentPageBeyondLastWithoutComments_shouldRenderEmptyStateInsteadOfRedirecting() throws Exception {
+        stubArticleWithComments(0, 98);
+
+        mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", "99"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Chưa có bình luận nào được hiển thị.")));
+    }
+
+    private void stubArticleWithComments(int total, int pageIndex) {
+        when(articlePublicService.getArticleDetail("bai-nhieu-binh-luan")).thenReturn(ArticleDetailResponse.builder()
+                .id(102)
+                .title("Bài nhiều bình luận")
+                .slug("bai-nhieu-binh-luan")
+                .content("<p>Nội dung bài viết</p>")
+                .categoryId(1)
+                .categoryName("Kỹ năng Tranh tụng")
+                .categorySlug("ky-nang-tranh-tung")
+                .viewCount(1)
+                .build());
+        PublicCommentResponse comment = PublicCommentResponse.builder()
+                .id(1)
+                .authorName("Người đọc")
+                .content("Bình luận đã duyệt")
+                .createdAt(LocalDateTime.of(2026, 12, 1, 9, 0))
+                .build();
+        int size = PortalConstants.PUBLIC_COMMENT_PAGE_SIZE;
+        int onThisPage = (int) Math.max(0, Math.min(size, total - (long) pageIndex * size));
+        Page<PublicCommentResponse> springPage = new PageImpl<>(
+                Collections.nCopies(onThisPage, comment), PageRequest.of(pageIndex, size), total);
+        when(commentPublicService.getApprovedComments(eq(102), eq(PageRequest.of(pageIndex, size))))
+                .thenReturn(PageResponse.from(springPage));
+    }
+
+    private void assertCommentPageLinks(int commentPage, List<String> expectedLinks) throws Exception {
+        stubArticleWithComments(45, commentPage - 1);
+
+        String html = mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", String.valueOf(commentPage)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("public/article_detail"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        Document document = Jsoup.parse(html);
+        assertEquals("Trang " + commentPage + " / 3",
+                document.selectFirst(".comment-pagination .pagination__status").text());
+        assertEquals(expectedLinks, document.select(".comment-pagination a.pagination__link").eachAttr("href"));
+    }
+    // Số trang của danh sách tin: ngoài khoảng hợp lệ thì chuyển hướng (25 bài = 3 trang)
+
+    @Test
+    void articleList_pageOutOfRange_shouldRedirectToNearestValidPage() throws Exception {
+        when(articlePublicService.getArticlePage(isNull(), isNull(), isNull(), anyInt(), anyInt()))
+                .thenReturn(articlePageOf(25));
+
+        mockMvc.perform(get("/tin-tuc").param("page", "99")).andExpect(redirectedUrl("/tin-tuc?page=3"));
+        mockMvc.perform(get("/tin-tuc").param("page", "4")).andExpect(redirectedUrl("/tin-tuc?page=3"));
+        mockMvc.perform(get("/tin-tuc").param("page", "0")).andExpect(redirectedUrl("/tin-tuc?page=1"));
+        mockMvc.perform(get("/tin-tuc").param("page", "-7")).andExpect(redirectedUrl("/tin-tuc?page=1"));
+        mockMvc.perform(get("/tin-tuc").param("page", String.valueOf(Integer.MIN_VALUE)))
+                .andExpect(redirectedUrl("/tin-tuc?page=1"));
+    }
+
+    @Test
+    void articleList_hugePage_shouldKeepQueryOffsetInRange() throws Exception {
+        when(articlePublicService.getArticlePage(isNull(), isNull(), isNull(), anyInt(), anyInt()))
+                .thenReturn(articlePageOf(25));
+
+        mockMvc.perform(get("/tin-tuc").param("page", String.valueOf(Integer.MAX_VALUE)))
+                .andExpect(redirectedUrl("/tin-tuc?page=3"));
+
+        verify(articlePublicService).getArticlePage(null, null, null,
+                Integer.MAX_VALUE / PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE, PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE);
+    }
+
+    @Test
+    void filteredLists_pageOutOfRange_shouldRedirectAndKeepFilter() throws Exception {
+        when(articlePublicService.getCategoryBySlug("ky-nang-tranh-tung")).thenReturn(category);
+        when(articlePublicService.getTagBySlug("moot-court")).thenReturn(tag);
+        when(articlePublicService.getArticlePage(any(), any(), any(), anyInt(), anyInt())).thenReturn(articlePageOf(25));
+
+        mockMvc.perform(get("/tin-tuc").param("keyword", "moot").param("page", "99"))
+                .andExpect(redirectedUrl("/tin-tuc?keyword=moot&page=3"));
+        mockMvc.perform(get("/danh-muc/ky-nang-tranh-tung").param("page", "99"))
+                .andExpect(redirectedUrl("/danh-muc/ky-nang-tranh-tung?page=3"));
+        mockMvc.perform(get("/the/moot-court").param("page", "-1"))
+                .andExpect(redirectedUrl("/the/moot-court?page=1"));
+    }
+
+    @Test
+    void articleList_pageBeyondEmptyResult_shouldRenderEmptyStateInsteadOfRedirecting() throws Exception {
+        when(articlePublicService.getArticlePage(isNull(), isNull(), isNull(), anyInt(), anyInt()))
+                .thenReturn(PageResponse.empty(98, 9));
+
+        mockMvc.perform(get("/tin-tuc").param("page", "99"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Không tìm thấy bài viết nào phù hợp.")));
+    }
+
+    private PageResponse<ArticleCardResponse> articlePageOf(int total) {
+        return PageResponse.from(new PageImpl<>(Collections.<ArticleCardResponse>emptyList(),
+                PageRequest.of(98, PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE), total));
     }
 }

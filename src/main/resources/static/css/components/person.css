@@ -42,7 +42,7 @@
     aspect-ratio: 1;
     overflow: hidden;
     border-radius: var(--radius-sm);
-    background: var(--surface);
+    background: var(--color-bg-alt);
 }
 
 .person__photo > img {
@@ -52,7 +52,7 @@
 }
 
 .person__initials {
-    color: var(--navy-900);
+    color: var(--blue-800);
     font-size: var(--text-h3);
     font-weight: var(--weight-semibold);
     line-height: 1;
@@ -72,6 +72,7 @@
 }
 
 .person__name {
+    color: var(--color-heading);
     font-size: 1.25rem;
     line-height: var(--leading-h3);
 }
@@ -119,5 +120,20 @@
 @media (min-width: 64em) {
     .people {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Chỉ có một người: thẻ ngang, không kéo thành một cột hẹp lẻ loi */
+@media (min-width: 48em) {
+    .people:has(> li:only-child) {
+        grid-template-columns: minmax(0, 40rem);
+    }
+
+    .people > li:only-child > .person {
+        grid-template-columns: 14rem minmax(0, 1fr);
+    }
+
+    .people > li:only-child .person__body {
+        align-self: center;
     }
 }

@@ -4,6 +4,7 @@ import com.mootcourtclub.web.dto.admin.AdminActionResponse;
 import com.mootcourtclub.web.dto.admin.AdminPageResponse;
 import com.mootcourtclub.web.dto.admin.MediaFileResponse;
 import com.mootcourtclub.web.service.admin.MediaService;
+import com.mootcourtclub.web.util.PageIndexUtil;
 import com.mootcourtclub.web.util.AdminConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.OptionalInt;
 import java.util.Locale;
 
 @RestController
@@ -38,6 +40,11 @@ public class AdminMediaApiController {
             @RequestParam(defaultValue = "12") int size
     ) {
         Page<MediaFileResponse> mediaPage = mediaService.getMediaPage(page, size);
+        // API trả JSON nên không chuyển hướng: quá trang cuối thì lấy luôn trang cuối (số âm Service đã đưa về 0)
+        OptionalInt validPage = PageIndexUtil.redirectIndex(page, mediaPage.getTotalPages());
+        if (page > 0 && validPage.isPresent()) {
+            mediaPage = mediaService.getMediaPage(validPage.getAsInt(), size);
+        }
         return ResponseEntity.ok(AdminPageResponse.from(mediaPage));
     }
 

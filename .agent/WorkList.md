@@ -299,3 +299,14 @@ Muc tieu: Khoac ao giao dien chuyen nghiep lay cam hung tu CityUHK School of Law
 - [ ] **Task 7.5: [OWNER: FRONTEND + LEAD] Toi uu Hieu nang, Kiem thu Responsive & Dong goi Public (`QA-04`, `QA-05`, `EI-03`, `EI-08`)**
   - **[FRONTEND]:** Bo sung `loading="lazy"` cho anh trong luoi tin tuc, thanh tuu va thu vien anh; kiem thu hien thi khong vo bo cuc, khong tran ngang tren 3 kich thuoc: Desktop (>= 1280px), Tablet (768px-1024px), Mobile (360px-430px).
   - **[LEAD]:** Do kiem hieu nang TTFB <= 1.5s va tong thoi gian tai trang < 3s; dong goi file `.jar` / tao `Dockerfile`, cau hinh bien moi truong Production va trien khai public qua HTTPS.
+
+---
+
+## TASK 9: [OWNER: FRONTEND - LEAD GIAO] SRS 1.3 - MENU DONG, HEADER KIEU CITYUHK & MAU THEO LOGO (nhanh `feat/menu-cms`)
+
+- [x] **Task 9.1: Doi bang mau theo logo & dua logo that vao header, footer, favicon (`EI-04`) [DONE]**
+- [x] **Task 9.2: Backend `MenuItem` - schema `menu_items`, entity, repository, service, validation, cache (`FR-04.08`, `BR-03`, `QA-08`) [DONE]**
+- [x] **Task 9.3: Dua cay menu va breadcrumb vao moi trang public (`FR-01.06`) [DONE]**
+- [x] **Task 9.4: Giao dien header, dropdown 3 cap, menu dien thoai dang cay (`EI-01`, `EI-03`) [DONE]**
+- [x] **Task 9.5: Trang quan tri menu `/admin/menus` (`FR-04.08`, `EI-05`) [DONE]**
+- [x] **Task 9.6: Kiem thu tong the (unit, controller, Playwright) [DONE]**

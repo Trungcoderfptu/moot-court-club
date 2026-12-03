@@ -1,19 +1,16 @@
 /*
- * Header public. Dưới 1024px: nút menu mở bảng phủ phần còn lại của màn hình.
- * Từ 1024px: 2 tầng. Tầng trên nền trắng gồm logo và ô tìm kiếm; tầng dưới là dải menu navy
- * kéo hết chiều ngang (6 mục phẳng, mục đầu là biểu tượng ngôi nhà).
- * Cần buttons.css, forms.css và js/main.js.
+ * Header public kiểu 2 tầng (EI-01) với menu động nhiều cấp (FR-01.06).
+ * Tầng trên nền trắng: logo và tên CLB bên trái, kính lúp mở ô tìm kiếm bên phải.
+ * Tầng dưới: dải menu gradient sky chữ ink; mục có nhánh mở dropdown nền trắng, cấp 3 mở sang bên.
+ * Dưới 1024px: nút menu mở ngăn kéo dạng cây, mỗi nhánh đóng/mở riêng.
+ * Cần buttons.css, forms.css và js/main.js (initNavToggle, initSiteMenu, initHeaderSearch).
+ * .brand và .site-header__toggle cũng dùng ở khu quản trị.
  *
  *   <header class="site-header">
  *     <div class="site-header__bar">
- *       <div class="container site-header__inner">
- *         <div class="site-header__brand">...</div>
- *         <button class="site-header__toggle">...</button>
- *         <div class="site-header__panel"> <nav class="site-nav"> + <form class="site-header__search"> </div>
- *       </div>
- *     </div>
- *     <div class="container flash">...</div>
- *   </header>
+ *       <div class="container site-header__top"> .brand, details.header-search, button.site-header__toggle
+ *       <div class="site-header__panel"> <nav class="site-nav"> <ul class="container site-menu">
+ *            li.site-menu__item > .site-menu__row (a/button) + ul.site-menu__sub
  */
 
 /* ---------- Nhận diện (dùng chung với footer) ---------- */
@@ -29,14 +26,35 @@
 
 .brand > img {
     flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 3rem;
+    height: 3rem;
 }
 
 .brand__name {
     font-size: var(--text-lead);
     font-weight: var(--weight-semibold);
     line-height: var(--leading-h2);
+}
+
+.brand__text {
+    display: grid;
+    min-width: 0;
+}
+
+/* Tên trường dưới tên CLB (EI-01); điện thoại không đủ chỗ cạnh nút tìm kiếm và menu nên chỉ hiện từ tablet */
+.brand__school {
+    display: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-meta);
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 48em) {
+    .brand__school {
+        display: block;
+    }
 }
 
 @media (hover: hover) {
@@ -59,7 +77,7 @@
     background: var(--color-bg);
 }
 
-/* Đường kẻ đôi ở đáy header */
+/* Đường kẻ đôi ở đáy header trên màn hẹp */
 .site-header__bar::after {
     content: "";
     display: block;
@@ -68,15 +86,20 @@
     border-bottom: var(--rule-secondary-width) solid var(--color-rule-secondary);
 }
 
-.site-header__inner {
+.site-header__top {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-2);
     min-height: var(--header-height);
 }
 
-/* ---------- Nút menu ---------- */
+.site-header__top > .brand {
+    min-width: 0;
+    margin-right: auto;
+}
+
+/* ---------- Nút menu (dùng chung với khu quản trị) ---------- */
 
 .site-header__toggle {
     display: inline-flex;
@@ -138,71 +161,142 @@
     transform: rotate(-45deg);
 }
 
-/* ---------- Bảng menu trên điện thoại và tablet ---------- */
+/* ---------- Tìm kiếm: kính lúp mở ô tìm kiếm (chạy cả khi tắt JavaScript) ---------- */
 
-.site-header__panel {
+.header-search__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-height);
+    height: var(--control-height);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--color-heading);
+    list-style: none;
+    cursor: pointer;
+}
+
+.header-search__toggle::-webkit-details-marker {
+    display: none;
+}
+
+.header-search[open] > .header-search__toggle {
+    border-color: var(--color-border-control);
+    background: var(--color-action-soft);
+}
+
+.header-search__icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
+}
+
+.header-search__form {
     position: absolute;
     top: 100%;
     right: 0;
     left: 0;
-    display: none;
-    flex-direction: column;
-    gap: var(--space-4);
-    height: calc(100vh - var(--header-height) - var(--rule-height));
-    height: calc(100dvh - var(--header-height) - var(--rule-height));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: var(--space-4) var(--gutter) var(--space-6);
-    background: var(--color-bg);
-}
-
-.site-header.is-open .site-header__panel {
-    display: flex;
-}
-
-/* Khóa cuộn trang nền khi menu mở */
-html:has(.site-header.is-open) {
-    overflow: hidden;
-}
-
-.site-header__panel > * {
-    flex: none;
+    z-index: 30;
+    flex-wrap: nowrap;
     margin: 0;
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-overlay);
 }
 
-.site-nav ul {
+.header-search__form > .field__control {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+@media (min-width: 48em) {
+    .header-search__form {
+        left: auto;
+        width: 28rem;
+    }
+}
+
+/* ---------- Cây menu: phần chung ---------- */
+
+/* .site-menu cũng là .container nên chỉ bỏ lề dọc, giữ margin-inline: auto */
+.site-menu {
+    margin-block: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-menu__sub {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.site-nav li {
+.site-menu__item,
+.site-menu__sub li {
     max-width: none;
 }
 
-.site-nav a {
+.site-menu__row {
     display: flex;
+    align-items: stretch;
+}
+
+.site-menu__link {
+    display: flex;
+    flex: 1;
     align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
     min-height: var(--nav-row-height);
     padding: var(--space-2) var(--space-3);
-    border-bottom: var(--border-width) solid var(--color-border);
-    border-left: var(--space-1) solid transparent;
+    border: 0;
+    background: transparent;
     color: var(--color-heading);
-    font-size: 1rem;
+    font: inherit;
     font-weight: var(--weight-medium);
     line-height: var(--leading-meta);
+    text-align: left;
     text-decoration: none;
+    overflow-wrap: anywhere;
+    cursor: pointer;
 }
 
-.site-nav a:active {
-    background: var(--color-action-soft);
+.site-menu__toggle--icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--nav-row-height);
+    min-height: var(--target-min);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
 }
 
-/* Mục Trang chủ: biểu tượng cạnh chữ trong menu dọc (trên desktop chỉ còn biểu tượng) */
-.site-nav__home {
-    gap: var(--space-2);
+.site-menu__chevron {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    transition: transform var(--duration) var(--ease);
 }
 
+.site-menu__toggle--group .site-menu__chevron {
+    margin-left: auto;
+}
+
+/* Biểu tượng ngôi nhà: cạnh chữ trong menu dọc, trên desktop chỉ còn biểu tượng */
 .site-nav__icon {
     flex: none;
     width: 1.5rem;
@@ -214,61 +308,93 @@ html:has(.site-header.is-open) {
     stroke-width: 2;
 }
 
-/* "page": đúng trang; "true": đang ở trang con của mục này */
-.site-nav a[aria-current] {
-    border-left-color: var(--color-action);
-    color: var(--color-action);
+/* ---------- Điện thoại và tablet: ngăn kéo dạng cây ---------- */
+
+.site-header__panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 20;
+    display: none;
+    height: calc(100vh - var(--header-height) - var(--rule-height));
+    height: calc(100dvh - var(--header-height) - var(--rule-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: var(--space-2) var(--space-6);
+    background: var(--color-bg);
+}
+
+.site-header.is-open .site-header__panel {
+    display: block;
+}
+
+/* Khóa cuộn trang nền khi menu mở */
+html:has(.site-header.is-open) {
+    overflow: hidden;
+}
+
+.site-menu__row {
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.site-menu__row > .site-menu__link {
+    border-left: var(--space-1) solid transparent;
+}
+
+.site-menu__row > .site-menu__toggle--icon {
+    border-left: var(--border-width) solid var(--color-border);
+}
+
+.site-menu__link[aria-current],
+.site-menu__link.is-trail {
+    border-left-color: var(--color-selected-border);
+    color: var(--color-link);
     font-weight: var(--weight-semibold);
 }
 
-@media (hover: hover) {
-    .site-nav a:hover {
-        color: var(--color-action);
-        text-decoration: underline;
-    }
+.site-menu__sub {
+    display: none;
+    padding-left: var(--space-5);
 }
 
-/* Không có JavaScript: menu hiện sẵn dạng danh sách */
-@media (scripting: none) {
-    .site-header__inner {
-        flex-wrap: wrap;
-    }
+.site-menu__item.is-open > .site-menu__sub {
+    display: block;
+}
 
-    .site-header__toggle {
+.site-menu__item.is-open > .site-menu__row .site-menu__chevron {
+    transform: rotate(180deg);
+}
+
+/* Không có JavaScript: cả cây hiện sẵn, không cần nút đóng mở */
+@media (scripting: none) {
+    .site-header__toggle,
+    .site-menu__toggle--icon,
+    .site-menu__toggle--group .site-menu__chevron {
         display: none;
     }
 
     .site-header__panel {
         position: static;
-        display: flex;
-        width: 100%;
+        display: block;
         height: auto;
-        padding-inline: 0;
+    }
+
+    .site-menu__sub {
+        display: block;
     }
 }
 
-/* ---------- Desktop (từ 1024px): header 2 tầng ----------
- * Tầng trên nền trắng: logo trái, ô tìm kiếm phải.
- * Tầng dưới: dải menu navy kéo hết chiều ngang, chữ trắng.
- * Bảng menu (.site-header__panel) chuyển thành display: contents để logo, ô tìm kiếm và menu
- * cùng là phần tử của lưới .site-header__inner. */
+/* ---------- Desktop (từ 1024px): dải menu ngang và dropdown ---------- */
 
 @media (min-width: 64em) {
-    /* Dải navy đã đóng vai đường kẻ đáy header */
     .site-header__bar::after {
         display: none;
     }
 
-    .site-header__inner {
-        display: grid;
-        grid-template-areas:
-            "brand search"
-            "nav nav";
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-rows: minmax(var(--header-height), auto) auto;
-        align-items: center;
-        gap: 0 var(--space-5);
-        min-height: 0;
+    .site-header__top {
+        min-height: var(--header-height);
+        padding-block: var(--space-2);
     }
 
     .site-header__toggle {
@@ -277,66 +403,72 @@ html:has(.site-header.is-open) {
 
     .site-header__panel,
     .site-header.is-open .site-header__panel {
-        display: contents;
+        position: static;
+        display: block;
+        height: auto;
+        overflow: visible;
+        padding: 0;
     }
 
-    .site-header__brand {
-        grid-area: brand;
-        justify-self: start;
-    }
-
-    .site-header__panel > .site-header__search {
-        grid-area: search;
-        flex-wrap: nowrap;
-        min-width: 0;
-    }
-
-    .site-header__search > .field__control {
-        flex: 0 1 18rem;
-        min-width: 0;
-    }
-
-    /* Dải navy: box-shadow + clip-path kéo nền ra hết chiều ngang mà không dùng 100vw (tránh thanh cuộn ngang) */
     .site-nav {
-        grid-area: nav;
-        background: var(--navy-900);
-        box-shadow: 0 0 0 100vmax var(--navy-900);
-        clip-path: inset(0 -100vmax);
+        background: var(--gradient-brand);
     }
 
-    /* Lùi trái đúng bằng phần đệm của mục đầu để biểu tượng thẳng mép trái với logo */
-    .site-nav ul {
+    .site-menu {
         display: flex;
-        margin-inline-start: calc(-1 * var(--space-4));
+        flex-wrap: wrap;
+        align-items: stretch;
     }
 
-    .site-nav a {
+    .site-menu > .site-menu__item {
         position: relative;
-        min-height: var(--nav-row-height);
-        padding: var(--space-2) var(--space-4);
+    }
+
+    /* Hàng cấp 1: chữ ink trên dải sky */
+    .site-menu > .site-menu__item > .site-menu__row {
+        height: 100%;
         border: 0;
-        background: transparent;
-        color: var(--white);
+    }
+
+    .site-menu > .site-menu__item > .site-menu__row > .site-menu__link {
+        border: 0;
+        color: var(--color-text);
         white-space: nowrap;
     }
 
-    .site-nav a:active,
-    .site-nav a[aria-current] {
-        background: var(--navy-950);
-        color: var(--white);
+    .site-menu > .site-menu__item > .site-menu__row > .site-menu__link:not(.site-menu__toggle--group):not(:only-child) {
+        padding-right: 0;
+    }
+
+    .site-menu > .site-menu__item > .site-menu__row > .site-menu__toggle--icon {
+        width: var(--target-min);
+        border: 0;
+        color: var(--color-text);
+    }
+
+    .site-menu > .site-menu__item.is-open > .site-menu__row {
+        background: var(--sky-300);
     }
 
     @media (hover: hover) {
-        .site-nav a:hover {
-            background: var(--navy-950);
-            color: var(--white);
+        .site-menu > .site-menu__item:hover > .site-menu__row {
+            background: var(--sky-300);
+        }
+
+        .site-menu > .site-menu__item > .site-menu__row > .site-menu__link:hover {
+            color: var(--color-text);
             text-decoration: none;
         }
     }
 
-    /* Focus nằm trong mục (offset âm) để dải không cắt mất; trắng để thấy rõ trên nền navy */
-    .site-nav a:focus-visible {
-        outline: var(--focus-width) solid var(--white);
+    /* Mục đang chọn đặt sau trạng thái rê chuột để luôn giữ nền trắng; chữ đậm 600 lấy từ quy tắc chung */
+    .site-menu > .site-menu__item > .site-menu__row:has([aria-current], .is-trail) {
+        background: var(--color-bg);
+    }
+
+    /* Focus trên dải sky: viền ink nằm trong mục */
+    .site-menu > .site-menu__item > .site-menu__row > :focus-visible {
+        outline: var(--focus-width) solid var(--color-focus);
         outline-offset: calc(-1 * var(--focus-width));
     }
 
@@ -351,5 +483,124 @@ html:has(.site-header.is-open) {
         border: 0;
         clip-path: inset(50%);
         white-space: nowrap;
+    }
+
+    .site-menu__item--home .site-menu__link {
+        position: relative;
+        padding-inline: var(--space-4);
+    }
+
+    .site-menu__item--home {
+        margin-left: calc(-1 * var(--space-4));
+    }
+
+    /* ---------- Dropdown nền trắng, bo góc, bóng đổ, kẻ phân cách ---------- */
+
+    .site-menu__sub {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        z-index: 25;
+        width: max-content;
+        min-width: 15rem;
+        max-width: 20rem;
+        padding: var(--space-1) 0;
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background: var(--color-bg);
+        box-shadow: var(--shadow-overlay);
+    }
+
+    .site-menu__sub > li {
+        position: relative;
+    }
+
+    .site-menu__sub > li + li {
+        border-top: var(--border-width) solid var(--color-border);
+    }
+
+    .site-menu__sub .site-menu__row {
+        border: 0;
+    }
+
+    .site-menu__sub .site-menu__link {
+        min-height: var(--target-min);
+        padding: var(--space-2) var(--space-4);
+        border: 0;
+        color: var(--color-heading);
+        font-weight: var(--weight-regular);
+        white-space: normal;
+    }
+
+    .site-menu__sub .site-menu__toggle--icon {
+        width: var(--target-min);
+        border: 0;
+        color: var(--color-heading);
+    }
+
+    .site-menu__sub .site-menu__link[aria-current],
+    .site-menu__sub .site-menu__link.is-trail {
+        color: var(--color-link);
+        font-weight: var(--weight-semibold);
+    }
+
+    .site-menu__sub .site-menu__row:has([aria-current], .is-trail),
+    .site-menu__sub .site-menu__item.is-open > .site-menu__row {
+        background: var(--color-action-soft);
+    }
+
+    @media (hover: hover) {
+        .site-menu__sub .site-menu__row:hover {
+            background: var(--color-action-soft);
+        }
+
+        .site-menu__sub .site-menu__link:hover {
+            color: var(--color-link-hover);
+            text-decoration: none;
+        }
+    }
+
+    /* Mũi tên: ⌄ ở cấp 1, › ở cấp 2 */
+    .site-menu__sub .site-menu__chevron,
+    .site-menu__sub .site-menu__item.is-open > .site-menu__row .site-menu__chevron {
+        transform: rotate(-90deg);
+    }
+
+    /* Cấp 3 mở sang phải; JS thêm .is-flipped khi sát mép phải thì mở sang trái */
+    .site-menu__sub .site-menu__sub {
+        top: calc(-1 * var(--space-1) - var(--border-width));
+        left: 100%;
+    }
+
+    .site-menu > .site-menu__item.is-flipped > .site-menu__sub {
+        right: 0;
+        left: auto;
+    }
+
+    .site-menu__sub .site-menu__item.is-flipped > .site-menu__sub {
+        right: 100%;
+        left: auto;
+    }
+
+    /* Không có JavaScript: mở nhánh bằng rê chuột hoặc focus bàn phím */
+    @media (scripting: none) {
+        .site-menu__sub {
+            display: none;
+        }
+
+        .site-menu__item:hover > .site-menu__sub,
+        .site-menu__item:focus-within > .site-menu__sub {
+            display: block;
+        }
+
+        .site-menu > .site-menu__item:nth-last-child(-n+2) > .site-menu__sub {
+            right: 0;
+            left: auto;
+        }
+
+        .site-menu > .site-menu__item:nth-last-child(-n+2) .site-menu__sub .site-menu__sub {
+            right: 100%;
+            left: auto;
+        }
     }
 }

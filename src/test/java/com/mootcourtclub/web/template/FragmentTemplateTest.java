@@ -1,5 +1,7 @@
 package com.mootcourtclub.web.template;
 
+import com.mootcourtclub.web.dto.portal.MenuNodeResponse;
+import com.mootcourtclub.web.dto.portal.MenuViewResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -13,6 +15,7 @@ import org.thymeleaf.templateresolver.StringTemplateResolver;
 import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -133,18 +136,33 @@ class FragmentTemplateTest {
         String headerHtml = templateEngine.process("fragments/header", Set.of("siteHeader"), newWebContext());
         String footerHtml = templateEngine.process("fragments/footer", Set.of("siteFooter"), newWebContext());
 
-        assertTrue(headerHtml.contains("Ban chủ nhiệm"));
+        // Chưa có menu: vẫn còn mục Trang chủ và ô tìm kiếm
+        assertTrue(headerHtml.contains("Trang chủ"));
         assertTrue(headerHtml.contains("role=\"search\""));
         assertFalse(headerHtml.contains("aria-current=\"page\""));
         assertTrue(footerHtml.contains("Moot Court Club"));
 
         WebContext activeHeaderCtx = newWebContext();
-        activeHeaderCtx.setVariable("activeMenu", "members");
+        activeHeaderCtx.setVariable("menu", sampleMenu());
         activeHeaderCtx.setVariable("SUCCESS_MESSAGE", "Thao tác thành công");
         activeHeaderCtx.setVariable("hideHeaderFlash", Boolean.TRUE);
         String activeHeaderHtml = templateEngine.process("fragments/header", Set.of("siteHeader"), activeHeaderCtx);
         assertTrue(activeHeaderHtml.contains("aria-current=\"page\""));
+        assertTrue(activeHeaderHtml.contains("Ban chủ nhiệm"));
+        assertTrue(activeHeaderHtml.contains("aria-controls=\"menu-1\""));
+        // QA-08: tên mục menu được thoát HTML, link mở tab mới kèm rel an toàn
+        assertFalse(activeHeaderHtml.contains("<img src=x"));
+        assertTrue(activeHeaderHtml.contains("&lt;img src=x"));
+        assertTrue(activeHeaderHtml.contains("rel=\"noopener noreferrer\""));
         assertFalse(activeHeaderHtml.contains("Thao tác thành công"));
+    }
+
+    private MenuViewResponse sampleMenu() {
+        MenuNodeResponse child = MenuNodeResponse.builder().id(2).title("Ban chủ nhiệm").url("/ban-chu-nhiem").level(2).build();
+        MenuNodeResponse group = MenuNodeResponse.builder().id(1).title("Giới thiệu").level(1).children(List.of(child)).build();
+        MenuNodeResponse evil = MenuNodeResponse.builder().id(3).title("<img src=x onerror=alert(1)>")
+                .url("https://example.com").openInNewTab(true).level(1).build();
+        return MenuViewResponse.builder().items(List.of(group, evil)).currentId(2).trailIds(Set.of(1)).build();
     }
 
     @Test

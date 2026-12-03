@@ -232,3 +232,37 @@
 .data-table-wrap + .pagination {
     margin-top: var(--space-5);
 }
+
+/* ---------- Cây menu: cột riêng khi đủ rộng; cấp 2, 3 thụt vào và có vạch dẫn ---------- */
+
+@container (min-width: 56.01rem) {
+    .menu-table.data-table--actions-below tr {
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) 8.5rem 9rem;
+    }
+
+    .menu-table.data-table--actions-below td.data-table__actions {
+        grid-column: 1 / -1;
+    }
+}
+
+.menu-table__title--level-2,
+.menu-table__title--level-3 {
+    border-left: 2px solid var(--color-border-control);
+    padding-left: var(--space-3);
+}
+
+.menu-table__title--level-2 {
+    margin-left: var(--space-4);
+}
+
+.menu-table__title--level-3 {
+    margin-left: var(--space-7);
+}
+
+.menu-delete__options {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    border: 0;
+}
