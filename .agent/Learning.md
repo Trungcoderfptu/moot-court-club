@@ -918,3 +918,37 @@ Khi deploy
   - Lớp nền chuyển sắc đổi sang màu sáng hơn thì phải đo lại trên ảnh trắng ở nhiều bề rộng: mốc 1024px và 360px từng tụt dưới 4,5:1.
   - Công cụ đo chỉ đọc `background-color` sẽ bỏ qua gradient → đo theo từng điểm màu của gradient.
 - **Kiểm tra:** **262/262** test pass. Playwright (Chromium) trên ứng dụng thật: trang chủ, Giới thiệu, chi tiết bài, đăng nhập, danh sách bài viết ở 375 và 1280 (ảnh trong `_refs/mau-moi/`), thêm 14 trang đo cặp màu, các trạng thái rê chuột, dropdown, menu điện thoại, toast, hộp xác nhận, lỗi trường; slider trên ảnh trắng ở 360 đến 1600. Chưa thử điện thoại thật, Firefox, Safari.
+
+### 2026-12-03 — [PORTAL] Nhập nội dung thật từ fanpage và thêm cài đặt Tên trường, Khẩu hiệu
+- **Thay đổi thực hiện:**
+  - Thêm khóa `club_school_name`, `club_slogan` (constants, DTO, 2 service, form quản trị, messages); header hiện tên trường từ 768px, footer hiện khẩu hiệu và dòng bản quyền theo tên trường; thay chữ mẫu ở `footer.html`, `contact.html`.
+  - Neon dev riêng: nhập qua form quản trị 4 danh mục, 8 thẻ, 4 bài, 3 banner, 1 thành viên, cài đặt CLB, menu danh mục mới; xóa toàn bộ dữ liệu mẫu cũ (người dùng chọn). Chỉ dùng SQL `UPDATE` cho `published_at` của 4 bài. Không đổi schema.
+- **Quyết định đã chốt:** thêm 2 ô cài đặt; xóa hẳn dữ liệu mẫu cũ; `DATABASE.sql` chỉ đề xuất, chưa sửa (NOTES N11).
+- **Bài học kỹ thuật:**
+  - Form quản trị không cho chọn ngày đăng → bài nhập lùi ngày phải cập nhật `published_at` riêng.
+  - Ghi thẳng vào CSDL: chốt host dev trong chương trình, chạy trong giao dịch, kiểm mỗi lệnh đúng một dòng, không in thông tin kết nối.
+  - Xóa danh mục cũ phải làm sau khi xóa bài và trỏ menu sang danh mục mới.
+- **Kiểm tra:** **264/264** test pass. Playwright: trang chủ, Giới thiệu, Tin tức, Liên hệ ở 1280 và 375 (ảnh trong `_refs/noi-dung-that/`), thêm Ban chủ nhiệm, Thành tựu, danh mục, thẻ, trang chủ 768 và 1024: 200, không tràn ngang, không còn chữ mẫu; mọi link trên menu trả 200.
+
+### 2026-12-03 — [PORTAL] Hoàn thiện bản demo trên Neon dev
+- **Thay đổi thực hiện:**
+  - Nhiệm kỳ thành viên thành tùy chọn (lưu chuỗi rỗng), trang công khai ẩn dòng nhiệm kỳ khi trống; bộ lọc danh mục công khai chỉ còn danh mục có bài đã xuất bản.
+  - CSS: lưới thẻ chia theo số thẻ (1, 2, 4) và thẻ ngang khi chỉ có một mục hay một thành viên.
+  - Neon dev: tải 6 ảnh minh họa qua API thư viện ảnh, gắn cho 3 banner, 4 bài, 2 cột mốc 2019 và 2026; nhiệm kỳ để trống; tắt 3 mục menu (Sứ mệnh & Tầm nhìn, Các ban chuyên môn, Học thuật).
+- **Quyết định đã chốt:** bản demo không chờ CLB; thiếu thông tin thì ẩn, không bịa. Phải thay ảnh minh họa và bản nháp trước khi chạy thật (NOTES mục 11). Code nhiệm kỳ tùy chọn, ẩn danh mục rỗng và lưới thẻ được người dùng xác nhận là cần cho cả nhóm và đã commit; dữ liệu và file phục vụ demo (`_refs/`) không đưa vào git.
+- **Bài học kỹ thuật:**
+  - Thẻ ngang cho lưới một mục đã làm bài liên quan (lưới flex chia 4) bóp còn 23% bề ngang → thử mọi nơi dùng chung class khi thêm quy tắc theo số lượng.
+  - Ảnh trong thẻ ngang đặt `aspect-ratio` cố định để lại khoảng trắng dưới ảnh → cho ảnh lấp đầy chiều cao thẻ.
+  - Trình tải ảnh chỉ nhận JPG, PNG, WEBP → đổi AVIF sang JPG bằng canvas trước khi tải.
+- **Kiểm tra:** **265/265** test pass. Playwright: 53 lượt trang public (trang chính ở 375, 768, 1280; còn lại 375, 1280): không tràn ngang, ảnh hỏng, ảnh placeholder hay chữ mẫu; ảnh chụp trong `_refs/demo/`.
+
+### 2026-12-03 — [PORTAL] Sửa lỗi phân trang bình luận (Q1)
+- **Nguyên nhân:** hai `th:href` trong `public/article_detail.html` viết `@{...(...)}#comments`; phần neo nằm ngoài `@{}` nên Thymeleaf không đọc được biểu thức. Link chỉ được dựng khi có trang trước hoặc sau, nên chỉ bài hơn 20 bình luận đã duyệt mới lỗi.
+- **Thay đổi thực hiện:** viết lại thành `@{/tin-tuc/{slug}#comments(slug=..., commentPage=...)}`; thêm 3 test trong `PublicArticleControllerTest` (commit `25837fd`).
+- **Bài học kỹ thuật:** neo `#...` của link Thymeleaf phải nằm trong `@{}`, trước danh sách tham số; trang có phân trang phải có test render với dữ liệu từ hai trang trở lên.
+- **Kiểm tra:** test mới đỏ trên template cũ (`Could not parse as expression`), xanh sau khi sửa; **268/268** pass trên thư mục làm việc, **265/265** pass trên riêng commit này. Chưa thử trên ứng dụng thật với hơn 20 bình luận (không ghi thêm dữ liệu vào Neon dev).
+
+### 2026-12-03 — [PORTAL] Số trang bình luận quá lớn chuyển về trang cuối
+- **Thay đổi thực hiện:** `PublicArticleController.articleDetail` chuyển hướng `?commentPage` vượt trang cuối về trang cuối hợp lệ (bài chưa có bình luận thì giữ trang và câu báo trống); chặn trên chỉ số trang để offset không vượt kiểu `int`; thêm 4 test.
+- **Bài học kỹ thuật:** tham số số trang rất lớn làm offset truy vấn tràn `int` và trả 500 → chặn trên trước khi gọi `PageRequest`. Trên ứng dụng thật `/tin-tuc?page=2147483647` vẫn trả 500 (danh sách tin, chưa sửa).
+- **Kiểm tra:** **272/272** test pass; trên ứng dụng thật `?commentPage=99` và `?commentPage=2147483647` của bài chưa có bình luận trả 200.
