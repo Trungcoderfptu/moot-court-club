@@ -27,7 +27,6 @@ public class ExecutiveMemberSaveRequest {
     @Size(max = 100, message = "Chức danh hoặc vai trò tối đa 100 ký tự.")
     private String roleTitle;
 
-    @NotBlank(message = "Vui lòng nhập nhiệm kỳ hoạt động.")
     @Size(max = 50, message = "Nhiệm kỳ hoạt động tối đa 50 ký tự.")
     private String term;
 

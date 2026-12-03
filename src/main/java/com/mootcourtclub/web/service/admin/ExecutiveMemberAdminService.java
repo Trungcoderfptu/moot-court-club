@@ -57,7 +57,9 @@ public class ExecutiveMemberAdminService {
 
         Validator.validateLength(request.getFullName(), 1, MAX_FULL_NAME_LENGTH, CommonConstants.E_INVALID_LENGTH);
         Validator.validateLength(request.getRoleTitle(), 1, MAX_ROLE_TITLE_LENGTH, CommonConstants.E_INVALID_LENGTH);
-        Validator.validateLength(request.getTerm(), 1, MAX_TERM_LENGTH, CommonConstants.E_INVALID_LENGTH);
+        if (request.getTerm() != null && request.getTerm().trim().length() > MAX_TERM_LENGTH) {
+            throw new AppException(CommonConstants.E_INVALID_LENGTH, HttpStatus.BAD_REQUEST, 0, MAX_TERM_LENGTH);
+        }
 
         if (request.getAvatarUrl() != null && !request.getAvatarUrl().trim().isEmpty()) {
             if (request.getAvatarUrl().trim().length() > MAX_URL_LENGTH) {
@@ -75,7 +77,8 @@ public class ExecutiveMemberAdminService {
 
         member.setFullName(request.getFullName().trim());
         member.setRoleTitle(request.getRoleTitle().trim());
-        member.setTerm(request.getTerm().trim());
+        // cột term bắt buộc có giá trị nên chưa biết nhiệm kỳ thì lưu chuỗi rỗng
+        member.setTerm(request.getTerm() == null ? "" : request.getTerm().trim());
         member.setAvatarUrl(normalizeNullableText(request.getAvatarUrl()));
         member.setBio(normalizeNullableText(request.getBio()));
         member.setDisplayOrder(request.getDisplayOrder() != null ? Math.max(0, request.getDisplayOrder()) : 0);
