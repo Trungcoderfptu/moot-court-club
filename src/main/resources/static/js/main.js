@@ -1028,6 +1028,15 @@
             timer: null
         };
         bindToastEvents(pageToast);
+        showResultToast(pageToast);
+    }
+
+    /* Thong bao thanh cong tra ve sau khi chuyen trang (data-autotoast) duoc hien them dang toast */
+    function showResultToast(toast) {
+        var result = document.querySelector("[data-autotoast]");
+        if (result) {
+            showToast(toast, result.textContent.trim());
+        }
     }
 
     function bindToastEvents(toast) {

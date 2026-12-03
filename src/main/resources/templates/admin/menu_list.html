@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin_layout :: layout('Quản lý Menu', ~{::section})}">
+<body>
+<section class="admin-page">
+    <div class="admin-page__header">
+        <h1 class="page-title">Quản lý Menu điều hướng</h1>
+        <div>
+            <a class="btn btn--primary" th:href="@{/admin/menus/create}">Thêm mục menu</a>
+        </div>
+    </div>
+
+    <p><small>Menu tối đa 3 cấp. Biểu tượng Trang chủ luôn đứng đầu dải menu và không nằm trong danh sách này. Mục tắt thì cả nhánh con cũng ẩn.</small></p>
+
+    <section class="admin-panel" aria-label="Cây menu">
+        <h2>Cây menu</h2>
+        <p class="empty-state" th:if="${#lists.isEmpty(menuItems)}">Chưa có mục menu nào.</p>
+
+        <div class="data-table-wrap">
+            <table class="data-table data-table--actions-below menu-table" role="table" th:if="${!#lists.isEmpty(menuItems)}">
+                <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader">Mục menu</th>
+                    <th role="columnheader">Loại và đích</th>
+                    <th role="columnheader">Thứ tự</th>
+                    <th role="columnheader">Trạng thái</th>
+                    <th role="columnheader">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody role="rowgroup">
+                <tr role="row" th:each="item : ${menuItems}">
+                    <td role="cell" class="data-table__main">
+                        <div class="menu-table__title" th:classappend="${'menu-table__title--level-' + item.level}">
+                            <strong th:text="${item.title}">Mục</strong>
+                            <p class="data-table__sub" th:text="${'Cấp ' + item.level + (item.childCount > 0 ? ' · ' + item.childCount + ' mục con, cháu' : '')}">Cấp 1</p>
+                        </div>
+                    </td>
+                    <td role="cell" data-label="Loại và đích">
+                        <div class="cell-stack">
+                            <span th:text="#{${'admin.menu.linktype.' + item.linkType}}">Loại</span>
+                            <code th:if="${item.url != null}" th:text="${item.url}">/duong-dan</code>
+                            <span th:if="${item.openInNewTab}">Mở tab mới</span>
+                            <span class="badge badge--warning" th:if="${item.broken}">Link không còn dùng được</span>
+                        </div>
+                    </td>
+                    <td role="cell" data-label="Thứ tự">
+                        <div class="cell-stack">
+                            <span th:text="${item.displayOrder}">1</span>
+                            <div class="row-actions">
+                                <form th:action="@{/admin/menus/{id}/move(id=${item.id}, direction='up')}" method="post">
+                                    <button class="btn btn--secondary btn--compact" type="submit" th:disabled="${!item.canMoveUp}"
+                                            th:aria-label="${'Đưa lên: ' + item.title}">↑</button>
+                                </form>
+                                <form th:action="@{/admin/menus/{id}/move(id=${item.id}, direction='down')}" method="post">
+                                    <button class="btn btn--secondary btn--compact" type="submit" th:disabled="${!item.canMoveDown}"
+                                            th:aria-label="${'Đưa xuống: ' + item.title}">↓</button>
+                                </form>
+                            </div>
+                        </div>
+                    </td>
+                    <td role="cell" data-label="Trạng thái">
+                        <div class="cell-stack">
+                            <span class="badge"
+                                  th:classappend="${item.active ? 'badge--success' : 'badge--danger'}"
+                                  th:text="${item.active ? 'Đang hiển thị' : 'Đang ẩn'}">Đang hiển thị</span>
+                            <form th:action="@{/admin/menus/{id}/toggle-status(id=${item.id})}" method="post"
+                                  th:attr="data-confirm=${'Bạn có chắc chắn muốn ' + (item.active ? 'ẩn' : 'hiện') + ' mục menu ' + item.title + '?'}">
+                                <button class="btn btn--secondary btn--compact" type="submit" th:text="${item.active ? 'Tắt' : 'Bật'}">Tắt</button>
+                            </form>
+                        </div>
+                    </td>
+                    <td role="cell" class="data-table__actions">
+                        <div class="row-actions">
+                            <a class="btn btn--secondary btn--compact" th:href="@{/admin/menus/{id}/edit(id=${item.id})}">Sửa</a>
+                            <a class="btn btn--secondary btn--compact" th:if="${item.level < 3}"
+                               th:href="@{/admin/menus/create(parentId=${item.id})}">Thêm mục con</a>
+                            <form th:if="${item.childCount == 0}" th:action="@{/admin/menus/{id}/delete(id=${item.id})}" method="post"
+                                  th:attr="data-confirm=${'Bạn có chắc chắn muốn xóa mục menu ' + item.title + '?'}">
+                                <button class="btn btn--danger btn--compact" type="submit" disabled data-needs-confirm>Xóa</button>
+                            </form>
+                            <button th:if="${item.childCount > 0}" class="btn btn--danger btn--compact" type="button" disabled data-needs-confirm
+                                    data-delete-branch
+                                    th:attr="data-action=@{/admin/menus/{id}/delete(id=${item.id})}, data-title=${item.title}, data-count=${item.childCount}">Xóa</button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Xóa mục đang có mục con: bắt buộc chọn cách xử lý nhánh (BR-03) -->
+    <dialog class="modal confirm-dialog" id="menu-delete-dialog" role="alertdialog"
+            aria-labelledby="menu-delete-title" aria-describedby="menu-delete-message">
+        <form method="post" th:action="@{/admin/menus}" data-submit-state>
+            <div class="modal__header">
+                <h2 class="modal__title" id="menu-delete-title">Xóa mục menu có mục con</h2>
+            </div>
+            <div class="modal__body">
+                <p class="confirm-dialog__message" id="menu-delete-message"
+                   data-template="Mục “{title}” đang có {count} mục con, cháu. Chọn cách xử lý trước khi xóa."></p>
+                <fieldset class="menu-delete__options">
+                    <legend class="sr-only">Cách xử lý các mục con</legend>
+                    <label class="check"><input type="radio" name="mode" value="PROMOTE" checked> Đẩy các mục con lên cấp trên</label>
+                    <label class="check"><input type="radio" name="mode" value="BRANCH"> Xóa toàn bộ nhánh con</label>
+                </fieldset>
+            </div>
+            <div class="modal__footer btn-row">
+                <button type="button" class="btn btn--secondary" data-menu-delete-cancel autofocus>Hủy</button>
+                <button type="submit" class="btn btn--danger" data-loading-text="Đang xóa…">Xóa</button>
+            </div>
+        </form>
+    </dialog>
+    <script th:src="@{/js/admin-menu.js}"></script>
+</section>
+</body>
+</html>

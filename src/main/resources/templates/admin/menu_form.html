@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin_layout :: layout(${menuForm.id != null ? 'Chỉnh sửa mục menu' : 'Thêm mục menu'}, ~{::section})}">
+<body>
+<section class="admin-page">
+    <div class="admin-page__header">
+        <h1 class="page-title" th:text="${menuForm.id != null ? 'Chỉnh sửa mục menu' : 'Thêm mục menu'}">Thêm mục menu</h1>
+    </div>
+
+    <form class="form" th:action="@{/admin/menus/save}" th:object="${menuForm}" method="post"
+          th:attr="data-confirm=${menuForm.id != null ? 'Bạn có chắc chắn muốn lưu thay đổi cho mục menu này?' : null}"
+          data-submit-state>
+        <input type="hidden" th:field="*{id}">
+
+        <div class="field">
+            <label class="field__label" for="menu-title">Tên hiển thị <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="field__control" id="menu-title" type="text" th:field="*{title}"
+                   th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('title')}" required maxlength="100">
+            <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+        </div>
+
+        <div class="field">
+            <label class="field__label" for="menu-parent">Mục cha</label>
+            <select class="field__control" id="menu-parent" th:field="*{parentId}"
+                    th:classappend="${#fields.hasErrors('parentId')} ? 'is-invalid'"
+                    th:aria-invalid="${#fields.hasErrors('parentId')}">
+                <option value="">— Không có (mục cấp 1 trên dải menu) —</option>
+                <option th:each="option : ${parentOptions}" th:value="${option.id}"
+                        th:text="${(option.level == 2 ? '— ' : '') + option.label}">Mục cha</option>
+            </select>
+            <span class="field-error" th:if="${#fields.hasErrors('parentId')}" th:errors="*{parentId}"></span>
+        </div>
+
+        <div class="field">
+            <label class="field__label" for="menu-link-type">Loại liên kết <span class="required-mark" aria-hidden="true">*</span></label>
+            <select class="field__control" id="menu-link-type" th:field="*{linkType}" data-link-type
+                    th:classappend="${#fields.hasErrors('linkType')} ? 'is-invalid'"
+                    th:aria-invalid="${#fields.hasErrors('linkType')}" required>
+                <option th:each="type : ${linkTypes}" th:value="${type}" th:text="#{${'admin.menu.linktype.' + type}}">Loại</option>
+            </select>
+            <span class="field-error" th:if="${#fields.hasErrors('linkType')}" th:errors="*{linkType}"></span>
+        </div>
+
+        <div class="field" data-link-field="INTERNAL_PAGE">
+            <label class="field__label" for="menu-internal-page">Trang nội bộ</label>
+            <select class="field__control" id="menu-internal-page" th:field="*{internalPage}"
+                    th:classappend="${#fields.hasErrors('internalPage')} ? 'is-invalid'"
+                    th:aria-invalid="${#fields.hasErrors('internalPage')}">
+                <option value="">— Chọn trang —</option>
+                <option th:each="path : ${internalPages}" th:value="${path}" th:text="#{${'admin.menu.page.' + path}}">Trang</option>
+            </select>
+            <span class="field-error" th:if="${#fields.hasErrors('internalPage')}" th:errors="*{internalPage}"></span>
+        </div>
+
+        <div class="field" data-link-field="CATEGORY">
+            <label class="field__label" for="menu-category">Danh mục tin tức</label>
+            <select class="field__control" id="menu-category" th:field="*{categoryId}"
+                    th:classappend="${#fields.hasErrors('categoryId')} ? 'is-invalid'"
+                    th:aria-invalid="${#fields.hasErrors('categoryId')}">
+                <option value="">— Chọn danh mục —</option>
+                <option th:each="option : ${categoryOptions}" th:value="${option.id}" th:text="${option.label}">Danh mục</option>
+            </select>
+            <span class="field-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></span>
+        </div>
+
+        <div class="field" data-link-field="ARTICLE">
+            <label class="field__label" for="menu-article">Bài viết đã xuất bản</label>
+            <select class="field__control" id="menu-article" th:field="*{articleId}"
+                    th:classappend="${#fields.hasErrors('articleId')} ? 'is-invalid'"
+                    th:aria-invalid="${#fields.hasErrors('articleId')}">
+                <option value="">— Chọn bài viết —</option>
+                <option th:each="option : ${articleOptions}" th:value="${option.id}" th:text="${option.label}">Bài viết</option>
+            </select>
+            <span class="field-error" th:if="${#fields.hasErrors('articleId')}" th:errors="*{articleId}"></span>
+        </div>
+
+        <div class="field" data-link-field="CUSTOM_URL">
+            <label class="field__label" for="menu-custom-url">Đường dẫn tùy chỉnh</label>
+            <input class="field__control" id="menu-custom-url" type="text" th:field="*{customUrl}"
+                   th:classappend="${#fields.hasErrors('customUrl')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('customUrl')}" maxlength="500"
+                   placeholder="/trang-noi-bo, https://... hoặc mailto:...">
+            <span class="field-error" th:if="${#fields.hasErrors('customUrl')}" th:errors="*{customUrl}"></span>
+        </div>
+
+        <div data-link-field="INTERNAL_PAGE CATEGORY ARTICLE CUSTOM_URL">
+            <label class="check" for="menu-new-tab">
+                <input id="menu-new-tab" type="checkbox" th:field="*{openInNewTab}">
+                Mở trong tab mới
+            </label>
+        </div>
+
+        <div class="field">
+            <label class="field__label" for="menu-order">Thứ tự trong cùng cấp</label>
+            <input class="field__control" id="menu-order" type="number" th:field="*{displayOrder}" min="0"
+                   th:classappend="${#fields.hasErrors('displayOrder')} ? 'is-invalid'"
+                   th:aria-invalid="${#fields.hasErrors('displayOrder')}" placeholder="Bỏ trống để xếp cuối">
+            <span class="field-error" th:if="${#fields.hasErrors('displayOrder')}" th:errors="*{displayOrder}"></span>
+        </div>
+
+        <div>
+            <label class="check" for="menu-active">
+                <input id="menu-active" type="checkbox" th:field="*{isActive}">
+                Hiển thị trên trang công khai
+            </label>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn btn--primary" type="submit" th:text="${menuForm.id != null ? 'Cập nhật mục menu' : 'Lưu mục menu'}" data-loading-text="Đang lưu…">Lưu mục menu</button>
+            <a class="btn btn--secondary" th:href="@{/admin/menus}">Hủy bỏ</a>
+        </div>
+    </form>
+    <script th:src="@{/js/admin-menu.js}"></script>
+</section>
+</body>
+</html>

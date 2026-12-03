@@ -12,6 +12,9 @@ public final class CommonConstants {
 
     // Menu dieu huong dong (FR-01.06, BR-03)
     public static final int MENU_MAX_DEPTH = 3;
+    public static final java.util.List<String> MENU_LINK_TYPES = java.util.List.of(
+            "INTERNAL_PAGE", "CATEGORY", "ARTICLE", "CUSTOM_URL", "GROUP_ONLY"
+    );
     // Trang noi bo co san ma muc menu loai INTERNAL_PAGE duoc tro toi
     public static final java.util.List<String> MENU_INTERNAL_PAGES = java.util.List.of(
             "/", "/ve-chung-toi", "/ban-chu-nhiem", "/thanh-tuu", "/tin-tuc", "/lien-he"

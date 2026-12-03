@@ -884,3 +884,14 @@ Khi deploy
   - Mở nhánh bằng rê chuột rồi bấm vào nút thì lần bấm đầu phải giữ mở, không đóng.
   - Công cụ đo tương phản không đọc được nền gradient và nội dung ẩn trong `details`; tính tay hai đầu gradient (đều ≥ 5,6:1 với chữ trắng).
 - **Kiểm tra:** Playwright trên ứng dụng thật (Neon dev) ở 360, 375, 430, 768, 1024, 1280, 1600: không tràn ngang; dropdown 3 cấp bằng rê chuột, bấm, bàn phím; lật sang trái khi sát mép; ô tìm kiếm mở, Esc, gửi; menu điện thoại dạng cây (vùng bấm ≥ 56px), Esc; tắt JavaScript. Breadcrumb đúng ở 9 trang. **253/253** test pass.
+
+### 2026-12-03 — [ADMIN] Task 9.5: Trang quản trị menu `/admin/menus` (FR-04.08, EI-05)
+- **Thay đổi thực hiện:**
+  - `AdminMenuController` (danh sách, thêm, sửa, lưu, bật/tắt, lên/xuống, xóa) theo mẫu PRG, lỗi nghiệp vụ gắn đúng trường; `templates/admin/menu_list.html`, `menu_form.html`; `static/js/admin-menu.js` (hiện ô theo loại liên kết, hộp thoại xóa 2 lựa chọn).
+  - `admin_layout.html`: mục "Menu", toast cho thông báo thành công (`data-autotoast`, `main.js showResultToast`); `data-table.css`: cột và thụt cấp cho cây menu. `CommonConstants.MENU_LINK_TYPES`, nhãn trong `messages_admin.properties`.
+  - `AdminMenuControllerTest` 9 test.
+- **Bài học kỹ thuật:**
+  - `.data-table--actions-below` đặt sẵn lưới 8 cột của trang bài viết; bảng khác dùng lại phải khai báo `grid-template-columns` riêng, nếu không cột đầu bị bóp còn một ký tự.
+  - Kiểm thông báo validation dạng khóa `{admin.menu.*}` trong test để chắc đã phân giải qua `MessageSource`.
+  - Khi thử trên CSDL dùng chung, so cả số thứ tự trước và sau; xóa mục không đánh lại thứ tự nên phải chỉnh lại mục bị đổi số.
+- **Kiểm tra:** **262/262** test pass. Playwright trên ứng dụng thật với dữ liệu `[TEST]` trên Neon dev: tạo nhóm, mục con, mục cấp 3; chặn `javascript:`; mục cha không gồm chính nó và con cháu; trang công khai cập nhật ngay; lên/xuống; tắt qua hộp xác nhận; xóa đẩy con lên và xóa cả nhánh; cây menu trả về đúng 15 mục như trước. Bố cục 375, 768, 1024, 1280 đạt; tắt JavaScript nút Xóa khóa.
