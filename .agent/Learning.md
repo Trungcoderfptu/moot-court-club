@@ -895,3 +895,11 @@ Khi deploy
   - Kiểm thông báo validation dạng khóa `{admin.menu.*}` trong test để chắc đã phân giải qua `MessageSource`.
   - Khi thử trên CSDL dùng chung, so cả số thứ tự trước và sau; xóa mục không đánh lại thứ tự nên phải chỉnh lại mục bị đổi số.
 - **Kiểm tra:** **262/262** test pass. Playwright trên ứng dụng thật với dữ liệu `[TEST]` trên Neon dev: tạo nhóm, mục con, mục cấp 3; chặn `javascript:`; mục cha không gồm chính nó và con cháu; trang công khai cập nhật ngay; lên/xuống; tắt qua hộp xác nhận; xóa đẩy con lên và xóa cả nhánh; cây menu trả về đúng 15 mục như trước. Bố cục 375, 768, 1024, 1280 đạt; tắt JavaScript nút Xóa khóa.
+
+### 2026-12-03 — [UI] Task 9.6: Kiểm thử tổng thể SRS 1.3
+- **Kiểm tra:**
+  - `.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`: **262/262** test pass (231 cũ và 31 mới).
+  - Playwright (Chromium) trên ứng dụng thật nối Neon dev: 11 trang public ở 375, 768, 1280 và 14 trang quản trị ở 375, 1280 (61 lượt đo) đạt, chỉ còn lỗi 404 đúng ý của trang thử.
+  - Tương phản tính tay: dải menu 5,6:1 đến 10,5:1 với chữ trắng; nút và link teal 5,6:1 trên trắng; chữ phụ 7,3:1.
+  - Quét: 0 CSS/JS inline, 0 chuỗi tiếng Việt trong `.js`, không `System.out`; controller mới không import entity hay repository (hai controller cũ còn import enum entity, ghi NOTES M10).
+- **Chưa thử:** điện thoại thật, Firefox, Safari, trình đọc màn hình, chạy `DATABASE.sql` trên CSDL trống, `MootCourtClubApplicationTests` (cần PostgreSQL cục bộ; ứng dụng đã khởi động với `ddl-auto=validate` trên Neon dev).
