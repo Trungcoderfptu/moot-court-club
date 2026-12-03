@@ -10,6 +10,13 @@ public final class CommonConstants {
     private CommonConstants() {
     }
 
+    // Menu dieu huong dong (FR-01.06, BR-03)
+    public static final int MENU_MAX_DEPTH = 3;
+    // Trang noi bo co san ma muc menu loai INTERNAL_PAGE duoc tro toi
+    public static final java.util.List<String> MENU_INTERNAL_PAGES = java.util.List.of(
+            "/", "/ve-chung-toi", "/ban-chu-nhiem", "/thanh-tuu", "/tin-tuc", "/lien-he"
+    );
+
     // 1. Cau hinh & Gioi han dung chung
     public static final String FLASH_SUCCESS_MESSAGE = "SUCCESS_MESSAGE";
     public static final String FLASH_ERROR_MESSAGE = "ERROR_MESSAGE";

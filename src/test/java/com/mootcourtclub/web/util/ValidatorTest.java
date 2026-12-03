@@ -11,6 +11,19 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class ValidatorTest {
 
     @Test
+    void isSafeMenuUrl_shouldAllowOnlyInternalHttpAndMailtoLinks() {
+        for (String ok : new String[]{"/", "/tin-tuc", " /danh-muc/ky-nang ", "http://example.com",
+                "https://example.com/a?b=1#c", "HTTPS://EXAMPLE.COM", "mailto:clb@example.com"}) {
+            assertEquals(true, Validator.isSafeMenuUrl(ok), ok);
+        }
+        for (String bad : new String[]{null, "", "javascript:alert(1)", " JAVASCRIPT:alert(1)", "java\nscript:alert(1)",
+                "vbscript:x", "data:text/html;base64,x", "//evil.example", "/\\evil.example", "\\\\evil",
+                "https://", "mailto:", "tin-tuc", "/a b", "ftp://example.com"}) {
+            assertEquals(false, Validator.isSafeMenuUrl(bad), String.valueOf(bad));
+        }
+    }
+
+    @Test
     void validateImageFile_shouldAcceptValidPngJpegAndWebpMagicBytes() {
         byte[] jpegHeader = new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0x00, 0x10};
         MockMultipartFile jpeg = new MockMultipartFile("file", "photo.jpg", "image/jpeg", jpegHeader);

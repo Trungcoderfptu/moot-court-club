@@ -32,6 +32,9 @@ class CategoryServiceTest {
     @Mock
     private ArticleRepository articleRepository;
 
+    @Mock
+    private org.springframework.context.ApplicationEventPublisher eventPublisher;
+
     @InjectMocks
     private CategoryService categoryService;
 

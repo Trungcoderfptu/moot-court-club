@@ -68,6 +68,9 @@ class ArticleAdminServiceTest {
     @Mock
     private AdminUserRepository adminUserRepository;
 
+    @Mock
+    private org.springframework.context.ApplicationEventPublisher eventPublisher;
+
     @InjectMocks
     private ArticleAdminService articleAdminService;
 

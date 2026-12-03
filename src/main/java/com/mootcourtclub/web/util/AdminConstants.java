@@ -37,6 +37,9 @@ public final class AdminConstants {
     public static final String S_COMMENT_APPROVED = "S119";
     public static final String S_COMMENT_HIDDEN = "S120";
     public static final String S_COMMENT_DELETED = "S121";
+    public static final String S_MENU_SAVED = "S122";
+    public static final String S_MENU_DELETED = "S123";
+    public static final String S_MENU_REORDERED = "S124";
 
     // Ma loi CMS (E101 - E199)
     public static final String E_INVALID_CREDENTIALS = "E101";
@@ -58,4 +61,12 @@ public final class AdminConstants {
     public static final String E_ACHIEVEMENT_NOT_FOUND = "E117";
     public static final String E_COMMENT_NOT_FOUND = "E118";
     public static final String E_PASSWORD_WEAK = "E119";
+    public static final String E_MENU_NOT_FOUND = "E120";
+    public static final String E_MENU_PARENT_INVALID = "E121"; // BR-03
+    public static final String E_MENU_DEPTH_EXCEEDED = "E122"; // BR-03
+    public static final String E_MENU_URL_INVALID = "E123";
+    public static final String E_MENU_TARGET_REQUIRED = "E124";
+    public static final String E_MENU_TARGET_NOT_FOUND = "E125";
+    public static final String E_MENU_DELETE_MODE_REQUIRED = "E126";
+    public static final int MENU_ARTICLE_OPTION_LIMIT = 200;
 }

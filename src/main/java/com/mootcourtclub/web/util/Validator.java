@@ -45,6 +45,35 @@ public final class Validator {
         }
     }
 
+    /**
+     * QA-08: link mục menu chỉ được là đường dẫn nội bộ (/...), http://, https:// hoặc mailto:.
+     * Chặn javascript:, data:, link protocol-relative (//, /\) và ký tự điều khiển hay khoảng trắng
+     * chèn giữa chuỗi mà trình duyệt có thể bỏ qua.
+     */
+    public static boolean isSafeMenuUrl(String url) {
+        if (url == null || url.trim().isEmpty()) {
+            return false;
+        }
+        String trimmed = url.trim();
+        if (trimmed.chars().anyMatch(c -> Character.isISOControl(c) || Character.isWhitespace(c))) {
+            return false;
+        }
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("http://") || lower.startsWith("https://")) {
+            return lower.length() > lower.indexOf("//") + 2;
+        }
+        if (lower.startsWith("mailto:")) {
+            return lower.length() > "mailto:".length();
+        }
+        return trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.contains("\\");
+    }
+
+    public static void validateMenuUrl(String url, String errorCode) {
+        if (!isSafeMenuUrl(url)) {
+            throw new AppException(errorCode, HttpStatus.BAD_REQUEST);
+        }
+    }
+
     public static void validateOptionalEmail(String email, String errorCode) {
         if (email == null || email.trim().isEmpty()) {
             return;

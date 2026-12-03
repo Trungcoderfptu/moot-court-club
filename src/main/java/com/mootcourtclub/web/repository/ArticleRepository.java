@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,6 +49,8 @@ public interface ArticleRepository extends JpaRepository<Article, Integer>, JpaS
 
     @EntityGraph(attributePaths = {"category", "author"})
     List<Article> findTop5ByStatusOrderByViewCountDescPublishedAtDesc(ArticleStatus status);
+
+    List<Article> findByIdInAndStatus(Collection<Integer> ids, ArticleStatus status);
 
     long countByStatus(ArticleStatus status);
 

@@ -16,6 +16,7 @@ import com.mootcourtclub.web.repository.ArticleTagRepository;
 import com.mootcourtclub.web.repository.CategoryRepository;
 import com.mootcourtclub.web.repository.CommentRepository;
 import com.mootcourtclub.web.repository.TagRepository;
+import com.mootcourtclub.web.service.MenuChangedEvent;
 import com.mootcourtclub.web.util.AdminConstants;
 import com.mootcourtclub.web.util.CommonConstants;
 import com.mootcourtclub.web.util.HtmlSanitizerUtil;
@@ -23,6 +24,7 @@ import com.mootcourtclub.web.util.SlugUtil;
 import com.mootcourtclub.web.util.Validator;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -55,6 +57,7 @@ public class ArticleAdminService {
     private final CategoryRepository categoryRepository;
     private final TagRepository tagRepository;
     private final AdminUserRepository adminUserRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public Page<AdminArticleRowResponse> getArticlePage(
@@ -141,6 +144,7 @@ public class ArticleAdminService {
         applyAndValidateArticle(article, request, article.getId());
         Article saved = articleRepository.save(article);
         syncArticleTags(saved, request.getTagIds(), true);
+        eventPublisher.publishEvent(new MenuChangedEvent());
     }
 
     @Transactional
@@ -153,6 +157,7 @@ public class ArticleAdminService {
             article.setPublishedAt(LocalDateTime.now());
         }
         articleRepository.save(article);
+        eventPublisher.publishEvent(new MenuChangedEvent());
     }
 
     @Transactional
@@ -161,6 +166,7 @@ public class ArticleAdminService {
         articleTagRepository.deleteByIdArticleId(article.getId());
         commentRepository.deleteByArticleId(article.getId());
         articleRepository.delete(article);
+        eventPublisher.publishEvent(new MenuChangedEvent());
     }
 
     private void applyAndValidateArticle(Article article, ArticleSaveRequest request, Integer existingId) {
