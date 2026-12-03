@@ -2,21 +2,24 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/admin_layout :: layout('Quản lý thẻ', ~{::section})}">
 <body>
-<section>
-    <h1>Quản lý Thẻ (Tags)</h1>
+<section class="admin-page">
+    <div class="admin-page__header">
+        <h1 class="page-title">Quản lý Thẻ (Tags)</h1>
+    </div>
 
-    <section aria-label="Biểu mẫu thẻ">
+    <section class="admin-panel" aria-label="Biểu mẫu thẻ">
         <h2 th:text="${tagForm.id != null ? 'Chỉnh sửa thẻ' : 'Thêm thẻ mới'}">Thêm thẻ mới</h2>
 
-        <form th:action="@{/admin/tags/save}"
+        <form class="form" th:action="@{/admin/tags/save}"
               th:object="${tagForm}"
               method="post"
-              th:attr="data-confirm=${tagForm.id != null ? 'Bạn có chắc chắn muốn lưu thay đổi cho thẻ này?' : null}">
+              th:attr="data-confirm=${tagForm.id != null ? 'Bạn có chắc chắn muốn lưu thay đổi cho thẻ này?' : null}"
+              data-submit-state>
             <input type="hidden" th:field="*{id}">
 
-            <div>
-                <label for="tag-name">Tên thẻ <span class="required-mark" aria-hidden="true">*</span></label>
-                <input id="tag-name"
+            <div class="field">
+                <label class="field__label" for="tag-name">Tên thẻ <span class="required-mark" aria-hidden="true">*</span></label>
+                <input class="field__control" id="tag-name"
                        type="text"
                        th:field="*{name}"
                        th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
@@ -26,9 +29,9 @@
                 <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
             </div>
 
-            <div>
-                <label for="tag-slug">Đường dẫn (Slug - để trống sẽ tự sinh)</label>
-                <input id="tag-slug"
+            <div class="field">
+                <label class="field__label" for="tag-slug">Đường dẫn (Slug - để trống sẽ tự sinh)</label>
+                <input class="field__control" id="tag-slug"
                        type="text"
                        th:field="*{slug}"
                        th:classappend="${#fields.hasErrors('slug')} ? 'is-invalid'"
@@ -37,42 +40,46 @@
                 <span class="field-error" th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}"></span>
             </div>
 
-            <div>
-                <button type="submit" th:text="${tagForm.id != null ? 'Cập nhật thẻ' : 'Lưu thẻ'}">Lưu thẻ</button>
-                <a th:if="${tagForm.id != null}" th:href="@{/admin/tags}">Hủy sửa</a>
+            <div class="btn-row">
+                <button class="btn btn--primary" type="submit" th:text="${tagForm.id != null ? 'Cập nhật thẻ' : 'Lưu thẻ'}" data-loading-text="Đang lưu…">Lưu thẻ</button>
+                <a class="btn btn--secondary" th:if="${tagForm.id != null}" th:href="@{/admin/tags}">Hủy sửa</a>
             </div>
         </form>
     </section>
 
-    <section aria-label="Danh sách thẻ">
+    <section class="admin-panel" aria-label="Danh sách thẻ">
         <h2>Danh sách thẻ</h2>
-        <p th:if="${#lists.isEmpty(tags)}">Chưa có thẻ nào.</p>
+        <p class="empty-state" th:if="${#lists.isEmpty(tags)}">Chưa có thẻ nào.</p>
 
-        <table th:if="${!#lists.isEmpty(tags)}">
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Tên thẻ</th>
-                <th>Slug</th>
-                <th>Thao tác</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="item : ${tags}">
-                <td th:text="${item.id}"></td>
-                <td th:text="${item.name}"></td>
-                <td><code th:text="${item.slug}"></code></td>
-                <td>
-                    <a th:href="@{/admin/tags(editId=${item.id})}">Sửa</a>
-                    <form th:action="@{/admin/tags/{id}/delete(id=${item.id})}"
-                          method="post"
-                          data-confirm="Bạn có chắc chắn muốn xóa thẻ này? Liên kết thẻ trên các bài viết sẽ bị gỡ bỏ.">
-                        <button type="submit">Xóa</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+        <div class="data-table-wrap">
+            <table class="data-table" role="table" th:if="${!#lists.isEmpty(tags)}">
+                <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader">ID</th>
+                    <th role="columnheader">Tên thẻ</th>
+                    <th role="columnheader">Slug</th>
+                    <th role="columnheader">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody role="rowgroup">
+                <tr role="row" th:each="item : ${tags}">
+                    <td role="cell" data-label="ID" th:text="${item.id}"></td>
+                    <td role="cell" class="data-table__main" th:text="${item.name}"></td>
+                    <td role="cell" data-label="Slug"><code th:text="${item.slug}"></code></td>
+                    <td role="cell" class="data-table__actions">
+                        <div class="row-actions">
+                            <a class="btn btn--secondary btn--compact" th:href="@{/admin/tags(editId=${item.id})}">Sửa</a>
+                            <form th:action="@{/admin/tags/{id}/delete(id=${item.id})}"
+                                  method="post"
+                                  data-confirm="Bạn có chắc chắn muốn xóa thẻ này? Liên kết thẻ trên các bài viết sẽ bị gỡ bỏ.">
+                                <button class="btn btn--danger btn--compact" type="submit" disabled data-needs-confirm>Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </section>
 </section>
 </body>

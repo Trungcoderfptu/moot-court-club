@@ -1,0 +1,251 @@
+/*
+ * Form. Cấu trúc khớp với Thymeleaf hiện có:
+ *   <div class="field">
+ *     <label class="field__label">...</label>
+ *     <input class="field__control">
+ *     <span class="field__error">...</span>   (th:errors, chỉ có khi lỗi)
+ *   </div>
+ */
+
+.form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    max-width: 36rem;
+    margin-bottom: var(--space-4);
+}
+
+.field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+}
+
+.field__label {
+    color: var(--color-heading);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+}
+
+.field__required,
+.field__hint {
+    color: var(--color-text-muted);
+    font-weight: var(--weight-regular);
+}
+
+.field__hint {
+    line-height: var(--leading-meta);
+}
+
+/*
+ * Cỡ chữ ô nhập luôn >= 16px để iOS không tự phóng trang.
+ * Form bình luận không gắn lớp lên ô nhập (test đòi class="is-invalid" nguyên vẹn) nên chọn theo vị trí.
+ */
+.field__control,
+.comment-form .field > :is(input, textarea) {
+    width: 100%;
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--ink);
+    font-size: var(--text-body);
+    line-height: var(--leading-meta);
+}
+
+textarea.field__control,
+.comment-form .field > textarea {
+    min-height: var(--space-10);
+    resize: vertical;
+}
+
+.field__control::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.field__control::file-selector-button {
+    margin-right: var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+}
+
+.field__control:disabled,
+.field__control:read-only:not(select):not([type="file"]) {
+    background: var(--surface);
+    color: var(--muted);
+}
+
+.field__control:disabled {
+    cursor: not-allowed;
+}
+
+/* ---------- Lỗi theo từng trường: biểu tượng + chữ + viền ---------- */
+
+/* .is-invalid và .field-error là tên lớp template hiện có đang dùng (th:classappend và JS) */
+.field__control[aria-invalid="true"],
+.field__control.is-invalid,
+.field:has(> .field__error) > .field__control,
+.field:has(> .field-error:not(.is-hidden)) > .field__control,
+.comment-form .field > [aria-invalid="true"],
+.comment-form .field > .is-invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 1px var(--danger);
+}
+
+/* Viền đỏ ở trên đã đủ rõ: bỏ đường viền ngoài của global.css, vẫn giữ viền focus */
+.is-invalid:not(:focus-visible) {
+    outline: none;
+}
+
+.field__error,
+.field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--danger);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+    overflow-wrap: anywhere;
+}
+
+.field__error::before,
+.field-error::before {
+    content: "!";
+    content: "!" / "";
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-5);
+    height: var(--space-5);
+    border-radius: 50%;
+    background: var(--danger);
+    color: var(--white);
+    font-weight: var(--weight-semibold);
+}
+
+.required-mark {
+    color: var(--danger);
+}
+
+/* Tóm tắt lỗi đầu form */
+.form-error-summary {
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--danger);
+    border-radius: var(--radius-sm);
+    background: var(--danger-bg);
+    color: var(--danger);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+}
+
+/* Template và JS ẩn phần tử lỗi bằng lớp này, phải thắng mọi kiểu display */
+.is-hidden {
+    display: none !important;
+}
+
+/* ---------- Ô đánh dấu ---------- */
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--target-min);
+    line-height: var(--leading-meta);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.check > input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--navy-900);
+}
+
+/* ---------- Ô tìm kiếm và thanh lọc ---------- */
+
+.search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.search-form > .field__control {
+    flex: 1 1 12rem;
+    width: auto;
+    min-width: 0;
+}
+
+.search-form > .btn {
+    flex: 0 0 auto;
+}
+
+/* Nhãn hiện ra (trang tin tức) chiếm một hàng riêng */
+.search-form > label:not(.sr-only) {
+    flex: 1 0 100%;
+}
+
+.filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-alt);
+}
+
+.filter-bar > * {
+    margin-bottom: 0;
+}
+
+/* Nhóm chip lọc có nhãn (danh mục, thẻ) */
+.filter-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+}
+
+.filter-group > * {
+    margin: 0;
+}
+
+.filter-group__label {
+    color: var(--color-heading);
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-meta);
+}
+
+/* Khoảng cách quanh kết quả lọc */
+.filter-bar ~ .result-section,
+.filter-bar ~ .result-summary,
+.filter-bar ~ .result-grid,
+.filter-bar ~ .empty-state {
+    margin-top: var(--space-6);
+}
+
+.result-summary {
+    overflow-wrap: anywhere;
+}
+
+.result-pagination {
+    margin-top: var(--space-6);
+    margin-bottom: 0;
+}
+
+@media (min-width: 48em) {
+    .filter-bar {
+        padding: var(--space-5);
+    }
+}

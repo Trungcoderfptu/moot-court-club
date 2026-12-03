@@ -3,87 +3,158 @@
       th:replace="~{fragments/public_layout :: layout('Trang chủ', ${!#strings.isEmpty(clubInfo?.clubShortIntro) ? clubInfo.clubShortIntro : ''}, null, ~{::section})}">
 <body>
 <section>
-    <header>
+    <header class="sr-only">
         <h1>Trang chủ</h1>
     </header>
 
-    <section aria-label="Banner trang chủ">
-        <h2>Tiêu điểm hoạt động</h2>
-        <p th:if="${#lists.isEmpty(banners)}">Hiện chưa có banner hiển thị.</p>
-        <ul th:unless="${#lists.isEmpty(banners)}">
-            <li th:each="banner : ${banners}">
-                <img th:if="${!#strings.isEmpty(banner.imageUrl)}" th:src="${banner.imageUrl}" th:alt="${banner.title}">
-                <h3 th:text="${banner.title}">Tiêu đề banner</h3>
-                <p th:if="${!#strings.isEmpty(banner.subtitle)}" th:text="${banner.subtitle}">Phụ đề banner</p>
-                <a th:if="${!#strings.isEmpty(banner.targetUrl)}" th:href="${banner.targetUrl}">Xem chi tiết</a>
-            </li>
-        </ul>
+    <section class="hero" aria-label="Banner trang chủ">
+        <h2 class="sr-only">Tiêu điểm hoạt động</h2>
+        <!-- Không có banner đang bật: hero chữ lấy tên và giới thiệu ngắn của CLB -->
+        <div class="container hero__fallback on-dark"
+             th:if="${#lists.isEmpty(banners) and !#strings.isEmpty(clubInfo?.clubName)}">
+            <h3 class="hero__title" th:text="${clubInfo.clubName}">Tên câu lạc bộ</h3>
+            <p class="hero__subtitle"
+               th:if="${!#strings.isEmpty(clubInfo.clubShortIntro)}"
+               th:text="${clubInfo.clubShortIntro}">Đoạn giới thiệu ngắn về câu lạc bộ.</p>
+        </div>
+        <!-- Thiếu cả tên CLB thì giữ câu báo trống -->
+        <div class="container" th:if="${#strings.isEmpty(clubInfo?.clubName)}">
+            <p class="empty-state" th:if="${#lists.isEmpty(banners)}">Hiện chưa có banner hiển thị.</p>
+        </div>
+        <!-- Slider: mỗi banner là một slide (tối đa 5). Nhãn nút và chữ do JS đọc từ data-* -->
+        <div class="hero__slider" th:unless="${#lists.isEmpty(banners)}"
+             data-hero-slider data-interval="6000"
+             role="group" aria-roledescription="carousel" aria-label="Banner nổi bật"
+             data-label-slide="Banner {n} / {total}"
+             data-label-dot="Chuyển đến banner {n}"
+             data-label-pause="Tạm dừng tự chuyển banner"
+             data-label-play="Tiếp tục tự chuyển banner">
+            <ul class="hero__track">
+                <li class="hero__slide" th:each="banner : ${banners}">
+                    <div class="hero__media">
+                        <img th:if="${!#strings.isEmpty(banner.imageUrl)}" th:src="${banner.imageUrl}" th:alt="${banner.title}">
+                    </div>
+                    <div class="container hero__body">
+                        <h3 class="hero__title" th:text="${banner.title}">Tiêu đề banner</h3>
+                        <p class="hero__subtitle" th:if="${!#strings.isEmpty(banner.subtitle)}" th:text="${banner.subtitle}">Phụ đề banner</p>
+                        <a class="btn btn--primary hero__action" th:if="${!#strings.isEmpty(banner.targetUrl)}" th:href="${banner.targetUrl}">Xem chi tiết</a>
+                    </div>
+                </li>
+            </ul>
+            <div class="container hero__bar">
+                <button type="button" class="hero__toggle" aria-label="Tạm dừng tự chuyển banner">
+                    <svg class="hero__icon hero__icon--pause" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"></path></svg>
+                    <svg class="hero__icon hero__icon--play" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"></path></svg>
+                </button>
+                <div class="hero__dots"></div>
+            </div>
+            <button type="button" class="hero__nav hero__nav--prev" aria-label="Banner trước">
+                <svg class="hero__icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg>
+            </button>
+            <button type="button" class="hero__nav hero__nav--next" aria-label="Banner sau">
+                <svg class="hero__icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg>
+            </button>
+        </div>
     </section>
 
-    <section aria-label="Giới thiệu câu lạc bộ">
-        <h2>Giới thiệu Câu lạc bộ</h2>
-        <p th:if="${!#strings.isEmpty(clubInfo?.clubShortIntro)}" th:text="${clubInfo.clubShortIntro}">Đoạn giới thiệu ngắn về câu lạc bộ.</p>
-        <p th:if="${#strings.isEmpty(clubInfo?.clubShortIntro)}">Thông tin giới thiệu câu lạc bộ đang được cập nhật.</p>
-        <a th:href="@{/ve-chung-toi}">Tìm hiểu thêm về chúng tôi</a>
+    <section class="section" aria-label="Giới thiệu câu lạc bộ">
+        <div class="container grid grid--12">
+            <div class="col-4">
+                <h2>Giới thiệu Câu lạc bộ</h2>
+            </div>
+            <div class="col-8">
+                <p class="lead" th:if="${!#strings.isEmpty(clubInfo?.clubShortIntro)}" th:text="${clubInfo.clubShortIntro}">Đoạn giới thiệu ngắn về câu lạc bộ.</p>
+                <p class="empty-state intro-empty" th:if="${#strings.isEmpty(clubInfo?.clubShortIntro)}">Thông tin giới thiệu câu lạc bộ đang được cập nhật.</p>
+                <a class="btn btn--secondary" th:href="@{/ve-chung-toi}">Tìm hiểu thêm về chúng tôi</a>
+            </div>
+        </div>
     </section>
 
-    <section aria-label="Tin tức nổi bật">
-        <h2>Tin tức nổi bật</h2>
-        <p th:if="${#lists.isEmpty(featuredArticles)}">Hiện chưa có tin tức nổi bật.</p>
-        <ul th:unless="${#lists.isEmpty(featuredArticles)}">
-            <li th:each="article : ${featuredArticles}">
-                <article>
-                    <img th:if="${!#strings.isEmpty(article.thumbnailUrl)}"
-                         th:src="${article.thumbnailUrl}"
-                         th:alt="${article.title}">
-                    <p>
-                        <a th:if="${!#strings.isEmpty(article.categorySlug)}"
-                           th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}"
-                           th:text="${article.categoryName}">Danh mục</a>
-                    </p>
-                    <h3>
-                        <a th:href="@{/tin-tuc/{slug}(slug=${article.slug})}"
-                           th:text="${article.title}">Tiêu đề bài viết</a>
-                    </h3>
-                    <p th:if="${!#strings.isEmpty(article.summary)}"
-                       th:text="${article.summary}">Tóm tắt bài viết</p>
-                    <time th:if="${article.publishedAt != null}"
-                          th:datetime="${article.publishedAt}"
-                          th:text="${#temporals.format(article.publishedAt, 'dd/MM/yyyy')}">25/11/2026</time>
-                    <span th:text="${'Lượt xem: ' + article.viewCount}">Lượt xem: 0</span>
-                </article>
-            </li>
-        </ul>
+    <section class="section section--alt" aria-label="Tin tức nổi bật">
+        <div class="container">
+            <div class="section-head">
+                <h2>Tin tức nổi bật</h2>
+            </div>
+            <p class="empty-state" th:if="${#lists.isEmpty(featuredArticles)}">Hiện chưa có tin tức nổi bật.</p>
+            <ul class="grid grid--featured card-list" th:unless="${#lists.isEmpty(featuredArticles)}">
+                <li th:each="article : ${featuredArticles}">
+                    <article class="card">
+                        <div class="card__media">
+                            <img th:if="${!#strings.isEmpty(article.thumbnailUrl)}"
+                                 th:src="${article.thumbnailUrl}"
+                                 th:alt="${article.title}" loading="lazy">
+                        </div>
+                        <div class="card__body">
+                            <p class="card__category">
+                                <a class="badge badge--category"
+                                   th:if="${!#strings.isEmpty(article.categorySlug)}"
+                                   th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}"
+                                   th:text="${article.categoryName}">Danh mục</a>
+                            </p>
+                            <h3 class="card__title">
+                                <a class="card__link"
+                                   th:href="@{/tin-tuc/{slug}(slug=${article.slug})}"
+                                   th:text="${article.title}">Tiêu đề bài viết</a>
+                            </h3>
+                            <p class="card__summary"
+                               th:if="${!#strings.isEmpty(article.summary)}"
+                               th:text="${article.summary}">Tóm tắt bài viết</p>
+                            <p class="card__meta meta">
+                                <time th:if="${article.publishedAt != null}"
+                                      th:datetime="${article.publishedAt}"
+                                      th:text="${#temporals.format(article.publishedAt, 'dd/MM/yyyy')}">25/11/2026</time>
+                                <span th:text="${'Lượt xem: ' + article.viewCount}">Lượt xem: 0</span>
+                            </p>
+                        </div>
+                    </article>
+                </li>
+            </ul>
+        </div>
     </section>
 
-    <section aria-label="Tin tức mới nhất">
-        <h2>Tin tức mới nhất</h2>
-        <p th:if="${#lists.isEmpty(latestArticles)}">Hiện chưa có tin tức mới nhất.</p>
-        <ul th:unless="${#lists.isEmpty(latestArticles)}">
-            <li th:each="article : ${latestArticles}">
-                <article>
-                    <img th:if="${!#strings.isEmpty(article.thumbnailUrl)}"
-                         th:src="${article.thumbnailUrl}"
-                         th:alt="${article.title}">
-                    <p>
-                        <a th:if="${!#strings.isEmpty(article.categorySlug)}"
-                           th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}"
-                           th:text="${article.categoryName}">Danh mục</a>
-                    </p>
-                    <h3>
-                        <a th:href="@{/tin-tuc/{slug}(slug=${article.slug})}"
-                           th:text="${article.title}">Tiêu đề bài viết</a>
-                    </h3>
-                    <p th:if="${!#strings.isEmpty(article.summary)}"
-                       th:text="${article.summary}">Tóm tắt bài viết</p>
-                    <time th:if="${article.publishedAt != null}"
-                          th:datetime="${article.publishedAt}"
-                          th:text="${#temporals.format(article.publishedAt, 'dd/MM/yyyy')}">25/11/2026</time>
-                    <span th:text="${'Lượt xem: ' + article.viewCount}">Lượt xem: 0</span>
-                </article>
-            </li>
-        </ul>
-        <a th:href="@{/tin-tuc}">Xem tất cả tin tức</a>
+    <section class="section" aria-label="Tin tức mới nhất">
+        <div class="container">
+            <div class="section-head">
+                <h2>Tin tức mới nhất</h2>
+            </div>
+            <p class="empty-state" th:if="${#lists.isEmpty(latestArticles)}">Hiện chưa có tin tức mới nhất.</p>
+            <ul class="grid grid--cards card-list" th:unless="${#lists.isEmpty(latestArticles)}">
+                <li th:each="article : ${latestArticles}">
+                    <article class="card">
+                        <div class="card__media">
+                            <img th:if="${!#strings.isEmpty(article.thumbnailUrl)}"
+                                 th:src="${article.thumbnailUrl}"
+                                 th:alt="${article.title}" loading="lazy">
+                        </div>
+                        <div class="card__body">
+                            <p class="card__category">
+                                <a class="badge badge--category"
+                                   th:if="${!#strings.isEmpty(article.categorySlug)}"
+                                   th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}"
+                                   th:text="${article.categoryName}">Danh mục</a>
+                            </p>
+                            <h3 class="card__title">
+                                <a class="card__link"
+                                   th:href="@{/tin-tuc/{slug}(slug=${article.slug})}"
+                                   th:text="${article.title}">Tiêu đề bài viết</a>
+                            </h3>
+                            <p class="card__summary"
+                               th:if="${!#strings.isEmpty(article.summary)}"
+                               th:text="${article.summary}">Tóm tắt bài viết</p>
+                            <p class="card__meta meta">
+                                <time th:if="${article.publishedAt != null}"
+                                      th:datetime="${article.publishedAt}"
+                                      th:text="${#temporals.format(article.publishedAt, 'dd/MM/yyyy')}">25/11/2026</time>
+                                <span th:text="${'Lượt xem: ' + article.viewCount}">Lượt xem: 0</span>
+                            </p>
+                        </div>
+                    </article>
+                </li>
+            </ul>
+            <p class="section-foot">
+                <a class="link-more" th:href="@{/tin-tuc}"><span class="link-more__label">Xem tất cả tin tức</span></a>
+            </p>
+        </div>
     </section>
 </section>
 </body>

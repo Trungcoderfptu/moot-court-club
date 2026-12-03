@@ -1,0 +1,138 @@
+/*
+ * Phân trang. Khớp cấu trúc Thymeleaf hiện có: link trước, "n / tổng", link sau.
+ * Dưới 768px hiện "n / tổng"; từ 768px, nếu có .pagination__pages thì hiện số trang.
+ * Cột được gán cố định nên thiếu link trước/sau (trang đầu, trang cuối) vẫn không lệch.
+ */
+
+.pagination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.pagination > * {
+    grid-row: 1;
+}
+
+.pagination__prev {
+    grid-column: 1;
+    justify-self: start;
+}
+
+.pagination__status,
+.pagination__pages {
+    grid-column: 2;
+}
+
+.pagination__next {
+    grid-column: 3;
+    justify-self: end;
+}
+
+.pagination__status {
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+}
+
+.pagination__pages {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pagination__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-heading);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-meta);
+    text-align: center;
+    text-decoration: none;
+}
+
+.pagination__link:active {
+    background: var(--color-action-soft);
+}
+
+/*
+ * Cấu trúc của trang tin tức và bình luận: câu trạng thái dài và một danh sách link.
+ *   <nav class="pagination pagination--stacked"><p class="pagination__status"></p>
+ *     <ul class="pagination__links"><li><a class="pagination__link">
+ */
+.pagination.pagination--stacked {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.pagination--stacked > * {
+    max-width: 100%;
+    margin: 0;
+}
+
+.pagination--stacked .pagination__status {
+    text-align: center;
+    white-space: normal;
+}
+
+.pagination__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+}
+
+@media (hover: hover) {
+    .pagination__link:hover {
+        border-color: var(--color-action);
+        color: var(--color-action);
+        text-decoration: none;
+    }
+}
+
+.pagination__link[aria-current="page"] {
+    border-color: var(--color-action);
+    background: var(--color-action);
+    color: var(--color-on-action);
+    font-weight: var(--weight-semibold);
+}
+
+.pagination__link[aria-disabled="true"] {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--muted);
+}
+
+@media (min-width: 48em) {
+    .pagination {
+        grid-template-columns: auto auto auto;
+        justify-content: center;
+        gap: var(--space-4);
+    }
+
+    .pagination__pages {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+    }
+
+    .pagination:has(> .pagination__pages) > .pagination__status {
+        display: none;
+    }
+}

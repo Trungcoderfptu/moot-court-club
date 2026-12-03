@@ -1,0 +1,68 @@
+/* Bình luận: danh sách văn bản thuần (giữ xuống dòng) và biểu mẫu gửi. Cần forms.css. */
+
+.comments {
+    max-width: 34rem;
+}
+
+.comment-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.comment {
+    max-width: none;
+    padding-block: var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+.comment__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.comment__head > * {
+    min-width: 0;
+    margin: 0;
+}
+
+.comment__author {
+    color: var(--color-heading);
+    font-weight: var(--weight-semibold);
+    overflow-wrap: anywhere;
+}
+
+/* Nội dung giữ xuống dòng của người viết; template phải in bằng th:text và không để khoảng trắng thừa */
+.comment__content {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.comment-pagination {
+    margin-top: var(--space-4);
+}
+
+.comment-form {
+    margin-bottom: var(--space-6);
+}
+
+.comment-form .form {
+    position: relative;
+}
+
+/* Câu báo và tóm tắt lỗi nằm ngay trên biểu mẫu */
+.comments .form-error-summary {
+    margin-bottom: var(--space-4);
+}
+
+.comments .form-error-summary > p {
+    margin: 0;
+}
+
+.comment-block > h3 {
+    margin-bottom: var(--space-4);
+}

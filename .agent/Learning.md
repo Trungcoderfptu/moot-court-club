@@ -659,9 +659,182 @@ Khi deploy
   - Chạy sạch toàn bộ suite `.\mvnw.cmd -B clean test "-Dtest=!MootCourtClubApplicationTests"`: **39 lớp / 231/231 test case pass 100%** (`BUILD SUCCESS`, `18.269 s`).
 
 
+### 2026-12-01 — [UI] Pha B, Task 7.1 (trừ header): Design system, `main.js`, Layout & Footer public
+- **Thay đổi thực hiện** (nhánh `feat/ui-integration`, tách từ `main` tại `deb92af`):
+  - Chép `variables.css`, `base.css`, 27 component và `logo-mark.svg` từ `ui-prototype/` sang `static/`; giữ nguyên `global.css`.
+  - Thêm `static/css/transition.css` (tạm): lề trái phải cho header cũ và trang chưa có khung; xóa khi xong header, Task 7.2 và 7.3.
+  - Gộp `static/js/main.js`, không chép đè: giữ kiểm tra ảnh, các hàm Quill, `window.MootCourtClient`, chống bấm đúp, `.js-copy-btn`; thêm menu thu gọn (public và admin), modal, toast, trạng thái đang gửi, hộp xác nhận `<dialog>` dự phòng bằng `confirm`; chỉ thay phần thân `bindConfirmAndSubmitGuard`.
+  - `public_layout.html`: font Be Vietnam Pro, biểu tượng tab, 18 component public, link bỏ qua, phần tử `.toast`.
+  - `footer.html`: khối nhận diện và liên hệ lấy từ `clubInfo` (an toàn khi `null`, ẩn mục trống), chỉ Facebook, đổi chữ "Giới thiệu".
+  - Cập nhật `ui-prototype/NOTES-PHA-B.md` theo `preparePhaseB_REPORT.md` và code.
+- **Quyết định đã chốt:** header làm sau theo Lead nên Task 7.1 chưa đánh `[DONE]`; admin và trang lỗi chưa nạp CSS mới (Task 7.4); nối nút sao chép với toast ở Task 7.3.
+- **Chạy ứng dụng trên máy:**
+  - Dự án Neon riêng `moot-court-dev` (Singapore, PostgreSQL 18), đã nạp `DATABASE/DATABASE.sql`; cấu hình ở `application-local.properties` (Git bỏ qua), dùng pooler host kèm `sslmode=require`.
+  - Java trên PATH là 1.8, cần đặt `JAVA_HOME` trước: `$env:JAVA_HOME = "C:\Program Files\Java\jdk-17"; .\mvnw.cmd spring-boot:run`.
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Báo cáo bàn giao ghi đã xử lý nhưng code mới xong một phần (`B4`, `L2`, `L3`, `L6`) → đối chiếu code rồi mới ghi [Xong].
+  - Hộp xác nhận: lần gửi đã đồng ý bỏ qua câu hỏi nhưng vẫn phải đi tiếp tới phần khóa nút; đăng ký hỏi xác nhận trước trạng thái đang gửi.
+  - Khóa nút ngay trong sự kiện `submit` có thể làm mất `name`/`value` của nút gửi → khóa trễ bằng `setTimeout`.
+  - CSS tạm chỉ dùng `--gutter` thì lệch mép footer trên màn rộng → `max(var(--gutter), calc((100% - var(--container-max)) / 2))`.
+  - Dùng `body > main:not(:has(.container))` để CSS tạm tự hết tác dụng khi trang đã có khung.
+  - Muốn xem template thật khi chưa có cơ sở dữ liệu: viết test `@WebMvcTest` tạm, giả lập Service, ghi HTML ra `target/`, xóa test sau khi kiểm.
+  - Ảnh chụp toàn trang của Playwright bị cắt đúng phần thanh cuộn, nhìn như mất lề phải → đo bằng DOM, không kết luận từ ảnh.
+  - Ghi thông tin kết nối: kiểm `git check-ignore` trước khi ghi mật khẩu, không in ra màn hình, xóa file tạm.
+- **Kiểm tra:**
+  - `.\mvnw.cmd -B clean test "-Dtest=!MootCourtClubApplicationTests"`: **231/231** test pass.
+  - Template render với dữ liệu mẫu (10 bản ở 375/768/1280): không tràn ngang, chữ ≥ 16px, tương phản đạt, không lỗi console; `main.js` đạt 27 tình huống. Header cũ và trang chưa làm giao diện còn vùng bấm nhỏ hơn 44px.
+  - Ứng dụng thật với Neon: trang chủ, giới thiệu, tin tức, liên hệ ở 375 và 1280 trả về 200, không lỗi console, log máy chủ không có cảnh báo. Người dùng xác nhận ổn.
+  - Chưa thử: khu vực admin trên ứng dụng thật, điện thoại thật, trình duyệt khác.
 
 
+### 2026-12-01 — [UI] Pha B, Task 7.2: Trang chủ và 4 trang giới thiệu
+- **Thay đổi thực hiện:**
+  - `public/home.html`, `about.html`, `members.html`, `achievements.html`, `contact.html`: thêm khung, class và component; giữ nguyên `th:*` có sẵn.
+  - `achievements.html` đổi vòng lặp phẳng sang `achievementGroups`; `members.html` in `initials` khi thiếu ảnh.
+  - CSS: viết lại `hero.css` cho một danh sách banner (banner đầu hiển thị lớn), `base.css` (token nền tối cho banner đầu), `cards.css`, `contact.css`, `empty-state.css`.
+  - Chép 9 ảnh trung tính sang `static/images/placeholders/` (D3).
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Template in một danh sách banner còn bản tĩnh tách hai khối → chọn banner lớn bằng `:first-child` trong CSS, không sửa `th:each`.
+  - Chỉ có một banner nhỏ thì ở desktop chỉ chiếm 1/4 hàng, nhìn như vỡ → cho nằm ngang cả hàng bằng `:nth-child(2):last-child`.
+  - Card của template có thêm link danh mục ngoài link tiêu đề → link danh mục cần `position: relative; z-index: 1` và vùng bấm 44px để không bị lớp phủ của card che.
+  - Chạy app riêng ở cổng 8081 với `--spring.thymeleaf.cache=false`, trỏ templates và static vào `src/`: sửa giao diện thấy ngay, không đụng bản đang chạy ở 8080. Không chạy `mvnw clean` khi bản kia còn chạy.
+  - Trạng thái trống và dữ liệu dài: test `@WebMvcTest` tạm ghi HTML ra `target/render/`, Playwright dùng `page.route` để mở kèm CSS thật; không phải ghi vào cơ sở dữ liệu.
+  - Render dữ liệu hai trang bình luận lộ lỗi có sẵn ở `article_detail.html` (`NOTES-PHA-B.md` mục Q1, chưa sửa).
+- **Kiểm tra:** Playwright ở 375 và 1280 trên ứng dụng thật (Neon) cho 5 trang, thêm 768 cho trang chủ, và 10 bản trống/dữ liệu dài: không tràn ngang, chữ ≥ 16px, vùng bấm ≥ 44px, tương phản đạt, không lỗi console (không tính header cũ). `.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`: **231/231** pass. Chưa thử điện thoại thật và trình duyệt khác.
 
+### 2026-12-01 — [UI] Pha B, Task 7.3: Tin tức, chi tiết bài viết, bình luận
+- **Thay đổi thực hiện:**
+  - `public/article_list.html`, `article_detail.html`: thanh lọc, chip, lưới thẻ, phân trang, cột đọc, chia sẻ, bình luận, bài liên quan.
+  - Thêm link "Quay lại danh sách tin tức" khi không có kết quả (FR-02.03).
+  - `static/js/main.js`: sao chép thành công thì hiện toast, thất bại thì báo cạnh nút.
+  - `transition.css` chỉ còn lề cho header cũ.
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Test đòi đúng `class="is-invalid"` nên ô nhập bình luận không gắn lớp tĩnh → tạo kiểu bằng `.comment-form .field > input, textarea`.
+  - `global.css` còn viền ngoài cho `.is-invalid`, chồng lên viền của `forms.css` → bỏ viền ngoài khi không focus.
+  - Breadcrumb của template dùng `<ul>` và có mục rỗng khi bài thiếu danh mục → kiểu cho cả `ol`, `ul`, ẩn mục không có phần tử con.
+  - Dấu "·" giữa ngày và lượt xem đứng đầu dòng khi xuống dòng → gắn vào sau ngày.
+  - Chặn request trong Playwright để xem trạng thái "đang gửi": trả `204` thì trang đứng yên; `abort` làm chuyển sang trang lỗi.
+- **Kiểm tra:** Playwright ở 375 và 1280 trên ứng dụng thật cho danh sách, danh mục, thẻ, không có kết quả, hai bài viết, và 5 bản trống/dữ liệu dài: đạt các phép đo (không tính header cũ). Đã thử sao chép (thành công, thất bại, đóng toast), lỗi từng trường từ máy chủ, trạng thái đang gửi, gửi một bình luận `[TEST]` thành công (xóa ở Task 7.4). **231/231** test pass.
 
+### 2026-12-01 — [UI] Pha B, Task 7.4: Khu vực quản trị và trang lỗi
+- **Thay đổi thực hiện:**
+  - `fragments/admin_layout.html`: khung có thanh trên, menu bên, flash, hộp xác nhận, dòng nhắc; nạp design system sau `quill.snow.css`.
+  - 15 template trong `templates/admin/` và `error/403.html`, `404.html`, `500.html`: thêm khung, class, `data-label`, `role`, `data-submit-state`; nút Xóa có `disabled data-needs-confirm`.
+  - `static/js/main.js`: thêm `initAdminCurrentPage` đánh dấu mục menu đang mở.
+  - CSS: `data-table.css`, `forms.css`, `editor.css`, `toolbar.css`, `media-picker.css`, `error-page.css`.
+- **Quyết định đã chốt:** chỉ khóa nút Xóa khi chưa có JavaScript; chữ, cột và màu nhãn giữ như template.
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Bảng 8–9 cột ở 1280 làm nhãn trạng thái và email bị bẻ giữa chữ → nhãn `white-space: nowrap`, bảng bình luận và thành viên đưa nút xuống hàng riêng với bề rộng cột riêng.
+  - Ô có nhiều phần tử trong bảng dạng thẻ bị lưới xếp sang cột nhãn → bọc `.cell-stack`.
+  - Hàng chuyển trang của modal ảnh bị xuống dòng trên điện thoại → thu khe và đệm.
+  - Script `node -e` trong Bash làm mất dấu `\` khiến regex chèn nhầm đầu file `NOTES-PHA-B.md` → viết script ra file rồi chạy, kiểm lại diff trước khi commit.
+  - `page.route` giữ request bằng một lời hứa rồi gọi `evaluate` thì treo → trả `204` hoặc theo dõi bằng `MutationObserver`.
+  - Kiểm mọi `th:*`, `name`, `data-*` còn nguyên bằng script so với bản gốc trong git.
+- **Kiểm tra:**
+  - Playwright ở 375 và 1280 trên ứng dụng thật (Neon) cho mọi trang quản trị, đăng nhập, 403, 404; 500 và trạng thái trống, dữ liệu dài, phân trang bằng test render tạm: đạt các phép đo.
+  - Đã thử: menu điện thoại, hộp xác nhận (Hủy, Esc, bấm nền, Enter, đồng ý), tắt JavaScript, lỗi từng trường (bài viết, danh mục, banner, mật khẩu), tải ảnh (sai loại, quá 5MB, hợp lệ), sao chép đường dẫn, Quill danh sách chấm lưu rồi mở lại, duyệt bình luận, đăng xuất.
+  - Dữ liệu thử có tiền tố `[TEST]` đã xóa hết (bình luận, bài viết, danh mục, thẻ, thành viên, thành tựu, 2 ảnh); không lưu trang Cài đặt, không đổi mật khẩu.
+  - **231/231** test pass. Chưa thử điện thoại thật, trình duyệt khác, trình đọc màn hình.
 
+### 2026-12-01 — [UI] Pha B, Task 7.5 (phần Frontend): Lazy loading và hồi quy responsive
+- **Thay đổi thực hiện:** thêm `loading="lazy"` cho ảnh trong lưới tin, thành tựu, thành viên và ảnh trong bảng quản trị (thư viện ảnh và modal đã có sẵn); banner và ảnh bìa vẫn tải ngay (QA-05).
+- **Kiểm tra:**
+  - Playwright (Chromium) ở 360, 390, 430, 768, 1024, 1280: 11 trang public, 17 trang quản trị, 2 trạng thái đăng nhập, 404, 23 bản render trống/dữ liệu dài; menu, hộp xác nhận, modal ảnh ở 360, 430, 768, 1023. Không tràn ngang, chữ ≥ 16px, vùng bấm ≥ 44px, tương phản đạt (không tính header public chưa làm). Lỗi console chỉ có mã 404 của chính trang 404 và ảnh hỏng cố ý trong dữ liệu thử.
+  - Cuộn trang ở 375 và 1280: ảnh lazy tải đủ.
+  - `.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"`: **231/231** test pass.
+  - Phần của Lead (TTFB, thời gian tải, đóng gói, HTTPS) chưa làm nên Task 7.5 chưa đánh `[DONE]`.
+  - Chưa thử điện thoại thật, Firefox, Safari.
 
+### 2026-12-01 — [UI] Pha B: Hero dự phòng trang chủ (P2) và sửa ghi chú
+- **Thay đổi thực hiện:**
+  - `public/home.html`, `hero.css`: không có banner đang bật thì hiện hero chữ từ `clubInfo` (tên và giới thiệu ngắn); `clubInfo` null hoặc thiếu tên thì giữ câu báo trống. Khối `th:if` cũ giữ nguyên, chỉ bọc thêm điều kiện ở thẻ ngoài.
+  - `footer.css`: đoạn giới thiệu trong footer xuống dòng được với chuỗi dài không khoảng trắng.
+  - `NOTES-PHA-B.md`: bổ sung các chi tiết bị rơi khi viết lại và sửa P2 (Lead đã cho phép làm hero dự phòng).
+- **Bài học kỹ thuật (lỗi tự phát hiện và cách khắc phục):**
+  - Viết lại một dòng ghi chú theo trạng thái mới đã làm rơi quyết định cũ, khiến P2 thành câu hỏi sai gửi Lead → đối chiếu dòng cũ trước khi viết lại; sửa `.md` bằng công cụ Edit rồi kiểm mã không mất, không lặp.
+  - Phần tử lưới có `justify-items: start` không co theo `overflow-wrap: break-word` → dùng `overflow-wrap: anywhere`.
+  - Bộ dữ liệu thử trước đó chưa đưa chuỗi dài vào giới thiệu ngắn nên lỗi footer lọt qua → mỗi trường đều cần thử chuỗi dài không khoảng trắng.
+  - Đổi dữ liệu dùng chung để kiểm tra (tắt banner): ghi trạng thái trước, bật lại trong `finally`, chỉ bấm khi trạng thái khác mong muốn, rồi so lại toàn bộ bảng.
+  - `pom.xml` có `spring-boot-devtools`: bản đang chạy có thể tự khởi động lại khi `target/classes` thay đổi, nên tránh chạy `mvnw` trong lúc đang đo trên ứng dụng thật.
+- **Kiểm tra:** tắt cả 2 banner trên Neon dev, trang chủ hiện hero dự phòng, đạt các phép đo ở 360, 375, 768, 1024, 1280; bật lại, bảng banner giống hệt trước khi thử. Các nhánh `clubInfo` null, tên trống, thiếu giới thiệu, dữ liệu dài kiểm bằng test render tạm (đã xóa). **231/231** test pass.
+
+### 2026-12-02 — [UI] Pha B: Header tạm 6 mục phẳng (Task 7.1 phần header)
+- **Thay đổi thực hiện:**
+  - `fragments/header.html`: thêm `.site-header`, logo, nút menu (`aria-expanded`, `aria-controls="site-menu"`), khung `.site-header__panel`, `.site-nav`, ô tìm kiếm kiểu `.search-form` (nhãn `.sr-only`), kiểu cho khối thông báo; đổi nhãn "Về chúng tôi" thành "Giới thiệu" (EI-01). Mọi `th:*`, `th:action`, `name="keyword"`, `role="search"` giữ nguyên.
+  - `header.css`: ô tìm kiếm ở desktop rộng 14rem (đủ cho chữ gợi ý của template, vẫn co lại sát mốc 1200px).
+  - Xóa `static/css/transition.css` và dòng link trong `public_layout.html`: file chỉ còn quy tắc cho header cũ.
+  - Bản 2 tầng có dải menu navy theo ý khách để sau, chờ Lead (`NOTES-PHA-B.md` H3).
+- **Quyết định đã chốt:** header tạm theo bản tĩnh, 6 mục phẳng, không menu con; `th:aria-current` giữ biểu thức cũ nên các trang con của Tin tức cũng đánh dấu "Tin tức".
+- **Bài học kỹ thuật:**
+  - `main.js` đã có sẵn `initNavToggle` và `placeSearch` từ Task 7.1 nên chỉ cần đúng tên class và `id` ở HTML, không sửa JS.
+  - Chữ gợi ý của template ("Nhập từ khóa bài viết") dài hơn chữ của bản tĩnh nên bị cắt ở ô 11rem → nới ô thay vì đổi chữ.
+  - Phép đo ở các task trước loại header cũ; sau khi làm header phải đo lại để vùng bấm của link và nút header cũng được tính.
+- **Kiểm tra:** Playwright ở 375, 768, 1280 cho 11 trang public (đo cả header), thêm 360, 430, 1024, 1199, 1200. Menu: mở/đóng bằng nút, Esc trả focus về nút, bấm link thì đóng, nền `inert` và không cuộn khi mở, thứ tự Tab (ô tìm kiếm rồi 6 link), kéo qua 1200px tự đóng. Desktop: 6 mục một hàng, không nút menu. `aria-current` đúng cho 9 đường dẫn. Tìm kiếm từ header về `/tin-tuc?keyword=...` và giữ từ khóa. Tắt JavaScript: menu hiện sẵn dạng danh sách. Thông báo trong header (success, error, dài) kiểm bằng test render tạm (đã xóa). `FragmentTemplateTest` đạt. **231/231** test pass.
+
+### 2026-12-02 — [UI] Pha B: Header 2 tầng với dải menu navy (Task 7.1 phần header)
+- **Thay đổi thực hiện:**
+  - `fragments/header.html`: mục Trang chủ thêm biểu tượng ngôi nhà (`<svg aria-hidden="true">`) và nhãn `.site-nav__label`. Mọi `th:*`, `th:aria-current`, `th:action`, `name="keyword"`, `role="search"` giữ nguyên.
+  - `header.css`: từ 1024px, `.site-header__panel` thành `display: contents` để logo, ô tìm kiếm và menu cùng là phần tử của lưới `.site-header__inner`: hàng 1 logo và ô tìm kiếm, hàng 2 là dải menu navy-900 hết chiều ngang. Mục đang chọn nền navy-950 và vạch vàng 3px; hover nền navy-950; focus viền trắng nằm trong mục. Đường kẻ đôi cũ ẩn ở desktop. Dưới 1024px giữ hamburger.
+  - `main.js`: `PUBLIC_DESKTOP_QUERY` đổi sang `64em`; `placeSearch` luôn đặt ô tìm kiếm trước menu để thứ tự Tab khớp thứ tự nhìn thấy.
+  - `variables.css`: sửa chú thích mốc `75em`.
+- **Quyết định đã chốt:** hạ mốc 2 tầng xuống 1024px vì dải menu có trọn chiều ngang; đã đo 6 mục vừa một hàng. Nút tìm kiếm giữ chữ "Tìm". Màu phẳng, không gradient, không menu con.
+- **Bài học kỹ thuật:**
+  - Dải nền hết chiều ngang trong `.container`: dùng `box-shadow: 0 0 0 100vmax` kèm `clip-path: inset(0 -100vmax)`, không dùng `100vw` (gây thanh cuộn ngang khi có thanh cuộn dọc).
+  - Focus mặc định (`navy-700`) chìm trên nền navy → dùng viền trắng với `outline-offset` âm để dải không cắt mất.
+  - Nhãn ẩn của mục chỉ có biểu tượng vẫn phải là chữ thật trong DOM (tên truy cập "Trang chủ"), và vẫn hiện chữ trong menu dọc trên điện thoại.
+  - Khi đo thứ tự Tab, không bấm vào trang trước (tiêu điểm bắt đầu từ chỗ bấm) → tải trang rồi nhấn Tab từ đầu.
+- **Kiểm tra:** Playwright trên ứng dụng thật (cổng 8081) cho 10 trang public ở 375, 768, 1023, 1024, 1280: đạt phép đo. 6 mục một hàng ở 1024, 1100, 1280, không tràn ngang. Thứ tự Tab, focus, hover, `aria-current`, tìm kiếm, menu điện thoại (mở, Esc, trả focus), kéo cỡ qua 1024px khi menu mở, tắt JavaScript đạt. **231/231** test pass. Chưa thử điện thoại thật, Firefox, Safari.
+
+### 2026-12-02 — [UI] Pha B: Bỏ đường kẻ đôi phía trên tiêu đề trang
+- **Thay đổi thực hiện:** xóa quy tắc `.page-title::before` trong `base.css` (đường kẻ đôi navy và vàng đồng trên tiêu đề). Quy tắc này dùng chung nên cũng bỏ ở các trang quản trị và trang lỗi 403, 404, 500. Breadcrumb giữ nguyên. Đường kẻ đôi ở footer và ở header trên điện thoại giữ nguyên.
+- **Kiểm tra:** Playwright ở 375 và 1280 cho 8 trang public và trang 404 trên ứng dụng thật: `::before` của tiêu đề là `none`, breadcrumb còn, các phép đo đạt. **231/231** test pass.
+
+### 2026-12-02 — [UI] Pha B: Bỏ vạch vàng đồng dưới mục menu đang chọn
+- **Thay đổi thực hiện:** xóa quy tắc `.site-nav a[aria-current]::after` trong `header.css`. Mục đang chọn trên dải navy chỉ còn nền navy-950 và chữ đậm (mục mô tả "vạch vàng 3px" ở mục header 2 tầng phía trên là trạng thái trước thay đổi này). `position: relative` của `.site-nav a` giữ lại vì nhãn ẩn của mục Trang chủ cần.
+- **Lưu ý:** navy-950 trên navy-900 chênh nhẹ (khoảng 1,1:1), nên dấu hiệu "trang hiện tại" chủ yếu dựa vào chữ đậm và `aria-current`; nếu khách thấy khó nhận ra thì cân nhắc thêm dấu hiệu khác.
+- **Kiểm tra:** Playwright ở 375, 1024, 1280 cho 6 trang public: đạt các phép đo, mục đang chọn không còn `::after`. **231/231** test pass.
+
+### 2026-12-02 — [UI] Pha B: Hero trang chủ dạng slider (FR-01.01)
+- **Thay đổi thực hiện:**
+  - `public/home.html`: danh sách banner chuyển thành `div.hero__slider` > `ul.hero__track` > `li.hero__slide[th:each]` kèm thanh điều khiển (nút Tạm dừng, chấm tròn, mũi tên trước/sau). Giữ nguyên `th:each`, `th:src`, `th:alt`, `th:text`, `th:href` và các `th:if`; không thêm `th:*`. Nhãn nút và chữ "Banner n / tổng" nằm ở `data-*` và `aria-label`.
+  - `hero.css`: viết lại phần banner (bỏ banner đầu to và hàng banner nhỏ), giữ hero dự phòng. Ảnh phủ cả khối, lớp nền navy chuyển sắc (ngang trên desktop, dọc trên điện thoại), trượt ngang bằng `translateX` theo `data-index`, mũi tên tròn hai bên giữa ảnh từ 1024px, tắt JS thì hiện đủ banner xếp dọc.
+  - `base.css`: token nền tối của banner đầu cũ (`.hero__list > li:first-child`) đổi thành `.hero__slider`.
+  - `main.js`: thêm `initHeroSlider` (tự chuyển 6 giây, Tạm dừng, dừng khi hover hoặc focus, tắt khi giảm chuyển động, vuốt, phím ← →, `inert` ở slide ẩn, `aria-live` đổi `off`/`polite`, khớp cỡ tiêu đề). Mọi chữ đọc từ `data-*`.
+- **Quyết định đã chốt:** tự chuyển 6 giây kèm nút Tạm dừng (WCAG 2.2.2); trượt ngang; lớp nền chuyển sắc (không phải nền phẳng); mũi tên tròn hai bên giữa ảnh trên desktop, thanh đáy trên điện thoại và tablet; tiêu đề tối đa 3 dòng, dài hơn thì giảm cỡ chữ qua 3 bậc rồi mới cắt.
+- **Bài học kỹ thuật:**
+  - Không viết CSS inline kể cả bằng JS: slide hiện tại đặt bằng `data-index` và CSS chọn theo thuộc tính (tối đa 5 slide), không gán `style` từ JS.
+  - `.container` ở dự án này dùng `width: min(100% - 2 * var(--gutter), …)`, không có `padding`; đặt `width: 100%` đè lên làm chữ sát mép trái → chỉnh bề rộng bằng `width: min(100% - 8rem, …)` khi cần chừa chỗ cho mũi tên.
+  - Slide ẩn vẫn phải nằm trong layout (không `display: none`) để đo số dòng tiêu đề; chặn focus và trình đọc màn hình bằng `inert`.
+  - Khối đo tương phản tự động bỏ sót chữ trên ảnh/gradient; tính theo vị trí chữ và độ đậm lớp nền (ảnh trắng xấu nhất) cho tương phản tối thiểu 4,6:1.
+  - Công cụ đo báo "wide" cho các slide ngoài khung nhìn; đó không phải lỗi.
+  - (Bản đầu dùng nút mũi tên tròn trắng; đã thay bằng dải bấm ở mép, xem mục "Mũi tên slider" bên dưới.)
+- **Kiểm tra:** Playwright ở 375, 768, 1024, 1280 (1600 cho vị trí): không tràn ngang; trang thật (2 banner) và test render tạm (1, 5 banner ảnh trắng với tiêu đề 60/120/200 ký tự và chuỗi dài không khoảng trắng, thiếu ảnh/phụ đề/liên kết, 0 banner, không tên CLB). Đã thử: tự chuyển đúng 6 giây, Trước/Sau và vòng lại, chấm tròn, nút Tạm dừng, dừng khi hover, phím ← →, vuốt (giả lập cảm ứng), giảm chuyển động, tắt JavaScript, `inert` và Tab chỉ qua slide hiện tại, đổi cỡ cửa sổ. **231/231** test pass. Chưa thử điện thoại thật, Firefox, Safari, trình đọc màn hình.
+
+### 2026-12-02 — [UI] Pha B: Đổi tên trang about thành "Giới thiệu"
+- **Thay đổi thực hiện:** `public/about.html` đổi tham số tiêu đề của `th:replace` (thẻ `<title>`), breadcrumb và `<h1>` thành "Giới thiệu"; `admin/settings_form.html` đổi mô tả và nhãn "Nội dung trang Giới thiệu"; sửa chú thích trong `prose.css` và các trang mẫu `ui-prototype/about.html`, `index.html`. Route `/ve-chung-toi` và mọi `th:*` khác giữ nguyên.
+- **Quyết định đã chốt:** thống nhất "Giới thiệu" ở mọi nơi trên web (menu, footer, breadcrumb, tiêu đề). Nút ở trang chủ "Tìm hiểu thêm về chúng tôi" giữ vì là câu tự nhiên.
+- **Bài học kỹ thuật:** trước khi đổi chữ hiển thị, tìm cả trong file messages, JavaScript và dữ liệu mẫu; lần này chữ chỉ nằm trong template và chú thích nên không phải báo Lead sửa Java hoặc SQL. `attrs.js` báo `th:replace` đổi vì chuỗi tiêu đề là tham số của nó, đúng chủ ý.
+- **Kiểm tra:** `/ve-chung-toi` trả về `<title>Giới thiệu | Moot Court Club</title>`, breadcrumb và `<h1>` "Giới thiệu", mục menu đúng `aria-current`. Tìm lại "Về chúng tôi" trong `src/main/resources`: không còn. **231/231** test pass.
+
+### 2026-12-02 — [UI] Pha B: Mũi tên slider thành dấu mảnh với dải bấm ở mép
+- **Thay đổi thực hiện:**
+  - `hero.css`: mũi tên chỉ còn dấu ‹ › mảnh (nét 1,5px, trắng mờ 80%), không ô nền. Vùng bấm là nút cao gần hết slide, rộng 44px, đặt sát mép trái và mép phải (chừa 4rem ở đáy cho thanh Tạm dừng và chấm tròn). Lớp tối mỏng ở mép (mờ dần lên và xuống) giữ dấu đủ tương phản trên ảnh sáng.
+  - Hover hoặc focus: dấu rõ hơn (đậm và opaque); focus bàn phím có viền vàng đồng 3px nằm trong dải. Giữ `aria-label` "Banner trước"/"Banner sau".
+  - Nội dung slide có từ 2 slide chừa 48px mỗi bên (`--hero-edge`), nên chữ, nút "Xem chi tiết" và link không nằm dưới dải; bỏ quy tắc chừa chỗ theo khoảng 1024-1320px.
+  - `main.js`: vuốt nghe trên cả khung slider (không chỉ đường trượt) để vuốt được cả khi bắt đầu từ dải bấm; `touch-action: pan-y` đặt ở khung.
+- **Quyết định đã chốt:** cùng một kiểu dải bấm ở mọi cỡ màn hình (bỏ mũi tên ở thanh đáy trên điện thoại và tablet).
+- **Bài học kỹ thuật:**
+  - Dấu mỏng không ô nền trên ảnh sáng dễ mất; thêm lớp tối mỏng ở mép (có mặt nạ mờ hai đầu để không lộ vạch cắt) thay vì tăng độ đậm cả lớp nền.
+  - `touch-action` có hiệu lực cộng dồn từ các phần tử cha, nên đặt ở khung slider là đủ cho cả nút ở mép.
+- **Kiểm tra:** Playwright ở 375, 768, 1024, 1280 (ảnh trắng xấu nhất): dải 44px, không đè chữ, nút hay thanh đáy, không tràn ngang; bấm ở đầu, giữa, cuối dải đều chuyển slide; hover và focus đổi độ rõ; `elementFromPoint` ở nút "Xem chi tiết" trả về chính nút; vuốt bắt đầu từ dải chuyển slide. Chưa đo lại tương phản dấu mũi tên bằng số, chưa thử điện thoại thật. **231/231** test pass.
+
+### 2026-12-02 — [UI] Pha B: Mở rộng dải bấm của mũi tên slider gấp 2,5 lần
+- **Thay đổi thực hiện:** `hero.css`: từ 768px dải bấm rộng 6,875rem (110px, gấp 2,5 lần 44px), nội dung slide chừa 7,125rem mỗi bên (`--hero-strip`, `--hero-edge`). Trên điện thoại giữ 44px vì nếu chừa 110px mỗi bên thì khối chữ chỉ còn khoảng 155px. Dấu mũi tên dịch sát mép (đệm 0,8rem) và lớp tối mỏng ở mép giữ nguyên rộng 44px, để dấu vẫn nằm trên chỗ tối nhất.
+- **Hệ quả:** từ 768px chữ bắt đầu cách mép 114px (trước là 48px), lệch với logo ở header cho tới khi màn hình rộng khoảng 1430px; chữ vẫn nằm trong vùng đậm của lớp nền.
+- **Bài học kỹ thuật:** khi mở rộng vùng bấm, lớp trang trí (lớp tối, vị trí dấu) phải tách khỏi bề rộng vùng bấm, nếu không dấu trôi vào giữa dải nơi lớp tối đã nhạt.
+- **Kiểm tra:** Playwright ở 375, 768, 1024, 1280, 1600 (ảnh trắng xấu nhất): dải đúng 44px/110px, không đè chữ, nút hay thanh đáy, không tràn ngang; bấm mép trong và mép ngoài dải đều chuyển slide; nút "Xem chi tiết" vẫn bấm được. **231/231** test pass. Chưa thử điện thoại thật.
+
+### 2026-12-02 — [UI] Pha B: Bỏ lớp tối mờ ở hai mép slide
+- **Thay đổi thực hiện:** `hero.css`: xóa `.hero__nav::before` (lớp tối mỏng, mờ dần ở mép dải bấm). Dải bấm, dấu mũi tên và nội dung slide giữ nguyên.
+- **Hệ quả đã biết:** dấu ‹ › chỉ còn dựa vào lớp nền tối chung của slide, nên mờ đi trên ảnh sáng ở phía phải (lớp nền chuyển sắc nhạt dần về phía đó); ở ảnh mẫu trắng xám dấu bên phải khó thấy. Chưa đo tương phản của dấu bằng số. Có thể bù bằng cách tăng độ đậm đầu phải của lớp nền chung hoặc cho dấu có bóng chữ nếu khách thấy khó nhìn.
+- **Kiểm tra:** Playwright ở 375 và 1280: `::before` là `none`, dải vẫn 44px/110px, bấm vào dải vẫn chuyển slide, không tràn ngang. **231/231** test pass.

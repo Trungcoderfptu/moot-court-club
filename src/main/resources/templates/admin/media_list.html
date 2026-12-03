@@ -2,21 +2,24 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/admin_layout :: layout('Thư viện ảnh', ~{::section})}">
 <body>
-<section>
-    <h1>Thư viện ảnh CMS</h1>
+<section class="admin-page">
+    <div class="admin-page__header">
+        <h1 class="page-title">Thư viện ảnh CMS</h1>
+    </div>
 
-    <section aria-label="Tải ảnh mới">
+    <section class="admin-panel" aria-label="Tải ảnh mới">
         <h2>Tải hình ảnh lên</h2>
         <p>Chấp nhận định dạng JPG, JPEG, PNG, WEBP. Dung lượng tối đa 5MB.</p>
         <form id="media-upload-form"
-              class="js-image-upload-form"
+              class="form js-image-upload-form"
               th:action="@{/admin/media/upload}"
               method="post"
               enctype="multipart/form-data"
-              novalidate>
-            <div>
-                <label for="media-file-input">Chọn tệp ảnh</label>
-                <input id="media-file-input"
+              novalidate
+              data-submit-state>
+            <div class="field">
+                <label class="field__label" for="media-file-input">Chọn tệp ảnh</label>
+                <input class="field__control" id="media-file-input"
                        type="file"
                        name="file"
                        accept=".jpg,.jpeg,.png,.webp"
@@ -28,66 +31,71 @@
                        required>
                 <small id="media-file-error" class="field-error is-hidden" role="alert"></small>
             </div>
-            <div>
-                <button type="submit">Tải lên</button>
+            <div class="btn-row">
+                <button class="btn btn--primary" type="submit" data-loading-text="Đang tải lên…">Tải lên</button>
             </div>
         </form>
     </section>
 
-    <section aria-label="Danh sách hình ảnh">
+    <section class="admin-panel" aria-label="Danh sách hình ảnh">
         <h2>Danh sách hình ảnh đã tải</h2>
 
-        <p th:if="${mediaPage.empty}">Chưa có hình ảnh nào trong thư viện.</p>
+        <p class="empty-state" th:if="${mediaPage.empty}">Chưa có hình ảnh nào trong thư viện.</p>
 
-        <table th:if="${!mediaPage.empty}">
-            <thead>
-            <tr>
-                <th>Xem trước</th>
-                <th>Tên tệp</th>
-                <th>Đường dẫn</th>
-                <th>Định dạng</th>
-                <th>Dung lượng (bytes)</th>
-                <th>Người tải</th>
-                <th>Ngày tải</th>
-                <th>Thao tác</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="item : ${mediaPage.content}">
-                <td>
-                    <img th:src="${item.filePath}" th:alt="${item.fileName}" width="120" loading="lazy">
-                </td>
-                <td th:text="${item.fileName}"></td>
-                <td>
-                    <code th:text="${item.filePath}"></code>
-                    <br>
-                    <button type="button"
-                            class="js-copy-btn"
-                            th:attr="data-copy-text=${item.filePath}"
-                            data-msg-copied="Đã sao chép đường dẫn."
-                            data-msg-copy-error="Không thể tự sao chép, vui lòng sao chép thủ công.">Sao chép đường dẫn</button>
-                    <span class="copy-feedback" role="status" aria-live="polite"></span>
-                </td>
-                <td th:text="${item.mimeType}"></td>
-                <td th:text="${item.fileSize}"></td>
-                <td th:text="${item.uploadedByUsername}"></td>
-                <td th:text="${item.createdAt != null ? #temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm') : ''}"></td>
-                <td>
-                    <form th:action="@{/admin/media/{id}/delete(id=${item.id})}"
-                          method="post"
-                          data-confirm="Bạn có chắc chắn muốn xóa hình ảnh này khỏi thư viện và ổ lưu trữ?">
-                        <button type="submit">Xóa</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+        <div class="data-table-wrap">
+            <table class="data-table data-table--media" role="table" th:if="${!mediaPage.empty}">
+                <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader">Xem trước</th>
+                    <th role="columnheader">Tên tệp</th>
+                    <th role="columnheader">Đường dẫn</th>
+                    <th role="columnheader">Định dạng</th>
+                    <th role="columnheader">Dung lượng (bytes)</th>
+                    <th role="columnheader">Người tải</th>
+                    <th role="columnheader">Ngày tải</th>
+                    <th role="columnheader">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody role="rowgroup">
+                <tr role="row" th:each="item : ${mediaPage.content}">
+                    <td role="cell" data-label="Xem trước">
+                        <img class="data-table__thumb" th:src="${item.filePath}" th:alt="${item.fileName}" width="120" loading="lazy">
+                    </td>
+                    <td role="cell" class="data-table__main" th:text="${item.fileName}"></td>
+                    <td role="cell" data-label="Đường dẫn">
+                        <div class="cell-stack">
+                            <code th:text="${item.filePath}"></code>
+                            <button type="button"
+                                    class="js-copy-btn btn btn--secondary btn--compact"
+                                    th:attr="data-copy-text=${item.filePath}"
+                                    data-msg-copied="Đã sao chép đường dẫn."
+                                    data-msg-copy-error="Không thể tự sao chép, vui lòng sao chép thủ công.">Sao chép đường dẫn</button>
+                            <span class="copy-feedback" role="status" aria-live="polite"></span>
+                        </div>
+                    </td>
+                    <td role="cell" data-label="Định dạng" th:text="${item.mimeType}"></td>
+                    <td role="cell" data-label="Dung lượng (bytes)" th:text="${item.fileSize}"></td>
+                    <td role="cell" data-label="Người tải" th:text="${item.uploadedByUsername}"></td>
+                    <td role="cell" class="data-table__nowrap" data-label="Ngày tải" th:text="${item.createdAt != null ? #temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm') : ''}"></td>
+                    <td role="cell" class="data-table__actions">
+                        <div class="row-actions">
+                            <form th:action="@{/admin/media/{id}/delete(id=${item.id})}"
+                                  method="post"
+                                  data-confirm="Bạn có chắc chắn muốn xóa hình ảnh này khỏi thư viện và ổ lưu trữ?">
+                                <button class="btn btn--danger btn--compact" type="submit" disabled data-needs-confirm>Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
 
-        <nav th:if="${mediaPage.totalPages > 1}" aria-label="Phân trang thư viện ảnh">
-            <a th:if="${mediaPage.hasPrevious()}"
+        <nav class="pagination" th:if="${mediaPage.totalPages > 1}" aria-label="Phân trang thư viện ảnh">
+            <a class="pagination__link pagination__prev" th:if="${mediaPage.hasPrevious()}"
                th:href="@{/admin/media(page=${mediaPage.number - 1})}">Trang trước</a>
-            <span th:text="${(mediaPage.number + 1) + ' / ' + mediaPage.totalPages}"></span>
-            <a th:if="${mediaPage.hasNext()}"
+            <span class="pagination__status" th:text="${(mediaPage.number + 1) + ' / ' + mediaPage.totalPages}"></span>
+            <a class="pagination__link pagination__next" th:if="${mediaPage.hasNext()}"
                th:href="@{/admin/media(page=${mediaPage.number + 1})}">Trang sau</a>
         </nav>
     </section>

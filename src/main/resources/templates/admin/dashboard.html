@@ -2,89 +2,93 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/admin_layout :: layout('Bảng điều khiển CMS', ~{::section})}">
 <body>
-<section>
-    <h1>Bảng điều khiển Tổng quan CMS</h1>
+<section class="admin-page">
+    <div class="admin-page__header">
+        <h1 class="page-title">Bảng điều khiển Tổng quan CMS</h1>
+    </div>
 
-    <p>
-        <a th:href="@{/admin/articles/create}">+ Viết bài mới</a>
-        |
-        <a th:href="@{/admin/articles}">Quản lý bài viết</a>
-        |
-        <a th:href="@{/admin/comments(status='PENDING')}">Kiểm duyệt bình luận chờ</a>
+    <p class="btn-row">
+        <a class="btn btn--primary" th:href="@{/admin/articles/create}">+ Viết bài mới</a>
+        <span class="sr-only" aria-hidden="true">|</span>
+        <a class="btn btn--secondary" th:href="@{/admin/articles}">Quản lý bài viết</a>
+        <span class="sr-only" aria-hidden="true">|</span>
+        <a class="btn btn--secondary" th:href="@{/admin/comments(status='PENDING')}">Kiểm duyệt bình luận chờ</a>
     </p>
 
-    <section aria-label="Thống kê bài viết và bình luận">
+    <section class="admin-panel" aria-label="Thống kê bài viết và bình luận">
         <h2>Thống kê thời gian thực</h2>
-        <div>
-            <article>
+        <div class="stat-grid">
+            <article class="stat-card">
                 <h3>Tổng số bài viết</h3>
-                <p th:text="${dashboardStats.totalArticles}">0</p>
-                <a th:href="@{/admin/articles}">Xem tất cả bài viết</a>
+                <p class="stat-card__value" th:text="${dashboardStats.totalArticles}">0</p>
+                <a class="link-more" th:href="@{/admin/articles}">Xem tất cả bài viết</a>
             </article>
 
-            <article>
+            <article class="stat-card">
                 <h3>Bài viết đã xuất bản</h3>
-                <p th:text="${dashboardStats.publishedArticles}">0</p>
-                <a th:href="@{/admin/articles(status='PUBLISHED')}">Lọc bài đã xuất bản</a>
+                <p class="stat-card__value" th:text="${dashboardStats.publishedArticles}">0</p>
+                <a class="link-more" th:href="@{/admin/articles(status='PUBLISHED')}">Lọc bài đã xuất bản</a>
             </article>
 
-            <article>
+            <article class="stat-card">
                 <h3>Bài viết bản nháp</h3>
-                <p th:text="${dashboardStats.draftArticles}">0</p>
-                <a th:href="@{/admin/articles(status='DRAFT')}">Lọc bản nháp</a>
+                <p class="stat-card__value" th:text="${dashboardStats.draftArticles}">0</p>
+                <a class="link-more" th:href="@{/admin/articles(status='DRAFT')}">Lọc bản nháp</a>
             </article>
 
-            <article>
+            <article class="stat-card">
                 <h3>Bài viết đã ẩn</h3>
-                <p th:text="${dashboardStats.hiddenArticles}">0</p>
-                <a th:href="@{/admin/articles(status='HIDDEN')}">Lọc bài đã ẩn</a>
+                <p class="stat-card__value" th:text="${dashboardStats.hiddenArticles}">0</p>
+                <a class="link-more" th:href="@{/admin/articles(status='HIDDEN')}">Lọc bài đã ẩn</a>
             </article>
 
-            <article>
+            <article class="stat-card stat-card--attention">
                 <h3>Bình luận chờ duyệt (Ưu tiên)</h3>
-                <p th:text="${dashboardStats.pendingComments}">0</p>
-                <a th:href="@{/admin/comments(status='PENDING')}">Duyệt bình luận ngay</a>
+                <p class="stat-card__value" th:text="${dashboardStats.pendingComments}">0</p>
+                <a class="link-more" th:href="@{/admin/comments(status='PENDING')}">Duyệt bình luận ngay</a>
             </article>
 
-            <article>
+            <article class="stat-card">
                 <h3>Bình luận đã duyệt</h3>
-                <p th:text="${dashboardStats.approvedComments}">0</p>
-                <a th:href="@{/admin/comments(status='APPROVED')}">Xem bình luận đã duyệt</a>
+                <p class="stat-card__value" th:text="${dashboardStats.approvedComments}">0</p>
+                <a class="link-more" th:href="@{/admin/comments(status='APPROVED')}">Xem bình luận đã duyệt</a>
             </article>
         </div>
     </section>
 
-    <section aria-label="Top 5 bài viết nhiều lượt xem">
+    <section class="admin-panel" aria-label="Top 5 bài viết nhiều lượt xem">
         <h2>Top 5 bài viết đã xuất bản nhiều lượt xem nhất</h2>
 
-        <p th:if="${#lists.isEmpty(dashboardStats.topViewedArticles)}">
+        <p class="empty-state" th:if="${#lists.isEmpty(dashboardStats.topViewedArticles)}">
             Chưa có bài viết đã xuất bản nào.
         </p>
 
-        <table th:if="${!#lists.isEmpty(dashboardStats.topViewedArticles)}">
-            <thead>
-            <tr>
-                <th>STT</th>
-                <th>Tiêu đề bài viết</th>
-                <th>Danh mục</th>
-                <th>Ngày xuất bản</th>
-                <th>Lượt xem</th>
-                <th>Thao tác</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="item, iterStat : ${dashboardStats.topViewedArticles}">
-                <td th:text="${iterStat.count}">1</td>
-                <td th:text="${item.title}">Tiêu đề</td>
-                <td th:text="${!#strings.isEmpty(item.categoryName) ? item.categoryName : '-'}">Danh mục</td>
-                <td th:text="${item.publishedAt != null ? #temporals.format(item.publishedAt, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
-                <td th:text="${item.viewCount}">0</td>
-                <td>
-                    <a th:href="@{/admin/articles/{id}/edit(id=${item.id})}">Sửa</a>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+        <div class="data-table-wrap">
+            <table class="data-table" role="table" th:if="${!#lists.isEmpty(dashboardStats.topViewedArticles)}">
+                <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader">STT</th>
+                    <th role="columnheader">Tiêu đề bài viết</th>
+                    <th role="columnheader">Danh mục</th>
+                    <th role="columnheader">Ngày xuất bản</th>
+                    <th role="columnheader">Lượt xem</th>
+                    <th role="columnheader">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody role="rowgroup">
+                <tr role="row" th:each="item, iterStat : ${dashboardStats.topViewedArticles}">
+                    <td role="cell" data-label="STT" th:text="${iterStat.count}">1</td>
+                    <td role="cell" class="data-table__main" th:text="${item.title}">Tiêu đề</td>
+                    <td role="cell" data-label="Danh mục" th:text="${!#strings.isEmpty(item.categoryName) ? item.categoryName : '-'}">Danh mục</td>
+                    <td role="cell" class="data-table__nowrap" data-label="Ngày xuất bản" th:text="${item.publishedAt != null ? #temporals.format(item.publishedAt, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                    <td role="cell" data-label="Lượt xem" th:text="${item.viewCount}">0</td>
+                    <td role="cell" class="data-table__actions">
+                        <a class="btn btn--secondary btn--compact" th:href="@{/admin/articles/{id}/edit(id=${item.id})}">Sửa</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </section>
 </section>
 </body>

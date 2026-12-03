@@ -1,0 +1,291 @@
+/* Card ảnh 16:9 và danh sách chữ. Cả khối là một vùng bấm, chỉ có một link. */
+
+/* ---------- Card ---------- */
+
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    overflow-wrap: anywhere;
+}
+
+/* Khung ảnh giữ tỉ lệ kể cả khi bài chưa có ảnh đại diện */
+.card__media {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--surface);
+}
+
+.card__media > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Dùng :not(:has(img)) thay vì :empty vì Thymeleaf để lại khoảng trắng khi th:if bỏ ảnh */
+.card__media:not(:has(img))::before {
+    content: "";
+    width: var(--space-8);
+    height: calc(var(--rule-primary-width) + var(--rule-gap) + var(--rule-secondary-width));
+    border-top: var(--rule-primary-width) solid var(--navy-900);
+    border-bottom: var(--rule-secondary-width) solid var(--gold-400);
+}
+
+.card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-4);
+}
+
+.card__body > * {
+    margin: 0;
+}
+
+.card__title {
+    font-size: 1.25rem;
+    line-height: var(--leading-h3);
+}
+
+.card__link,
+.entry__link {
+    color: var(--color-heading);
+    text-decoration: none;
+}
+
+.card__link::after,
+.entry__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.card__link:active,
+.entry__link:active {
+    color: var(--color-action);
+}
+
+.card__link:focus-visible,
+.entry__link:focus-visible {
+    outline: none;
+}
+
+.card__link:focus-visible::after,
+.entry__link:focus-visible::after {
+    border-radius: var(--radius-md);
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+.card__summary {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-text);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+/* Ngày đăng luôn nằm đáy card để các card cùng hàng thẳng nhau */
+.card__body > .card__meta {
+    margin-top: auto;
+    padding-top: var(--space-2);
+}
+
+@media (min-width: 48em) {
+    .card__body {
+        padding: var(--space-5);
+    }
+}
+
+@media (hover: hover) {
+    .card:has(.card__link):hover {
+        border-color: var(--color-border-control);
+    }
+
+    .card__link:hover,
+    .entry__link:hover {
+        color: var(--color-action);
+        text-decoration: underline;
+    }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card:has(.card__link),
+    .card__media > img {
+        transition: transform var(--duration) var(--ease);
+    }
+
+    .card:has(.card__link):hover {
+        transform: translateY(-2px);
+    }
+
+    .card:has(.card__link):hover .card__media > img {
+        transform: scale(1.02);
+    }
+}
+
+/* ---------- Lưới thẻ dựng từ <ul> của template ---------- */
+
+.card-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card-list > li {
+    min-width: 0;
+    max-width: none;
+}
+
+/* Link danh mục nằm trên lớp phủ của link tiêu đề nên vẫn bấm được riêng */
+.card__category > .badge {
+    position: relative;
+    z-index: 1;
+    min-height: var(--target-min);
+    padding-inline: var(--space-3);
+    text-decoration: none;
+}
+
+.card__category:not(:has(a)) {
+    display: none;
+}
+
+/* Ngày đăng và lượt xem trên cùng một dòng, thiếu một trong hai thì không còn dấu ngăn */
+.card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-2);
+}
+
+/* Dấu ngăn đi theo ngày đăng để khi xuống dòng không đứng đầu dòng */
+.card__meta > time:not(:last-child)::after {
+    content: "·";
+    content: "·" / "";
+    margin-left: var(--space-2);
+}
+
+@media (hover: hover) {
+    .card__category > .badge:hover {
+        border-color: var(--color-action);
+        color: var(--color-action);
+        text-decoration: underline;
+    }
+}
+
+/* Link "Xem tất cả" đặt dưới lưới */
+.section-foot {
+    max-width: none;
+    margin: var(--space-6) 0 0;
+}
+
+/* ---------- Lưới tin nổi bật (tối đa 3 bài), dùng cùng .grid ---------- */
+
+@media (min-width: 48em) {
+    .grid--featured {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Tổng số bài lẻ (1 hoặc 3): bài đầu chiếm cả hàng để không card nào đứng lẻ */
+    .grid--featured > :first-child:nth-last-child(odd) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 64em) {
+    .grid--featured {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid--featured > :first-child:nth-last-child(odd) {
+        grid-column: auto;
+    }
+}
+
+/* ---------- Bài liên quan (tối đa 4), dùng cùng .grid ---------- */
+
+/* 1 cột; từ 768px 2 cột (số lẻ thì bài cuối giãn hàng); từ 1024px 4 cột */
+.grid--related {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.grid--related > * {
+    flex: 1 1 100%;
+    min-width: 0;
+}
+
+@media (min-width: 48em) {
+    .grid--related > * {
+        flex: 1 1 calc((100% - var(--grid-gap)) / 2);
+    }
+}
+
+@media (min-width: 64em) {
+    .grid--related > * {
+        flex: 0 0 calc((100% - 3 * var(--grid-gap)) / 4);
+    }
+}
+
+/* ---------- Danh sách chữ (tin phụ, thành tựu) ---------- */
+
+.entry-list {
+    max-width: 48rem;
+    padding: 0;
+    list-style: none;
+}
+
+.entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    max-width: none;
+    padding-block: var(--space-5);
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+.entry:last-child {
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.entry > *,
+.entry__body > * {
+    margin: 0;
+}
+
+.entry__date {
+    color: var(--color-text-muted);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-meta);
+}
+
+.entry__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+}
+
+.entry__title {
+    font-size: var(--text-lead);
+    line-height: var(--leading-h3);
+}
+
+@media (min-width: 48em) {
+    .entry {
+        grid-template-columns: 9rem minmax(0, 1fr);
+        gap: var(--space-5);
+    }
+}

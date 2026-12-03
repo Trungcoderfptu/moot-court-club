@@ -1,15 +1,48 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <body>
-<footer th:fragment="siteFooter">
-    <p>Bản quyền thuộc về Câu lạc bộ Phiên tòa Giả định (Moot Court Club) — [Tên Trường Đại học].</p>
-    <nav aria-label="Điều hướng chân trang">
-        <ul>
-            <li><a th:href="@{/ve-chung-toi}">Về chúng tôi</a></li>
-            <li><a th:href="@{/tin-tuc}">Tin tức</a></li>
-            <li><a th:href="@{/lien-he}">Liên hệ</a></li>
-        </ul>
-    </nav>
+<footer th:fragment="siteFooter" class="site-footer on-dark">
+    <div class="container site-footer__grid">
+        <div class="site-footer__about">
+            <a class="brand" th:href="@{/}">
+                <img th:src="@{/images/logo-mark.svg}" alt="" width="40" height="40">
+                <span class="brand__name">Moot Court Club</span>
+            </a>
+            <p th:if="${clubInfo != null and !#strings.isEmpty(clubInfo.clubShortIntro)}"
+               th:text="${clubInfo.clubShortIntro}"></p>
+        </div>
+        <div class="site-footer__contact"
+             th:if="${clubInfo != null and (!#strings.isEmpty(clubInfo.contactEmail) or !#strings.isEmpty(clubInfo.contactFacebook) or !#strings.isEmpty(clubInfo.contactAddress))}">
+            <h2 class="site-footer__title">Liên hệ</h2>
+            <address>
+                <ul>
+                    <li th:if="${!#strings.isEmpty(clubInfo.contactEmail)}">
+                        <span class="site-footer__label">Email</span>
+                        <a th:href="${'mailto:' + clubInfo.contactEmail}" th:text="${clubInfo.contactEmail}"></a>
+                    </li>
+                    <li th:if="${!#strings.isEmpty(clubInfo.contactFacebook)}">
+                        <span class="site-footer__label">Facebook</span>
+                        <a th:href="${clubInfo.contactFacebook}" target="_blank" rel="noopener noreferrer">Moot Court Club<span class="sr-only"> (mở tab mới)</span></a>
+                    </li>
+                    <li th:if="${!#strings.isEmpty(clubInfo.contactAddress)}">
+                        <span class="site-footer__label">Địa chỉ</span>
+                        <span th:text="${clubInfo.contactAddress}"></span>
+                    </li>
+                </ul>
+            </address>
+        </div>
+        <nav class="site-footer__nav" aria-label="Điều hướng chân trang">
+            <h2 class="site-footer__title">Khám phá</h2>
+            <ul>
+                <li><a th:href="@{/ve-chung-toi}">Giới thiệu</a></li>
+                <li><a th:href="@{/tin-tuc}">Tin tức</a></li>
+                <li><a th:href="@{/lien-he}">Liên hệ</a></li>
+            </ul>
+        </nav>
+    </div>
+    <div class="site-footer__legal">
+        <p class="container">Bản quyền thuộc về Câu lạc bộ Phiên tòa Giả định (Moot Court Club) — [Tên Trường Đại học].</p>
+    </div>
 </footer>
 </body>
 </html>

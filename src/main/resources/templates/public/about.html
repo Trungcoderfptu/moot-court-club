@@ -1,20 +1,24 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/public_layout :: layout('Về chúng tôi', null, null, ~{::section})}">
+      th:replace="~{fragments/public_layout :: layout('Giới thiệu', null, null, ~{::section})}">
 <body>
 <section>
-    <nav aria-label="Breadcrumb">
-        <ol>
-            <li><a th:href="@{/}">Trang chủ</a></li>
-            <li aria-current="page">Về chúng tôi</li>
-        </ol>
-    </nav>
+    <div class="container prose-page">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a th:href="@{/}">Trang chủ</a></li>
+                <li aria-current="page">Giới thiệu</li>
+            </ol>
+        </nav>
 
-    <article>
-        <h1>Về chúng tôi</h1>
-        <div th:if="${!#strings.isEmpty(clubInfo?.aboutUsHtml)}" th:utext="${clubInfo.aboutUsHtml}"></div>
-        <p th:if="${#strings.isEmpty(clubInfo?.aboutUsHtml)}">Thông tin giới thiệu đang được cập nhật.</p>
-    </article>
+        <article>
+            <h1 class="page-title prose-head">Giới thiệu</h1>
+            <div class="prose" th:if="${!#strings.isEmpty(clubInfo?.aboutUsHtml)}" th:utext="${clubInfo.aboutUsHtml}"></div>
+            <div class="prose">
+                <p class="empty-state" th:if="${#strings.isEmpty(clubInfo?.aboutUsHtml)}">Thông tin giới thiệu đang được cập nhật.</p>
+            </div>
+        </article>
+    </div>
 </section>
 </body>
 </html>

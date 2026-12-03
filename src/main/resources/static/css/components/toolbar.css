@@ -1,0 +1,61 @@
+/*
+ * Thanh lọc của trang danh sách và nhóm thao tác trên từng dòng. Cần buttons.css và forms.css.
+ *   <form class="toolbar">            4 khối <div> như template: từ khóa, 2 ô chọn, nút
+ *     <div class="field toolbar__search">...</div> ... <div class="toolbar__actions">...</div>
+ *   <div class="row-actions">         link "Sửa" và các <form> của một dòng
+ */
+
+.toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-alt);
+}
+
+.toolbar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-self: end;
+    gap: var(--space-4);
+}
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.row-actions > form,
+.cell-stack > form {
+    margin: 0;
+}
+
+/* Link lọc nhanh theo trạng thái (kiểu chip ở badges.css) */
+.filter-links {
+    max-width: none;
+}
+
+@media (min-width: 48em) {
+    .toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .toolbar__search,
+    .toolbar__actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 80em) {
+    .toolbar {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    }
+
+    .toolbar__search,
+    .toolbar__actions {
+        grid-column: auto;
+    }
+}

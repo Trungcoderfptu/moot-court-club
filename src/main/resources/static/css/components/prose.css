@@ -1,0 +1,253 @@
+/*
+ * Khung đọc cho HTML do admin soạn bằng trình soạn thảo (Quill), dùng cho trang
+ * "Giới thiệu" và chi tiết bài viết. Chỉ dựa vào các thẻ và lớp mà bộ lọc
+ * HtmlSanitizerUtil giữ lại (không có figure, style, id, data-*).
+ *
+ *   <article class="container prose-page">
+ *     <header class="prose-head"><h1 class="page-title"></h1><p class="lead"></p></header>
+ *     <div class="prose">...HTML từ CMS...</div>
+ *   </article>
+ *
+ * Chữ rộng tối đa --prose-text (khoảng 70 ký tự); ảnh canh giữa được rộng tới --prose-media.
+ */
+
+.prose-page {
+    --prose-text: 34rem;
+    --prose-media: 48rem;
+
+    padding-block: var(--space-7) var(--section-space);
+}
+
+.prose-head {
+    max-width: var(--prose-text);
+    margin: 0 auto var(--space-6);
+}
+
+.prose {
+    container-type: inline-size;
+    max-width: var(--prose-media);
+    margin-inline: auto;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.prose > * {
+    max-width: var(--prose-text);
+    margin: 0 auto var(--space-4);
+}
+
+.prose > :first-child {
+    margin-top: 0;
+}
+
+.prose > :last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- Tiêu đề ---------- */
+
+/* h1 do admin chèn hiển thị như h2 để không cạnh tranh với tiêu đề trang */
+.prose h1,
+.prose h2 {
+    margin-top: var(--space-7);
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+}
+
+.prose h3 {
+    margin-top: var(--space-6);
+    margin-bottom: var(--space-3);
+    font-size: var(--text-h3);
+    line-height: var(--leading-h3);
+}
+
+.prose h4,
+.prose h5,
+.prose h6 {
+    margin-top: var(--space-5);
+    margin-bottom: var(--space-2);
+    font-size: var(--text-body);
+    line-height: var(--leading-meta);
+}
+
+.prose h2 + h3 {
+    margin-top: var(--space-4);
+}
+
+/* ---------- Chữ và danh sách ---------- */
+
+.prose strong,
+.prose b {
+    font-weight: var(--weight-semibold);
+}
+
+.prose sub,
+.prose sup {
+    font-size: 1rem;
+    line-height: 0;
+}
+
+.prose ul,
+.prose ol {
+    padding-left: var(--space-5);
+}
+
+.prose li {
+    max-width: none;
+    margin-bottom: var(--space-2);
+}
+
+.prose li > ul,
+.prose li > ol {
+    margin: var(--space-2) 0 0;
+}
+
+.prose blockquote {
+    margin-block: var(--space-6);
+    padding: var(--space-2) 0 var(--space-2) var(--space-5);
+    border-left: var(--space-1) solid var(--gold-400);
+    color: var(--color-heading);
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+}
+
+.prose hr {
+    width: 100%;
+    margin-block: var(--space-7);
+    border: 0;
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+/* ---------- Mã và bảng: tự cuộn ngang, không làm vỡ trang ---------- */
+
+.prose code {
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-alt);
+}
+
+.prose pre {
+    overflow-x: auto;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-alt);
+    font-size: 1rem;
+    overflow-wrap: normal;
+}
+
+.prose pre code {
+    padding: 0;
+    background: none;
+    overflow-wrap: normal;
+}
+
+.prose table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    overflow-wrap: normal;
+}
+
+.prose th,
+.prose td {
+    min-width: 8rem;
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.prose th {
+    background: var(--color-bg-alt);
+    font-weight: var(--weight-semibold);
+}
+
+/* ---------- Ảnh ---------- */
+
+.prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+}
+
+/*
+ * Canh lề cho ảnh, giống trình soạn thảo. Bộ lọc HTML bỏ class trên <img>,
+ * nên đọc class của đoạn chứa ảnh. Ảnh nhỏ luôn giữ cỡ thật, không phóng to.
+ *   Mặc định, đều hai bên: trong cột chữ, sát mép trái.
+ *   Canh giữa: được rộng hơn cột chữ (tối đa --prose-media), canh giữa.
+ *   Canh phải: sát mép phải cột chữ, rộng tối đa 24rem để thấy rõ là canh phải.
+ */
+.prose > p > img,
+.prose > p > a > img {
+    margin-block: var(--space-6);
+}
+
+/* Ảnh không nằm trong đoạn văn: vẫn thẳng mép trái cột chữ */
+.prose > img {
+    max-width: min(100%, var(--prose-text));
+    margin-block: var(--space-6);
+    margin-left: max(0px, calc((100% - var(--prose-text)) / 2));
+}
+
+.prose > p.ql-align-center > img,
+.prose > p.ql-align-center > a > img {
+    position: relative;
+    left: 50%;
+    max-width: 100cqi;
+    transform: translateX(-50%);
+}
+
+/* ---------- Lớp của Quill ---------- */
+
+.prose .ql-align-left {
+    text-align: left;
+}
+
+.prose .ql-align-center {
+    text-align: center;
+}
+
+.prose .ql-align-right {
+    text-align: right;
+}
+
+.prose .ql-align-justify {
+    text-align: justify;
+}
+
+.prose .ql-indent-1 { --indent: 1; }
+.prose .ql-indent-2 { --indent: 2; }
+.prose .ql-indent-3 { --indent: 3; }
+.prose .ql-indent-4 { --indent: 4; }
+.prose .ql-indent-5 { --indent: 5; }
+.prose .ql-indent-6 { --indent: 6; }
+.prose .ql-indent-7 { --indent: 7; }
+.prose .ql-indent-8 { --indent: 8; }
+
+.prose > p.ql-align-right > img,
+.prose > p.ql-align-right > a > img {
+    max-width: min(24rem, 100%);
+    margin-left: auto;
+}
+
+/* Ảnh nằm trong danh sách hoặc trích dẫn: canh theo khối chứa nó */
+.prose li.ql-align-center img,
+.prose blockquote.ql-align-center img {
+    margin-inline: auto;
+}
+
+.prose li.ql-align-right img,
+.prose blockquote.ql-align-right img {
+    margin-left: auto;
+}
+
+/* Có trần 40% để thụt nhiều cấp không ép chữ thành một cột hẹp trên điện thoại */
+.prose [class*="ql-indent-"]:not(li) {
+    padding-left: min(calc(var(--indent) * var(--space-5)), 40%);
+}
+
+.prose li[class*="ql-indent-"] {
+    margin-left: min(calc(var(--indent) * var(--space-5)), 40%);
+    list-style-type: circle;
+}

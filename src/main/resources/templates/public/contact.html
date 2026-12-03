@@ -3,43 +3,56 @@
       th:replace="~{fragments/public_layout :: layout('Liên hệ', null, null, ~{::section})}">
 <body>
 <section aria-label="Nội dung liên hệ">
-    <nav aria-label="Breadcrumb">
-        <ol>
-            <li><a th:href="@{/}">Trang chủ</a></li>
-            <li aria-current="page">Liên hệ</li>
-        </ol>
-    </nav>
+    <div class="container page-header">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a th:href="@{/}">Trang chủ</a></li>
+                <li aria-current="page">Liên hệ</li>
+            </ol>
+        </nav>
 
-    <header>
-        <h1>Thông tin liên hệ</h1>
-        <p>Kênh liên hệ chính thức của Câu lạc bộ Phiên tòa Giả định.</p>
-    </header>
+        <header>
+            <h1 class="page-title">Thông tin liên hệ</h1>
+            <p class="lead">Kênh liên hệ chính thức của Câu lạc bộ Phiên tòa Giả định.</p>
+        </header>
+    </div>
 
-    <dl>
-        <dt>Địa chỉ Gmail:</dt>
-        <dd>
-            <a th:if="${!#strings.isEmpty(clubInfo?.contactEmail)}"
-               th:href="${'mailto:' + clubInfo.contactEmail}"
-               th:text="${clubInfo.contactEmail}">contact@mootcourtclub.edu.vn</a>
-            <span th:if="${#strings.isEmpty(clubInfo?.contactEmail)}">Đang cập nhật</span>
-        </dd>
+    <div class="container page-body">
+        <dl class="contact-list">
+            <div class="contact-card">
+                <dt class="contact-card__title">Địa chỉ Gmail:</dt>
+                <dd class="contact-card__body">
+                    <a class="contact-card__link"
+                       th:if="${!#strings.isEmpty(clubInfo?.contactEmail)}"
+                       th:href="${'mailto:' + clubInfo.contactEmail}"
+                       th:text="${clubInfo.contactEmail}">contact@mootcourtclub.edu.vn</a>
+                    <span class="contact-card__pending" th:if="${#strings.isEmpty(clubInfo?.contactEmail)}">Đang cập nhật</span>
+                </dd>
+            </div>
 
-        <dt>Fanpage Facebook:</dt>
-        <dd>
-            <a th:if="${!#strings.isEmpty(clubInfo?.contactFacebook)}"
-               th:href="${clubInfo.contactFacebook}"
-               target="_blank"
-               rel="noopener noreferrer">Fanpage Câu lạc bộ</a>
-            <span th:if="${#strings.isEmpty(clubInfo?.contactFacebook)}">Đang cập nhật</span>
-        </dd>
+            <div class="contact-card">
+                <dt class="contact-card__title">Fanpage Facebook:</dt>
+                <dd class="contact-card__body">
+                    <a class="contact-card__link"
+                       th:if="${!#strings.isEmpty(clubInfo?.contactFacebook)}"
+                       th:href="${clubInfo.contactFacebook}"
+                       target="_blank"
+                       rel="noopener noreferrer">Fanpage Câu lạc bộ</a>
+                    <span class="contact-card__pending" th:if="${#strings.isEmpty(clubInfo?.contactFacebook)}">Đang cập nhật</span>
+                </dd>
+            </div>
 
-        <dt>Địa chỉ phòng sinh hoạt:</dt>
-        <dd>
-            <span th:if="${!#strings.isEmpty(clubInfo?.contactAddress)}"
-                  th:text="${clubInfo.contactAddress}">Phòng sinh hoạt CLB</span>
-            <span th:if="${#strings.isEmpty(clubInfo?.contactAddress)}">Đang cập nhật</span>
-        </dd>
-    </dl>
+            <div class="contact-card">
+                <dt class="contact-card__title">Địa chỉ phòng sinh hoạt:</dt>
+                <dd class="contact-card__body">
+                    <span class="contact-card__value"
+                          th:if="${!#strings.isEmpty(clubInfo?.contactAddress)}"
+                          th:text="${clubInfo.contactAddress}">Phòng sinh hoạt CLB</span>
+                    <span class="contact-card__pending" th:if="${#strings.isEmpty(clubInfo?.contactAddress)}">Đang cập nhật</span>
+                </dd>
+            </div>
+        </dl>
+    </div>
 </section>
 </body>
 </html>

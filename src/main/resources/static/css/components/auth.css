@@ -1,0 +1,46 @@
+/*
+ * Trang đăng nhập quản trị: một khung giữa màn hình, không dùng sidebar.
+ *   body.auth > main > section.auth__panel
+ * Cần buttons.css, forms.css, feedback.css và header.css (nhận diện) đứng trước.
+ */
+
+.auth {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100dvh;
+    align-content: center;
+    justify-items: center;
+    padding: var(--space-5) var(--space-4);
+    background: var(--color-bg-alt);
+}
+
+.auth > main {
+    width: min(100%, 26rem);
+}
+
+.auth__panel {
+    padding: var(--space-5) var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg);
+    overflow-wrap: anywhere;
+}
+
+.auth__panel > :last-child {
+    margin-bottom: 0;
+}
+
+.auth__panel .brand {
+    margin-bottom: var(--space-5);
+}
+
+.auth__panel h1 {
+    font-size: var(--text-h3);
+    line-height: var(--leading-h3);
+}
+
+@media (min-width: 48em) {
+    .auth__panel {
+        padding: var(--space-6);
+    }
+}

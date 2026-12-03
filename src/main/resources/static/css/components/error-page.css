@@ -1,0 +1,45 @@
+/* Trang báo lỗi 404 và 500: một cột, tiêu đề lớn, lối quay về và ô tìm kiếm. */
+
+.error-page {
+    padding-block: var(--space-8) var(--section-space);
+}
+
+.error-page__inner {
+    max-width: 36rem;
+}
+
+.error-page__inner > * {
+    margin-bottom: var(--space-4);
+}
+
+.error-page__inner > :last-child {
+    margin-bottom: 0;
+}
+
+.error-page__title {
+    font-size: 2.5rem;
+    line-height: var(--leading-h1);
+}
+
+.error-page .btn-row {
+    margin-top: var(--space-5);
+}
+
+.error-page__links {
+    padding: 0;
+    list-style: none;
+}
+
+.error-page__links > li {
+    max-width: none;
+}
+
+@media (min-width: 48em) {
+    .error-page__title {
+        font-size: 4rem;
+    }
+
+    .error-page__links .btn--block {
+        width: auto;
+    }
+}

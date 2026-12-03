@@ -3,27 +3,41 @@
       th:replace="~{fragments/public_layout :: layout('Thành tựu', null, null, ~{::section})}">
 <body>
 <section>
-    <nav aria-label="Breadcrumb">
-        <ol>
-            <li><a th:href="@{/}">Trang chủ</a></li>
-            <li aria-current="page">Thành tựu</li>
-        </ol>
-    </nav>
+    <div class="container page-header">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a th:href="@{/}">Trang chủ</a></li>
+                <li aria-current="page">Thành tựu</li>
+            </ol>
+        </nav>
 
-    <header>
-        <h1>Thành tựu tiêu biểu</h1>
-        <p>Các giải thưởng và cột mốc nổi bật trong quá trình hoạt động.</p>
-    </header>
+        <header>
+            <h1 class="page-title">Thành tựu tiêu biểu</h1>
+            <p class="lead">Các giải thưởng và cột mốc nổi bật trong quá trình hoạt động.</p>
+        </header>
+    </div>
 
-    <p th:if="${#lists.isEmpty(achievements)}">Hiện chưa có thông tin thành tựu.</p>
-    <ul th:unless="${#lists.isEmpty(achievements)}">
-        <li th:each="achievement : ${achievements}">
-            <span th:text="${achievement.achievedYear}">Năm đạt giải</span>
-            <h2 th:text="${achievement.title}">Tên giải thưởng</h2>
-            <p th:if="${!#strings.isEmpty(achievement.description)}" th:text="${achievement.description}">Mô tả thành tựu</p>
-            <img th:if="${!#strings.isEmpty(achievement.imageUrl)}" th:src="${achievement.imageUrl}" th:alt="${achievement.title}">
-        </li>
-    </ul>
+    <div class="container page-body">
+        <p class="empty-state" th:if="${#lists.isEmpty(achievements)}">Hiện chưa có thông tin thành tựu.</p>
+        <div class="timeline" th:unless="${#lists.isEmpty(achievements)}">
+            <section class="timeline__year" th:each="group : ${achievementGroups}">
+                <h2 class="timeline__heading" th:text="${group.year}">Năm đạt giải</h2>
+                <ul class="grid grid--cards timeline__list">
+                    <li th:each="achievement : ${group.items}">
+                        <article class="card">
+                            <div class="card__media">
+                                <img th:if="${!#strings.isEmpty(achievement.imageUrl)}" th:src="${achievement.imageUrl}" th:alt="${achievement.title}" loading="lazy">
+                            </div>
+                            <div class="card__body">
+                                <h3 class="card__title" th:text="${achievement.title}">Tên giải thưởng</h3>
+                                <p th:if="${!#strings.isEmpty(achievement.description)}" th:text="${achievement.description}">Mô tả thành tựu</p>
+                            </div>
+                        </article>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </div>
 </section>
 </body>
 </html>

@@ -2,21 +2,24 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/admin_layout :: layout('Quản lý danh mục', ~{::section})}">
 <body>
-<section>
-    <h1>Quản lý Danh mục</h1>
+<section class="admin-page">
+    <div class="admin-page__header">
+        <h1 class="page-title">Quản lý Danh mục</h1>
+    </div>
 
-    <section aria-label="Biểu mẫu danh mục">
+    <section class="admin-panel" aria-label="Biểu mẫu danh mục">
         <h2 th:text="${categoryForm.id != null ? 'Chỉnh sửa danh mục' : 'Thêm danh mục mới'}">Thêm danh mục mới</h2>
 
-        <form th:action="@{/admin/categories/save}"
+        <form class="form" th:action="@{/admin/categories/save}"
               th:object="${categoryForm}"
               method="post"
-              th:attr="data-confirm=${categoryForm.id != null ? 'Bạn có chắc chắn muốn lưu thay đổi cho danh mục này?' : null}">
+              th:attr="data-confirm=${categoryForm.id != null ? 'Bạn có chắc chắn muốn lưu thay đổi cho danh mục này?' : null}"
+              data-submit-state>
             <input type="hidden" th:field="*{id}">
 
-            <div>
-                <label for="cat-name">Tên danh mục <span class="required-mark" aria-hidden="true">*</span></label>
-                <input id="cat-name"
+            <div class="field">
+                <label class="field__label" for="cat-name">Tên danh mục <span class="required-mark" aria-hidden="true">*</span></label>
+                <input class="field__control" id="cat-name"
                        type="text"
                        th:field="*{name}"
                        th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
@@ -26,9 +29,9 @@
                 <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
             </div>
 
-            <div>
-                <label for="cat-slug">Đường dẫn (Slug - để trống sẽ tự sinh)</label>
-                <input id="cat-slug"
+            <div class="field">
+                <label class="field__label" for="cat-slug">Đường dẫn (Slug - để trống sẽ tự sinh)</label>
+                <input class="field__control" id="cat-slug"
                        type="text"
                        th:field="*{slug}"
                        th:classappend="${#fields.hasErrors('slug')} ? 'is-invalid'"
@@ -37,9 +40,9 @@
                 <span class="field-error" th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}"></span>
             </div>
 
-            <div>
-                <label for="cat-desc">Mô tả</label>
-                <textarea id="cat-desc"
+            <div class="field">
+                <label class="field__label" for="cat-desc">Mô tả</label>
+                <textarea class="field__control" id="cat-desc"
                           th:field="*{description}"
                           th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
                           th:aria-invalid="${#fields.hasErrors('description')}"
@@ -48,9 +51,9 @@
                 <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
             </div>
 
-            <div>
-                <label for="cat-order">Thứ tự hiển thị <span class="required-mark" aria-hidden="true">*</span></label>
-                <input id="cat-order"
+            <div class="field">
+                <label class="field__label" for="cat-order">Thứ tự hiển thị <span class="required-mark" aria-hidden="true">*</span></label>
+                <input class="field__control" id="cat-order"
                        type="number"
                        th:field="*{displayOrder}"
                        th:classappend="${#fields.hasErrors('displayOrder')} ? 'is-invalid'"
@@ -60,46 +63,50 @@
                 <span class="field-error" th:if="${#fields.hasErrors('displayOrder')}" th:errors="*{displayOrder}"></span>
             </div>
 
-            <div>
-                <button type="submit" th:text="${categoryForm.id != null ? 'Cập nhật danh mục' : 'Lưu danh mục'}">Lưu danh mục</button>
-                <a th:if="${categoryForm.id != null}" th:href="@{/admin/categories}">Hủy sửa</a>
+            <div class="btn-row">
+                <button class="btn btn--primary" type="submit" th:text="${categoryForm.id != null ? 'Cập nhật danh mục' : 'Lưu danh mục'}" data-loading-text="Đang lưu…">Lưu danh mục</button>
+                <a class="btn btn--secondary" th:if="${categoryForm.id != null}" th:href="@{/admin/categories}">Hủy sửa</a>
             </div>
         </form>
     </section>
 
-    <section aria-label="Danh sách danh mục">
+    <section class="admin-panel" aria-label="Danh sách danh mục">
         <h2>Danh sách danh mục</h2>
-        <p th:if="${#lists.isEmpty(categories)}">Chưa có danh mục nào.</p>
+        <p class="empty-state" th:if="${#lists.isEmpty(categories)}">Chưa có danh mục nào.</p>
 
-        <table th:if="${!#lists.isEmpty(categories)}">
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Tên danh mục</th>
-                <th>Slug</th>
-                <th>Mô tả</th>
-                <th>Thứ tự</th>
-                <th>Thao tác</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="item : ${categories}">
-                <td th:text="${item.id}"></td>
-                <td th:text="${item.name}"></td>
-                <td><code th:text="${item.slug}"></code></td>
-                <td th:text="${item.description}"></td>
-                <td th:text="${item.displayOrder}"></td>
-                <td>
-                    <a th:href="@{/admin/categories(editId=${item.id})}">Sửa</a>
-                    <form th:action="@{/admin/categories/{id}/delete(id=${item.id})}"
-                          method="post"
-                          data-confirm="Bạn có chắc chắn muốn xóa danh mục này?">
-                        <button type="submit">Xóa</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+        <div class="data-table-wrap">
+            <table class="data-table" role="table" th:if="${!#lists.isEmpty(categories)}">
+                <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader">ID</th>
+                    <th role="columnheader">Tên danh mục</th>
+                    <th role="columnheader">Slug</th>
+                    <th role="columnheader">Mô tả</th>
+                    <th role="columnheader">Thứ tự</th>
+                    <th role="columnheader">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody role="rowgroup">
+                <tr role="row" th:each="item : ${categories}">
+                    <td role="cell" data-label="ID" th:text="${item.id}"></td>
+                    <td role="cell" class="data-table__main" th:text="${item.name}"></td>
+                    <td role="cell" data-label="Slug"><code th:text="${item.slug}"></code></td>
+                    <td role="cell" data-label="Mô tả" th:text="${item.description}"></td>
+                    <td role="cell" data-label="Thứ tự" th:text="${item.displayOrder}"></td>
+                    <td role="cell" class="data-table__actions">
+                        <div class="row-actions">
+                            <a class="btn btn--secondary btn--compact" th:href="@{/admin/categories(editId=${item.id})}">Sửa</a>
+                            <form th:action="@{/admin/categories/{id}/delete(id=${item.id})}"
+                                  method="post"
+                                  data-confirm="Bạn có chắc chắn muốn xóa danh mục này?">
+                                <button class="btn btn--danger btn--compact" type="submit" disabled data-needs-confirm>Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </section>
 </section>
 </body>

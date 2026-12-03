@@ -3,101 +3,120 @@
       th:replace="~{fragments/public_layout :: layout(${pageTitle}, ${metaDescription}, null, ~{::section})}">
 <body>
 <section>
-    <header>
-        <h1 th:text="${pageTitle}">Tin tức &amp; Hoạt động</h1>
-        <p th:if="${currentCategory != null and !#strings.isEmpty(currentCategory.description)}"
-           th:text="${currentCategory.description}">Mô tả danh mục bài viết</p>
-    </header>
+    <div class="container page-header">
+        <header>
+            <h1 class="page-title" th:text="${pageTitle}">Tin tức &amp; Hoạt động</h1>
+            <p class="lead" th:if="${currentCategory != null and !#strings.isEmpty(currentCategory.description)}"
+               th:text="${currentCategory.description}">Mô tả danh mục bài viết</p>
+        </header>
+    </div>
 
-    <!-- Ô tìm kiếm theo ngữ cảnh baseUrl hiện tại -->
-    <section aria-label="Tìm kiếm bài viết">
-        <form th:action="@{${baseUrl}}" method="get" role="search">
-            <label for="search-keyword">Từ khóa tìm kiếm:</label>
-            <input id="search-keyword" type="search" name="keyword" th:value="${keyword}" placeholder="Nhập từ khóa cần tìm...">
-            <button type="submit">Tìm kiếm</button>
-            <a th:if="${!#strings.isEmpty(keyword) or currentCategory != null or currentTag != null}"
-               th:href="@{/tin-tuc}">Tất cả bài viết</a>
-        </form>
-    </section>
+    <div class="container page-body">
+        <div class="filter-bar">
+            <!-- Ô tìm kiếm theo ngữ cảnh baseUrl hiện tại -->
+            <section aria-label="Tìm kiếm bài viết">
+                <form class="search-form" th:action="@{${baseUrl}}" method="get" role="search">
+                    <label class="field__label" for="search-keyword">Từ khóa tìm kiếm:</label>
+                    <input class="field__control" id="search-keyword" type="search" name="keyword" th:value="${keyword}" placeholder="Nhập từ khóa cần tìm...">
+                    <button class="btn btn--primary" type="submit">Tìm kiếm</button>
+                    <a class="link-more"
+                       th:if="${!#strings.isEmpty(keyword) or currentCategory != null or currentTag != null}"
+                       th:href="@{/tin-tuc}">Tất cả bài viết</a>
+                </form>
+            </section>
 
-    <!-- Danh mục bài viết -->
-    <nav aria-label="Danh mục bài viết">
-        <h2>Danh mục</h2>
-        <ul>
-            <li>
-                <a th:href="@{/tin-tuc}"
-                   th:aria-current="${currentCategory == null and currentTag == null ? 'page' : null}">Tất cả danh mục</a>
-            </li>
-            <li th:each="cat : ${categories}">
-                <a th:href="@{/danh-muc/{slug}(slug=${cat.slug})}"
-                   th:text="${cat.name}"
-                   th:aria-current="${currentCategory != null and currentCategory.id == cat.id ? 'page' : null}">Tên danh mục</a>
-            </li>
-        </ul>
-    </nav>
+            <!-- Danh mục bài viết -->
+            <nav class="filter-group" aria-label="Danh mục bài viết">
+                <h2 class="filter-group__label">Danh mục</h2>
+                <ul class="chip-list">
+                    <li>
+                        <a class="chip" th:href="@{/tin-tuc}"
+                           th:aria-current="${currentCategory == null and currentTag == null ? 'page' : null}">Tất cả danh mục</a>
+                    </li>
+                    <li th:each="cat : ${categories}">
+                        <a class="chip" th:href="@{/danh-muc/{slug}(slug=${cat.slug})}"
+                           th:text="${cat.name}"
+                           th:aria-current="${currentCategory != null and currentCategory.id == cat.id ? 'page' : null}">Tên danh mục</a>
+                    </li>
+                </ul>
+            </nav>
 
-    <!-- Thẻ bài viết -->
-    <section aria-label="Thẻ bài viết" th:if="${!#lists.isEmpty(tags)}">
-        <h2>Thẻ bài viết</h2>
-        <ul>
-            <li th:each="t : ${tags}">
-                <a th:href="@{/the/{slug}(slug=${t.slug})}"
-                   th:text="${t.name}"
-                   th:aria-current="${currentTag != null and currentTag.id == t.id ? 'page' : null}">Tên thẻ</a>
-            </li>
-        </ul>
-    </section>
+            <!-- Thẻ bài viết -->
+            <section class="filter-group" aria-label="Thẻ bài viết" th:if="${!#lists.isEmpty(tags)}">
+                <h2 class="filter-group__label">Thẻ bài viết</h2>
+                <ul class="chip-list">
+                    <li th:each="t : ${tags}">
+                        <a class="chip" th:href="@{/the/{slug}(slug=${t.slug})}"
+                           th:text="${t.name}"
+                           th:aria-current="${currentTag != null and currentTag.id == t.id ? 'page' : null}">Tên thẻ</a>
+                    </li>
+                </ul>
+            </section>
+        </div>
 
-    <!-- Danh sách bài viết -->
-    <section aria-label="Danh sách bài viết">
-        <h2>Danh sách bài viết</h2>
+        <!-- Danh sách bài viết -->
+        <section class="result-section" aria-label="Danh sách bài viết">
+            <h2 class="sr-only">Danh sách bài viết</h2>
 
-        <p th:if="${pageData == null or #lists.isEmpty(pageData.content)}" role="status">
-            Không tìm thấy bài viết nào phù hợp.
-        </p>
-
-        <ul th:if="${pageData != null and !#lists.isEmpty(pageData.content)}">
-            <li th:each="article : ${pageData.content}">
-                <article>
-                    <img th:if="${!#strings.isEmpty(article.thumbnailUrl)}"
-                         th:src="${article.thumbnailUrl}"
-                         th:alt="${article.title}">
-                    <p>
-                        <a th:if="${!#strings.isEmpty(article.categorySlug)}"
-                           th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}"
-                           th:text="${article.categoryName}">Danh mục</a>
-                    </p>
-                    <h3>
-                        <a th:href="@{/tin-tuc/{slug}(slug=${article.slug})}"
-                           th:text="${article.title}">Tiêu đề bài viết</a>
-                    </h3>
-                    <p th:if="${!#strings.isEmpty(article.summary)}"
-                       th:text="${article.summary}">Tóm tắt bài viết</p>
-                    <time th:if="${article.publishedAt != null}"
-                          th:datetime="${article.publishedAt}"
-                          th:text="${#temporals.format(article.publishedAt, 'dd/MM/yyyy')}">25/11/2026</time>
-                    <span th:text="${'Lượt xem: ' + article.viewCount}">Lượt xem: 0</span>
-                </article>
-            </li>
-        </ul>
-
-        <!-- Thanh phân trang -->
-        <nav aria-label="Phân trang" th:if="${pageData != null and pageData.totalPages > 1}">
-            <p th:text="${'Trang ' + pageData.currentPage + ' / ' + pageData.totalPages + ' (Tổng số: ' + pageData.totalElements + ' bài viết)'}">
-                Trang 1 / 1 (Tổng số: 0 bài viết)
+            <p class="empty-state" th:if="${pageData == null or #lists.isEmpty(pageData.content)}" role="status">
+                Không tìm thấy bài viết nào phù hợp.
             </p>
-            <ul>
-                <li th:if="${pageData.hasPrevious}">
-                    <a th:if="${#strings.isEmpty(keyword)}" th:href="@{${baseUrl}(page=${pageData.page})}">&laquo; Trang trước</a>
-                    <a th:unless="${#strings.isEmpty(keyword)}" th:href="@{${baseUrl}(page=${pageData.page}, keyword=${keyword})}">&laquo; Trang trước</a>
-                </li>
-                <li th:if="${pageData.hasNext}">
-                    <a th:if="${#strings.isEmpty(keyword)}" th:href="@{${baseUrl}(page=${pageData.page + 2})}">Trang sau &raquo;</a>
-                    <a th:unless="${#strings.isEmpty(keyword)}" th:href="@{${baseUrl}(page=${pageData.page + 2}, keyword=${keyword})}">Trang sau &raquo;</a>
+            <p class="section-foot" th:if="${pageData == null or #lists.isEmpty(pageData.content)}">
+                <a class="link-more" th:href="@{/tin-tuc}"><span class="link-more__label">Quay lại danh sách tin tức</span></a>
+            </p>
+
+            <ul class="grid grid--featured card-list" th:if="${pageData != null and !#lists.isEmpty(pageData.content)}">
+                <li th:each="article : ${pageData.content}">
+                    <article class="card">
+                        <div class="card__media">
+                            <img th:if="${!#strings.isEmpty(article.thumbnailUrl)}"
+                                 th:src="${article.thumbnailUrl}"
+                                 th:alt="${article.title}" loading="lazy">
+                        </div>
+                        <div class="card__body">
+                            <p class="card__category">
+                                <a class="badge badge--category"
+                                   th:if="${!#strings.isEmpty(article.categorySlug)}"
+                                   th:href="@{/danh-muc/{slug}(slug=${article.categorySlug})}"
+                                   th:text="${article.categoryName}">Danh mục</a>
+                            </p>
+                            <h3 class="card__title">
+                                <a class="card__link"
+                                   th:href="@{/tin-tuc/{slug}(slug=${article.slug})}"
+                                   th:text="${article.title}">Tiêu đề bài viết</a>
+                            </h3>
+                            <p class="card__summary"
+                               th:if="${!#strings.isEmpty(article.summary)}"
+                               th:text="${article.summary}">Tóm tắt bài viết</p>
+                            <p class="card__meta meta">
+                                <time th:if="${article.publishedAt != null}"
+                                      th:datetime="${article.publishedAt}"
+                                      th:text="${#temporals.format(article.publishedAt, 'dd/MM/yyyy')}">25/11/2026</time>
+                                <span th:text="${'Lượt xem: ' + article.viewCount}">Lượt xem: 0</span>
+                            </p>
+                        </div>
+                    </article>
                 </li>
             </ul>
-        </nav>
-    </section>
+
+            <!-- Thanh phân trang -->
+            <nav class="pagination pagination--stacked result-pagination" aria-label="Phân trang" th:if="${pageData != null and pageData.totalPages > 1}">
+                <p class="pagination__status" th:text="${'Trang ' + pageData.currentPage + ' / ' + pageData.totalPages + ' (Tổng số: ' + pageData.totalElements + ' bài viết)'}">
+                    Trang 1 / 1 (Tổng số: 0 bài viết)
+                </p>
+                <ul class="pagination__links">
+                    <li th:if="${pageData.hasPrevious}">
+                        <a class="pagination__link" th:if="${#strings.isEmpty(keyword)}" th:href="@{${baseUrl}(page=${pageData.page})}">&laquo; Trang trước</a>
+                        <a class="pagination__link" th:unless="${#strings.isEmpty(keyword)}" th:href="@{${baseUrl}(page=${pageData.page}, keyword=${keyword})}">&laquo; Trang trước</a>
+                    </li>
+                    <li th:if="${pageData.hasNext}">
+                        <a class="pagination__link" th:if="${#strings.isEmpty(keyword)}" th:href="@{${baseUrl}(page=${pageData.page + 2})}">Trang sau &raquo;</a>
+                        <a class="pagination__link" th:unless="${#strings.isEmpty(keyword)}" th:href="@{${baseUrl}(page=${pageData.page + 2}, keyword=${keyword})}">Trang sau &raquo;</a>
+                    </li>
+                </ul>
+            </nav>
+        </section>
+    </div>
 </section>
 </body>
 </html>
