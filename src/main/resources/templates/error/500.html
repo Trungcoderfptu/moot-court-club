@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${(statusCode ?: (status ?: 500)) + ' - Lỗi máy chủ nội bộ | Moot Court Club'}">500 - Lỗi máy chủ nội bộ | Moot Court Club</title>
-    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/images/logo/favicon-32.png}">
+    <link rel="apple-touch-icon" th:href="@{/images/logo/apple-touch-icon.png}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap">
@@ -19,7 +20,7 @@
     <main id="main-content" class="container error-page">
         <div class="error-page__inner">
             <a class="brand" th:href="@{/}">
-                <img th:src="@{/images/logo-mark.svg}" alt="" width="40" height="40">
+                <img th:src="@{/images/logo/logo-mark.png}" alt="" width="40" height="40">
                 <span class="brand__name">Moot Court Club</span>
             </a>
             <h1 class="page-title error-page__title" th:text="${(statusCode ?: (status ?: 500)) + ' - Lỗi máy chủ nội bộ'}">500 - Lỗi máy chủ nội bộ</h1>

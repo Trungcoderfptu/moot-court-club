@@ -11,23 +11,24 @@
 :root {
     color-scheme: light;
 
-    /* Bảng màu gốc. Component chỉ nên dùng token ngữ nghĩa ở phía dưới. */
-    --navy-950: #0b1830;
-    --navy-900: #12264a;
-    --navy-700: #24457a;
-    --ink: #16213a;
-    --muted: #4a556b;
-    --red-800: #6f1423;
-    --red-700: #8e1b2e;
-    --red-50: #f9ecee;
-    --gold-700: #765810;
-    --gold-400: #d4af5a;
-    --gold-50: #f7efd9;
+    /* Bảng màu gốc rút từ logo (xanh ngọc #009ca0 và than #282424).
+     * Component chỉ nên dùng token ngữ nghĩa ở phía dưới.
+     * teal-500 là màu logo: chỉ trang trí (tương phản khoảng 3,3:1 trên trắng), không dùng cho chữ thường. */
+    --teal-950: #003437;
+    --teal-900: #00474b;
+    --teal-800: #005a5e;
+    --teal-700: #007378;
+    --teal-500: #009ca0;
+    --teal-300: #5fd0d3;
+    --teal-50: #e3f4f4;
+    --ink-950: #1b1818;
+    --ink-900: #282424;
+    --muted: #5a5555;
     --white: #ffffff;
-    --surface: #f4f5f8;
-    --on-dark-muted: #c3cbdb;
-    --control: #6e788c;
-    --line: #d8dce5;
+    --surface: #f3f4f4;
+    --on-dark-muted: #d3cece;
+    --control: #7a7575;
+    --line: #dcdada;
     --danger: #b42318;
     --danger-bg: #fdecea;
     --success: #1b6b3a;
@@ -38,19 +39,21 @@
     /* Màu ngữ nghĩa */
     --color-bg: var(--white);
     --color-bg-alt: var(--surface);
-    --color-text: var(--ink);
+    --color-text: var(--ink-900);
     --color-text-muted: var(--muted);
-    --color-heading: var(--navy-900);
-    --color-action: var(--red-700);
-    --color-action-hover: var(--red-800);
-    --color-action-soft: var(--red-50);
+    --color-heading: var(--ink-900);
+    --color-action: var(--teal-700);
+    --color-action-hover: var(--teal-800);
+    --color-action-soft: var(--teal-50);
     --color-on-action: var(--white);
-    --color-accent: var(--gold-700);
+    --color-accent: var(--teal-800);
     --color-border: var(--line);
     --color-border-control: var(--control);
-    --color-focus: var(--navy-700);
-    --color-rule-primary: var(--navy-900);
-    --color-rule-secondary: var(--gold-400);
+    --color-focus: var(--teal-800);
+    --color-rule-primary: var(--teal-900);
+    --color-rule-secondary: var(--teal-500);
+    /* Dải menu ngang: gradient teal, điểm sáng nhất vẫn đạt AA với chữ trắng */
+    --gradient-brand: linear-gradient(90deg, var(--teal-900), var(--teal-700));
 
     /* Chữ: không cấp nào dưới 1rem (16px) */
     --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -105,7 +108,7 @@
     --rule-height: calc(var(--rule-primary-width) + var(--rule-gap) + var(--rule-secondary-width));
     --header-height: 4rem;
     --nav-row-height: 3.5rem;
-    --shadow-overlay: 0 0.75rem 2rem rgb(11 24 48 / 0.24);
+    --shadow-overlay: 0 0.75rem 2rem rgb(27 24 24 / 0.24);
 
     /* Điều khiển */
     --target-min: 2.75rem;

@@ -10,23 +10,23 @@
     border: var(--border-width) solid var(--line);
     border-radius: var(--radius-sm);
     background: var(--surface);
-    color: var(--ink);
+    color: var(--ink-900);
     font-size: var(--text-meta);
     font-weight: var(--weight-medium);
     line-height: var(--leading-meta);
 }
 
-/* Nhãn danh mục chỉ để đọc nên dùng màu trung tính; đỏ đô dành cho hành động */
+/* Nhãn danh mục chỉ để đọc nên dùng màu trung tính; xanh ngọc dành cho hành động */
 .badge--category {
     border-color: var(--line);
     background: var(--surface);
-    color: var(--navy-900);
+    color: var(--ink-900);
 }
 
 .badge--featured {
-    border-color: var(--gold-400);
-    background: var(--gold-50);
-    color: var(--gold-700);
+    border-color: var(--teal-500);
+    background: var(--teal-50);
+    color: var(--teal-800);
 }
 
 .badge--success {

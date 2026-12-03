@@ -218,16 +218,16 @@ a:active {
 /* Nền tối: đổi token ngữ nghĩa, component bên trong tự đổi theo. Slider hero trang chủ luôn là nền tối. */
 .on-dark,
 .hero__slider {
-    --color-bg: var(--navy-900);
-    --color-bg-alt: var(--navy-950);
+    --color-bg: var(--ink-900);
+    --color-bg-alt: var(--ink-950);
     --color-text: var(--white);
     --color-text-muted: var(--on-dark-muted);
     --color-heading: var(--white);
     --color-action: var(--white);
-    --color-action-hover: var(--gold-400);
-    --color-on-action: var(--navy-900);
-    --color-accent: var(--gold-400);
-    --color-focus: var(--gold-400);
+    --color-action-hover: var(--teal-300);
+    --color-on-action: var(--ink-900);
+    --color-accent: var(--teal-300);
+    --color-focus: var(--teal-300);
     --color-rule-primary: var(--white);
 
     background: var(--color-bg);

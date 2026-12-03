@@ -1,9 +1,9 @@
 /*
  * Hero trang chủ: slider, mỗi banner là một slide (tối đa 5, FR-01.01). Ảnh phủ cả khối, chữ nằm
- * trên lớp nền navy chuyển sắc; trạng thái (slide hiện tại) nằm ở data-index trên .hero__slider
+ * trên lớp nền tối chuyển sắc; trạng thái (slide hiện tại) nằm ở data-index trên .hero__slider
  * nên CSS không cần thuộc tính style. Token nền tối khai báo ở base.css (.hero__slider).
  * Cần base.css, buttons.css và js/main.js (initHeroSlider).
- * Không có banner đang bật: .hero__fallback là khối chữ nền navy (kèm .on-dark).
+ * Không có banner đang bật: .hero__fallback là khối chữ nền tối (kèm .on-dark).
  *
  *   <section class="hero">
  *     <div class="hero__slider" data-hero-slider>
@@ -121,7 +121,7 @@
 .hero__media {
     position: absolute;
     inset: 0;
-    background: var(--navy-900);
+    background: var(--ink-900);
 }
 
 .hero__media > img {
@@ -138,9 +138,9 @@
     inset: 0;
     background: linear-gradient(
         to top,
-        rgb(11 24 48 / 0.94) 0%,
-        rgb(11 24 48 / 0.84) 55%,
-        rgb(11 24 48 / 0.3) 100%
+        rgb(0 26 28 / 0.94) 0%,
+        rgb(0 26 28 / 0.84) 55%,
+        rgb(0 26 28 / 0.3) 100%
     );
 }
 
@@ -266,9 +266,9 @@
     stroke-width: 2;
 }
 
-/* Focus bàn phím: viền vàng đồng bao quanh cả dải (nằm trong dải nên không bị khung cắt) */
+/* Focus bàn phím: viền xanh ngọc sáng bao quanh cả dải (nằm trong dải nên không bị khung cắt) */
 .hero__nav:focus-visible {
-    outline: var(--focus-width) solid var(--gold-400);
+    outline: var(--focus-width) solid var(--teal-300);
     outline-offset: calc(-1 * var(--focus-width));
 }
 
@@ -283,7 +283,7 @@
     border: 0;
     border-radius: 50%;
     background: var(--white);
-    color: var(--navy-900);
+    color: var(--ink-900);
     cursor: pointer;
 }
 
@@ -340,12 +340,12 @@
 
 @media (hover: hover) {
     .hero__toggle:hover {
-        background: var(--gold-400);
+        background: var(--teal-300);
     }
 
     .hero__dot:hover::before {
-        background: var(--gold-400);
-        border-color: var(--gold-400);
+        background: var(--teal-300);
+        border-color: var(--teal-300);
     }
 }
 
@@ -414,10 +414,10 @@
     .hero__media::after {
         background: linear-gradient(
             to right,
-            rgb(11 24 48 / 0.9) 0%,
-            rgb(11 24 48 / 0.74) 45%,
-            rgb(11 24 48 / 0.66) 60%,
-            rgb(11 24 48 / 0.15) 100%
+            rgb(0 26 28 / 0.9) 0%,
+            rgb(0 26 28 / 0.74) 45%,
+            rgb(0 26 28 / 0.66) 60%,
+            rgb(0 26 28 / 0.15) 100%
         );
     }
 

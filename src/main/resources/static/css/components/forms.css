@@ -49,7 +49,7 @@
     border: var(--border-width) solid var(--color-border-control);
     border-radius: var(--radius-sm);
     background: var(--white);
-    color: var(--ink);
+    color: var(--ink-900);
     font-size: var(--text-body);
     line-height: var(--leading-meta);
 }
@@ -71,7 +71,7 @@ textarea.field__control,
     border: var(--border-width) solid var(--color-border-control);
     border-radius: var(--radius-sm);
     background: var(--surface);
-    color: var(--ink);
+    color: var(--ink-900);
     font: inherit;
     font-weight: var(--weight-medium);
     cursor: pointer;
@@ -170,7 +170,7 @@ textarea.field__control,
     width: 1.25rem;
     height: 1.25rem;
     margin: 0;
-    accent-color: var(--navy-900);
+    accent-color: var(--teal-700);
 }
 
 /* ---------- Ô tìm kiếm và thanh lọc ---------- */

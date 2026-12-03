@@ -39,11 +39,12 @@
     color: var(--color-heading);
 }
 
+/* Thao tác xóa luôn dùng màu đỏ cảnh báo, không theo màu hành động của thương hiệu */
 .btn--danger,
 .btn--danger:active {
-    border-color: var(--color-action);
+    border-color: var(--danger);
     background: var(--color-bg);
-    color: var(--color-action);
+    color: var(--danger);
 }
 
 .btn--compact {
@@ -72,8 +73,8 @@
     }
 
     .btn--danger:hover {
-        background: var(--color-action-soft);
-        color: var(--color-action-hover);
+        background: var(--danger-bg);
+        color: var(--danger);
     }
 }
 

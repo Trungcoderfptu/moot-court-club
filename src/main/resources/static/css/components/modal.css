@@ -26,7 +26,7 @@
 }
 
 .modal::backdrop {
-    background: rgb(11 24 48 / 0.6);
+    background: rgb(27 24 24 / 0.6);
 }
 
 html:has(.modal[open]) {

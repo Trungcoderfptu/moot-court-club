@@ -1,6 +1,6 @@
 /*
  * Header public. Dưới 1024px: nút menu mở bảng phủ phần còn lại của màn hình.
- * Từ 1024px: 2 tầng. Tầng trên nền trắng gồm logo và ô tìm kiếm; tầng dưới là dải menu navy
+ * Từ 1024px: 2 tầng. Tầng trên nền trắng gồm logo và ô tìm kiếm; tầng dưới là dải menu teal
  * kéo hết chiều ngang (6 mục phẳng, mục đầu là biểu tượng ngôi nhà).
  * Cần buttons.css, forms.css và js/main.js.
  *
@@ -29,8 +29,8 @@
 
 .brand > img {
     flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 3rem;
+    height: 3rem;
 }
 
 .brand__name {
@@ -249,12 +249,12 @@ html:has(.site-header.is-open) {
 
 /* ---------- Desktop (từ 1024px): header 2 tầng ----------
  * Tầng trên nền trắng: logo trái, ô tìm kiếm phải.
- * Tầng dưới: dải menu navy kéo hết chiều ngang, chữ trắng.
+ * Tầng dưới: dải menu teal kéo hết chiều ngang, chữ trắng.
  * Bảng menu (.site-header__panel) chuyển thành display: contents để logo, ô tìm kiếm và menu
  * cùng là phần tử của lưới .site-header__inner. */
 
 @media (min-width: 64em) {
-    /* Dải navy đã đóng vai đường kẻ đáy header */
+    /* Dải teal đã đóng vai đường kẻ đáy header */
     .site-header__bar::after {
         display: none;
     }
@@ -296,11 +296,11 @@ html:has(.site-header.is-open) {
         min-width: 0;
     }
 
-    /* Dải navy: box-shadow + clip-path kéo nền ra hết chiều ngang mà không dùng 100vw (tránh thanh cuộn ngang) */
+    /* Dải teal: box-shadow + clip-path kéo nền ra hết chiều ngang mà không dùng 100vw (tránh thanh cuộn ngang) */
     .site-nav {
         grid-area: nav;
-        background: var(--navy-900);
-        box-shadow: 0 0 0 100vmax var(--navy-900);
+        background: var(--teal-900);
+        box-shadow: 0 0 0 100vmax var(--teal-900);
         clip-path: inset(0 -100vmax);
     }
 
@@ -322,19 +322,19 @@ html:has(.site-header.is-open) {
 
     .site-nav a:active,
     .site-nav a[aria-current] {
-        background: var(--navy-950);
+        background: var(--teal-950);
         color: var(--white);
     }
 
     @media (hover: hover) {
         .site-nav a:hover {
-            background: var(--navy-950);
+            background: var(--teal-950);
             color: var(--white);
             text-decoration: none;
         }
     }
 
-    /* Focus nằm trong mục (offset âm) để dải không cắt mất; trắng để thấy rõ trên nền navy */
+    /* Focus nằm trong mục (offset âm) để dải không cắt mất; trắng để thấy rõ trên nền teal */
     .site-nav a:focus-visible {
         outline: var(--focus-width) solid var(--white);
         outline-offset: calc(-1 * var(--focus-width));

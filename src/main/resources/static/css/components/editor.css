@@ -112,7 +112,7 @@
 
 .editor .ql-snow .ql-picker {
     height: var(--target-min);
-    color: var(--ink);
+    color: var(--ink-900);
     font-size: var(--text-body);
 }
 
@@ -192,7 +192,7 @@
     font-style: normal;
 }
 
-/* Màu đang chọn của Quill là xanh dương, đổi sang đỏ đô */
+/* Màu đang chọn của Quill là xanh dương, đổi sang màu hành động */
 .editor .ql-snow.ql-toolbar button:is(:hover, :focus, .ql-active),
 .editor .ql-snow.ql-toolbar .ql-picker-label:is(:hover, .ql-active),
 .editor .ql-snow.ql-toolbar .ql-picker-item:is(:hover, .ql-selected) {
@@ -223,7 +223,7 @@
     align-items: center;
     gap: var(--space-2);
     max-width: calc(100% - 2 * var(--space-2));
-    color: var(--ink);
+    color: var(--ink-900);
     font-size: var(--text-body);
     white-space: normal;
 }

@@ -52,7 +52,7 @@
 }
 
 .person__initials {
-    color: var(--navy-900);
+    color: var(--teal-800);
     font-size: var(--text-h3);
     font-weight: var(--weight-semibold);
     line-height: 1;
