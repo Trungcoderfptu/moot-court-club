@@ -90,6 +90,19 @@ class PortalMenuRenderingTest {
     }
 
     @Test
+    void header_rendersNestedMenuWithEscapedTitles() throws Exception {
+        Document html = render("/ban-chu-nhiem");
+
+        // Cấp 1: Trang chủ cố định, Giới thiệu, Trang ngoài; một mục ở cấp 3
+        assertEquals(3, html.select(".site-menu > li").size());
+        assertEquals(1, html.select(".site-menu__sub .site-menu__sub > li").size());
+        assertEquals("page", html.selectFirst(".site-menu__sub a[href=/ban-chu-nhiem]").attr("aria-current"));
+        assertEquals(0, html.select(".site-menu script").size());
+        assertEquals("<script>alert(1)</script>", html.selectFirst(".site-menu__sub .site-menu__sub a").text());
+        assertEquals("noopener noreferrer", html.selectFirst(".site-menu a[target=_blank]").attr("rel"));
+    }
+
+    @Test
     void pageOutsideMenu_fallsBackToPageTitle() throws Exception {
         Document html = render("/lien-he");
 

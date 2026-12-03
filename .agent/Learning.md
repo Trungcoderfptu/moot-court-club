@@ -871,3 +871,16 @@ Khi deploy
 - **Thay đổi thực hiện:** `PortalLayoutModelAdvice` thêm `menu` (`MenuViewResponse`) qua `ObjectProvider<MenuPublicService>`; tạo `fragments/breadcrumb.html` nhúng đầu `<main>` trong `public_layout.html` (không ở trang chủ); bỏ breadcrumb riêng ở 5 template; thêm `PortalMenuRenderingTest`.
 - **Bài học kỹ thuật:** `ObjectProvider` giúp các test `@WebMvcTest` cũ không cần biết service mới; `th:insert` vào `th:block` cho phép thêm phần tử trước nội dung trang mà không đổi fragment của trang.
 - **Kiểm tra:** **252/252** test pass.
+
+### 2026-12-03 — [UI] Task 9.4: Header SRS 1.3 với dropdown 3 cấp và menu dạng cây (EI-01)
+- **Thay đổi thực hiện:**
+  - `fragments/header.html` viết lại: logo, kính lúp mở ô tìm kiếm (`details`), nút menu; dải menu lấy từ `menu`; giữ `th:action`, `name="keyword"`, `th:value`, flash và `hideHeaderFlash`.
+  - `fragments/menu.html`: fragment đệ quy cho một mục (link, nút mở nhánh, mục nhóm là nút); tên mục dùng `th:text`.
+  - `header.css` viết lại; `main.js`: `initSiteMenu` (đóng/mở nhánh, rê chuột bằng chuột thật, Esc, focus rời, bấm ra ngoài, lật trái khi sát mép), `initHeaderSearch`; bỏ `placeSearch`.
+  - Cập nhật `FragmentTemplateTest`, thêm kiểm thoát HTML và `rel` trong `PortalMenuRenderingTest`.
+- **Bài học kỹ thuật:**
+  - `th:each` có độ ưu tiên thấp hơn `th:replace`, nên đệ quy phải bọc `th:block th:each` ngoài phần tử có `th:replace`.
+  - Phần tử vừa là `.container` vừa đặt `margin: 0` làm mất canh giữa (menu sát mép trái) → chỉ đặt `margin-block: 0`.
+  - Mở nhánh bằng rê chuột rồi bấm vào nút thì lần bấm đầu phải giữ mở, không đóng.
+  - Công cụ đo tương phản không đọc được nền gradient và nội dung ẩn trong `details`; tính tay hai đầu gradient (đều ≥ 5,6:1 với chữ trắng).
+- **Kiểm tra:** Playwright trên ứng dụng thật (Neon dev) ở 360, 375, 430, 768, 1024, 1280, 1600: không tràn ngang; dropdown 3 cấp bằng rê chuột, bấm, bàn phím; lật sang trái khi sát mép; ô tìm kiếm mở, Esc, gửi; menu điện thoại dạng cây (vùng bấm ≥ 56px), Esc; tắt JavaScript. Breadcrumb đúng ở 9 trang. **253/253** test pass.

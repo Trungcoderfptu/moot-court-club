@@ -307,6 +307,6 @@ Muc tieu: Khoac ao giao dien chuyen nghiep lay cam hung tu CityUHK School of Law
 - [x] **Task 9.1: Doi bang mau theo logo & dua logo that vao header, footer, favicon (`EI-04`) [DONE]**
 - [x] **Task 9.2: Backend `MenuItem` - schema `menu_items`, entity, repository, service, validation, cache (`FR-04.08`, `BR-03`, `QA-08`) [DONE]**
 - [x] **Task 9.3: Dua cay menu va breadcrumb vao moi trang public (`FR-01.06`) [DONE]**
-- [ ] **Task 9.4: Giao dien header, dropdown 3 cap, menu dien thoai dang cay (`EI-01`, `EI-03`)**
+- [x] **Task 9.4: Giao dien header, dropdown 3 cap, menu dien thoai dang cay (`EI-01`, `EI-03`) [DONE]**
 - [ ] **Task 9.5: Trang quan tri menu `/admin/menus` (`FR-04.08`, `EI-05`)**
 - [ ] **Task 9.6: Kiem thu tong the (unit, controller, Playwright)**
