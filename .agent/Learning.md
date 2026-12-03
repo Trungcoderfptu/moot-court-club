@@ -952,3 +952,10 @@ Khi deploy
 - **Thay đổi thực hiện:** `PublicArticleController.articleDetail` chuyển hướng `?commentPage` vượt trang cuối về trang cuối hợp lệ (bài chưa có bình luận thì giữ trang và câu báo trống); chặn trên chỉ số trang để offset không vượt kiểu `int`; thêm 4 test.
 - **Bài học kỹ thuật:** tham số số trang rất lớn làm offset truy vấn tràn `int` và trả 500 → chặn trên trước khi gọi `PageRequest`. Trên ứng dụng thật `/tin-tuc?page=2147483647` vẫn trả 500 (danh sách tin, chưa sửa).
 - **Kiểm tra:** **272/272** test pass; trên ứng dụng thật `?commentPage=99` và `?commentPage=2147483647` của bài chưa có bình luận trả 200.
+
+### 2026-12-03 — [PORTAL] Số trang không hợp lệ ở mọi trang có phân trang
+- **Thay đổi thực hiện:** thêm `util/PageIndexUtil` (chặn trên chỉ số trang, tìm trang hợp lệ gần nhất) và `util/FlashMessageUtil`; áp dụng cho `/tin-tuc`, danh mục, thẻ, bình luận, `/admin/articles`, `/admin/comments`, `/admin/media`; API `/api/admin/media` trả luôn trang cuối; 4 service chặn offset. Số âm hoặc quá trang cuối thì chuyển hướng, giữ bộ lọc, từ khóa và thông báo flash; danh sách không có dữ liệu thì giữ số trang và hiện trạng thái trống.
+- **Nguyên nhân lỗi 500:** offset = chỉ số trang x cỡ trang vượt kiểu `int`.
+- **Bài học kỹ thuật:** chuyển hướng thêm một lần sau thao tác xóa làm mất flash → mang flash theo; tính `page - 1` phải dùng `long` vì `Integer.MIN_VALUE - 1` tràn thành số dương lớn.
+- **Chưa xử lý:** số vượt phạm vi `int` (ví dụ `?page=99999999999`) vẫn đi theo trình xử lý lỗi sai kiểu có sẵn (404).
+- **Kiểm tra:** 12 test mới đỏ trước khi sửa; sau khi sửa **286/286** test pass; thử trên ứng dụng thật các trang public, quản trị và API với số âm, `99`, `2147483647` đều trả 200.
