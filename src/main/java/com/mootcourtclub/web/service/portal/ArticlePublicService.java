@@ -15,6 +15,7 @@ import com.mootcourtclub.web.repository.ArticleRepository;
 import com.mootcourtclub.web.repository.ArticleTagRepository;
 import com.mootcourtclub.web.repository.CategoryRepository;
 import com.mootcourtclub.web.repository.TagRepository;
+import com.mootcourtclub.web.util.PageIndexUtil;
 import com.mootcourtclub.web.util.PortalConstants;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -67,8 +68,8 @@ public class ArticlePublicService {
             int page,
             int size
     ) {
-        int safePage = Math.max(0, page);
         int safeSize = (size <= 0) ? PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE : size;
+        int safePage = PageIndexUtil.toQueryIndex(page, safeSize);
 
         Integer categoryId = null;
         if (categorySlug != null && !categorySlug.trim().isEmpty()) {

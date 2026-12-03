@@ -18,6 +18,7 @@ import com.mootcourtclub.web.repository.CommentRepository;
 import com.mootcourtclub.web.repository.TagRepository;
 import com.mootcourtclub.web.service.MenuChangedEvent;
 import com.mootcourtclub.web.util.AdminConstants;
+import com.mootcourtclub.web.util.PageIndexUtil;
 import com.mootcourtclub.web.util.CommonConstants;
 import com.mootcourtclub.web.util.HtmlSanitizerUtil;
 import com.mootcourtclub.web.util.SlugUtil;
@@ -70,10 +71,10 @@ public class ArticleAdminService {
         ArticleStatus parsedStatus = parseOptionalStatus(statusParam);
         String normalizedKeyword = normalizeKeyword(keyword);
 
-        int safePage = Math.max(0, page);
         int safeSize = (size <= 0)
                 ? AdminConstants.DEFAULT_ADMIN_PAGE_SIZE
                 : Math.min(size, AdminConstants.MAX_ADMIN_PAGE_SIZE);
+        int safePage = PageIndexUtil.toQueryIndex(page, safeSize);
 
         Pageable pageable = PageRequest.of(
                 safePage,

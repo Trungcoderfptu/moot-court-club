@@ -156,4 +156,15 @@ class AdminMediaApiControllerTest {
                 .andExpect(jsonPath("$.errorCode").value("E009"))
                 .andExpect(jsonPath("$.message").value("Dung lượng tệp hình ảnh không được vượt quá 5MB."));
     }
+    @Test
+    void listMedia_pageBeyondLast_shouldReturnLastPage() throws Exception {
+        when(mediaService.getMediaPage(99, 12)).thenReturn(new PageImpl<>(List.of(), PageRequest.of(99, 12), 20));
+        when(mediaService.getMediaPage(1, 12)).thenReturn(new PageImpl<>(
+                List.of(MediaFileResponse.builder().id(13).fileName("cu.png").build()), PageRequest.of(1, 12), 20));
+
+        mockMvc.perform(get("/api/admin/media").with(user("admin").roles("ADMIN")).param("page", "99"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(13));
+    }
 }

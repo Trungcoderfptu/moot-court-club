@@ -310,4 +310,17 @@ class ArticleAdminServiceTest {
         assertEquals(AdminConstants.E_ARTICLE_NOT_FOUND, ex.getErrorCode());
         verify(articleRepository, never()).delete(any(Article.class));
     }
+    @Test
+    @SuppressWarnings("unchecked")
+    void getArticlePage_hugePage_shouldKeepQueryOffsetInRange() {
+        when(articleRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class),
+                any(org.springframework.data.domain.Pageable.class))).thenReturn(org.springframework.data.domain.Page.empty());
+
+        articleAdminService.getArticlePage(null, null, null, Integer.MAX_VALUE, 10);
+
+        org.mockito.ArgumentCaptor<org.springframework.data.domain.Pageable> captor =
+                org.mockito.ArgumentCaptor.forClass(org.springframework.data.domain.Pageable.class);
+        verify(articleRepository).findAll(any(org.springframework.data.jpa.domain.Specification.class), captor.capture());
+        assertEquals(Integer.MAX_VALUE / 10, captor.getValue().getPageNumber());
+    }
 }

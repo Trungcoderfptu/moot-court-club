@@ -462,12 +462,13 @@ class PublicArticleControllerTest {
     }
 
     @Test
-    void articleDetail_smallestCommentPage_shouldShowFirstPage() throws Exception {
+    void articleDetail_commentPageBelowOne_shouldRedirectToFirstPage() throws Exception {
         stubArticleWithComments(45, 0);
 
-        mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", String.valueOf(Integer.MIN_VALUE)))
-                .andExpect(status().isOk())
-                .andExpect(view().name("public/article_detail"));
+        for (String commentPage : List.of("0", "-5", String.valueOf(Integer.MIN_VALUE))) {
+            mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", commentPage))
+                    .andExpect(redirectedUrl("/tin-tuc/bai-nhieu-binh-luan?commentPage=1#comments"));
+        }
     }
 
     @Test
@@ -518,5 +519,60 @@ class PublicArticleControllerTest {
         assertEquals("Trang " + commentPage + " / 3",
                 document.selectFirst(".comment-pagination .pagination__status").text());
         assertEquals(expectedLinks, document.select(".comment-pagination a.pagination__link").eachAttr("href"));
+    }
+    // Số trang của danh sách tin: ngoài khoảng hợp lệ thì chuyển hướng (25 bài = 3 trang)
+
+    @Test
+    void articleList_pageOutOfRange_shouldRedirectToNearestValidPage() throws Exception {
+        when(articlePublicService.getArticlePage(isNull(), isNull(), isNull(), anyInt(), anyInt()))
+                .thenReturn(articlePageOf(25));
+
+        mockMvc.perform(get("/tin-tuc").param("page", "99")).andExpect(redirectedUrl("/tin-tuc?page=3"));
+        mockMvc.perform(get("/tin-tuc").param("page", "4")).andExpect(redirectedUrl("/tin-tuc?page=3"));
+        mockMvc.perform(get("/tin-tuc").param("page", "0")).andExpect(redirectedUrl("/tin-tuc?page=1"));
+        mockMvc.perform(get("/tin-tuc").param("page", "-7")).andExpect(redirectedUrl("/tin-tuc?page=1"));
+        mockMvc.perform(get("/tin-tuc").param("page", String.valueOf(Integer.MIN_VALUE)))
+                .andExpect(redirectedUrl("/tin-tuc?page=1"));
+    }
+
+    @Test
+    void articleList_hugePage_shouldKeepQueryOffsetInRange() throws Exception {
+        when(articlePublicService.getArticlePage(isNull(), isNull(), isNull(), anyInt(), anyInt()))
+                .thenReturn(articlePageOf(25));
+
+        mockMvc.perform(get("/tin-tuc").param("page", String.valueOf(Integer.MAX_VALUE)))
+                .andExpect(redirectedUrl("/tin-tuc?page=3"));
+
+        verify(articlePublicService).getArticlePage(null, null, null,
+                Integer.MAX_VALUE / PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE, PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE);
+    }
+
+    @Test
+    void filteredLists_pageOutOfRange_shouldRedirectAndKeepFilter() throws Exception {
+        when(articlePublicService.getCategoryBySlug("ky-nang-tranh-tung")).thenReturn(category);
+        when(articlePublicService.getTagBySlug("moot-court")).thenReturn(tag);
+        when(articlePublicService.getArticlePage(any(), any(), any(), anyInt(), anyInt())).thenReturn(articlePageOf(25));
+
+        mockMvc.perform(get("/tin-tuc").param("keyword", "moot").param("page", "99"))
+                .andExpect(redirectedUrl("/tin-tuc?keyword=moot&page=3"));
+        mockMvc.perform(get("/danh-muc/ky-nang-tranh-tung").param("page", "99"))
+                .andExpect(redirectedUrl("/danh-muc/ky-nang-tranh-tung?page=3"));
+        mockMvc.perform(get("/the/moot-court").param("page", "-1"))
+                .andExpect(redirectedUrl("/the/moot-court?page=1"));
+    }
+
+    @Test
+    void articleList_pageBeyondEmptyResult_shouldRenderEmptyStateInsteadOfRedirecting() throws Exception {
+        when(articlePublicService.getArticlePage(isNull(), isNull(), isNull(), anyInt(), anyInt()))
+                .thenReturn(PageResponse.empty(98, 9));
+
+        mockMvc.perform(get("/tin-tuc").param("page", "99"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Không tìm thấy bài viết nào phù hợp.")));
+    }
+
+    private PageResponse<ArticleCardResponse> articlePageOf(int total) {
+        return PageResponse.from(new PageImpl<>(Collections.<ArticleCardResponse>emptyList(),
+                PageRequest.of(98, PortalConstants.PUBLIC_ARTICLE_PAGE_SIZE), total));
     }
 }

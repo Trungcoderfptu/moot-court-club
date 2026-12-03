@@ -9,6 +9,8 @@ import com.mootcourtclub.web.service.admin.CategoryService;
 import com.mootcourtclub.web.service.admin.TagService;
 import com.mootcourtclub.web.util.AdminConstants;
 import com.mootcourtclub.web.util.CommonConstants;
+import com.mootcourtclub.web.util.FlashMessageUtil;
+import com.mootcourtclub.web.util.PageIndexUtil;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Locale;
+import java.util.OptionalInt;
 import java.util.Map;
 
 @Controller
@@ -59,7 +62,8 @@ public class AdminArticleController {
             @RequestParam(value = "status", required = false) String status,
             @RequestParam(value = "keyword", required = false) String keyword,
             @RequestParam(value = "page", defaultValue = "0") int page,
-            Model model
+            Model model,
+            RedirectAttributes redirectAttributes
     ) {
         Page<AdminArticleRowResponse> articlePage = articleAdminService.getArticlePage(
                 categoryId,
@@ -68,6 +72,12 @@ public class AdminArticleController {
                 page,
                 AdminConstants.DEFAULT_ADMIN_PAGE_SIZE
         );
+        OptionalInt validPage = PageIndexUtil.redirectIndex(page, articlePage.getTotalPages());
+        if (validPage.isPresent()) {
+            preserveFilterAttributes(redirectAttributes, categoryId, status, keyword, validPage.getAsInt());
+            FlashMessageUtil.carryOver(model, redirectAttributes);
+            return "redirect:/admin/articles";
+        }
 
         model.addAttribute("articlePage", articlePage);
         model.addAttribute("categories", categoryService.getAllCategories());

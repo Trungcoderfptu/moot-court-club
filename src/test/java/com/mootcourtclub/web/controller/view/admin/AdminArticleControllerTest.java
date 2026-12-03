@@ -30,6 +30,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.is;
@@ -331,5 +332,18 @@ class AdminArticleControllerTest {
 
         mockMvc.perform(post("/admin/articles/5/delete").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isForbidden());
+    }
+    @Test
+    void listArticles_pageOutOfRange_shouldRedirectKeepingFiltersAndFlash() throws Exception {
+        when(articleAdminService.getArticlePage(any(), any(), any(), anyInt(), anyInt()))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(98, 10), 25));
+
+        mockMvc.perform(get("/admin/articles").with(user("admin").roles("ADMIN"))
+                        .param("categoryId", "1").param("status", "DRAFT").param("keyword", "moot").param("page", "99")
+                        .flashAttr(CommonConstants.FLASH_SUCCESS_MESSAGE, "Đã xóa bài viết."))
+                .andExpect(redirectedUrl("/admin/articles?categoryId=1&status=DRAFT&keyword=moot&page=2"))
+                .andExpect(flash().attribute(CommonConstants.FLASH_SUCCESS_MESSAGE, "Đã xóa bài viết."));
+        mockMvc.perform(get("/admin/articles").with(user("admin").roles("ADMIN")).param("page", "-3"))
+                .andExpect(redirectedUrl("/admin/articles"));
     }
 }
