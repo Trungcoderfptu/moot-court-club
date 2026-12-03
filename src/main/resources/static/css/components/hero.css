@@ -217,6 +217,8 @@
     right: 0;
     bottom: var(--space-3);
     left: 0;
+    /* nằm trên khối chữ (z-index 1): ở slide đầu đường trượt chưa có transform nên khối chữ sẽ đè lên chấm tròn */
+    z-index: 2;
     display: flex;
     align-items: center;
     gap: var(--space-2);
