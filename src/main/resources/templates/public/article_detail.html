@@ -168,13 +168,13 @@
                 <nav class="pagination pagination--stacked comment-pagination" aria-label="Phân trang bình luận" th:if="${commentsPage.totalPages > 1}">
                     <ul class="pagination__links">
                         <li th:if="${commentsPage.hasPrevious}">
-                            <a class="pagination__link" th:href="@{/tin-tuc/{slug}(slug=${article.slug}, commentPage=${commentsPage.page})}#comments">« Trang trước</a>
+                            <a class="pagination__link" th:href="@{/tin-tuc/{slug}#comments(slug=${article.slug}, commentPage=${commentsPage.page})}">« Trang trước</a>
                         </li>
                         <li>
                             <span class="pagination__status" th:text="${'Trang ' + commentsPage.currentPage + ' / ' + commentsPage.totalPages}">Trang 1 / 1</span>
                         </li>
                         <li th:if="${commentsPage.hasNext}">
-                            <a class="pagination__link" th:href="@{/tin-tuc/{slug}(slug=${article.slug}, commentPage=${commentsPage.page + 2})}#comments">Trang sau »</a>
+                            <a class="pagination__link" th:href="@{/tin-tuc/{slug}#comments(slug=${article.slug}, commentPage=${commentsPage.page + 2})}">Trang sau »</a>
                         </li>
                     </ul>
                 </nav>

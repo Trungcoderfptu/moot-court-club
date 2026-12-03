@@ -7,6 +7,7 @@ import com.mootcourtclub.web.dto.portal.ArticleDetailResponse;
 import com.mootcourtclub.web.dto.portal.CategoryResponse;
 import com.mootcourtclub.web.dto.portal.ClubInfoResponse;
 import com.mootcourtclub.web.dto.portal.PageResponse;
+import com.mootcourtclub.web.dto.portal.PublicCommentResponse;
 import com.mootcourtclub.web.dto.portal.TagResponse;
 import com.mootcourtclub.web.exception.AppException;
 import com.mootcourtclub.web.exception.GlobalViewExceptionHandler;
@@ -15,11 +16,16 @@ import com.mootcourtclub.web.service.portal.ClubInfoService;
 import com.mootcourtclub.web.service.portal.CommentPublicService;
 import com.mootcourtclub.web.util.CommonConstants;
 import com.mootcourtclub.web.util.PortalConstants;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -413,5 +419,62 @@ class PublicArticleControllerTest {
         int firstIdx = htmlWithSuccess.indexOf(successBannerText);
         assertTrue(firstIdx >= 0);
         assertEquals(-1, htmlWithSuccess.indexOf(successBannerText, firstIdx + 1));
+    }
+
+    // Hơn 20 bình luận đã duyệt thì trang mới có link phân trang (45 bình luận = 3 trang)
+
+    @Test
+    void articleDetail_firstCommentPage_shouldRenderOnlyNextLink() throws Exception {
+        assertCommentPageLinks(1, List.of("/tin-tuc/bai-nhieu-binh-luan?commentPage=2#comments"));
+    }
+
+    @Test
+    void articleDetail_middleCommentPage_shouldRenderPreviousAndNextLinks() throws Exception {
+        assertCommentPageLinks(2, List.of(
+                "/tin-tuc/bai-nhieu-binh-luan?commentPage=1#comments",
+                "/tin-tuc/bai-nhieu-binh-luan?commentPage=3#comments"));
+    }
+
+    @Test
+    void articleDetail_lastCommentPage_shouldRenderOnlyPreviousLink() throws Exception {
+        assertCommentPageLinks(3, List.of("/tin-tuc/bai-nhieu-binh-luan?commentPage=2#comments"));
+    }
+
+    private void assertCommentPageLinks(int commentPage, List<String> expectedLinks) throws Exception {
+        when(articlePublicService.getArticleDetail("bai-nhieu-binh-luan")).thenReturn(ArticleDetailResponse.builder()
+                .id(102)
+                .title("Bài nhiều bình luận")
+                .slug("bai-nhieu-binh-luan")
+                .content("<p>Nội dung bài viết</p>")
+                .categoryId(1)
+                .categoryName("Kỹ năng Tranh tụng")
+                .categorySlug("ky-nang-tranh-tung")
+                .viewCount(1)
+                .build());
+        PublicCommentResponse comment = PublicCommentResponse.builder()
+                .id(1)
+                .authorName("Người đọc")
+                .content("Bình luận đã duyệt")
+                .createdAt(LocalDateTime.of(2026, 12, 1, 9, 0))
+                .build();
+        int total = 45;
+        int size = PortalConstants.PUBLIC_COMMENT_PAGE_SIZE;
+        Page<PublicCommentResponse> springPage = new PageImpl<>(
+                Collections.nCopies(Math.min(size, total - (commentPage - 1) * size), comment),
+                PageRequest.of(commentPage - 1, size), total);
+        when(commentPublicService.getApprovedComments(eq(102), eq(PageRequest.of(commentPage - 1, size))))
+                .thenReturn(PageResponse.from(springPage));
+
+        String html = mockMvc.perform(get("/tin-tuc/bai-nhieu-binh-luan").param("commentPage", String.valueOf(commentPage)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("public/article_detail"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        Document document = Jsoup.parse(html);
+        assertEquals("Trang " + commentPage + " / 3",
+                document.selectFirst(".comment-pagination .pagination__status").text());
+        assertEquals(expectedLinks, document.select(".comment-pagination a.pagination__link").eachAttr("href"));
     }
 }
