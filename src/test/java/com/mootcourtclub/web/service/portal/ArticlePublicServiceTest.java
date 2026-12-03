@@ -316,7 +316,9 @@ class ArticlePublicServiceTest {
                 .displayOrder(2)
                 .build();
 
-        when(categoryRepository.findAllByOrderByDisplayOrderAscNameAsc()).thenReturn(List.of(category, cat2));
+        Category empty = Category.builder().id(99).name("Chưa có bài").slug("chua-co-bai").displayOrder(3).build();
+        when(categoryRepository.findAllByOrderByDisplayOrderAscNameAsc()).thenReturn(List.of(category, cat2, empty));
+        when(articleRepository.findCategoryIdsByStatus(ArticleStatus.PUBLISHED)).thenReturn(List.of(category.getId(), 2));
 
         List<CategoryResponse> results = articlePublicService.getActiveCategories();
 

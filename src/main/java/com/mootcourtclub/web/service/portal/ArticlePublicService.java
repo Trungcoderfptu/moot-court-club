@@ -157,14 +157,16 @@ public class ArticlePublicService {
     }
 
     /**
-     * Retrieves all categories sorted by displayOrder ASC, then name ASC.
+     * Retrieves categories that have at least one published article, sorted by displayOrder ASC, then name ASC.
      *
      * @return list of public category responses
      */
     @Transactional(readOnly = true)
     public List<CategoryResponse> getActiveCategories() {
+        List<Integer> usedIds = articleRepository.findCategoryIdsByStatus(ArticleStatus.PUBLISHED);
         return categoryRepository.findAllByOrderByDisplayOrderAscNameAsc()
                 .stream()
+                .filter(category -> usedIds.contains(category.getId()))
                 .map(this::toCategoryResponse)
                 .toList();
     }

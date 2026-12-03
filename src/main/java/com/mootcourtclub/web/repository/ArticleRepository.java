@@ -54,6 +54,9 @@ public interface ArticleRepository extends JpaRepository<Article, Integer>, JpaS
 
     long countByStatus(ArticleStatus status);
 
+    @Query("SELECT DISTINCT a.category.id FROM Article a WHERE a.status = :status")
+    List<Integer> findCategoryIdsByStatus(@Param("status") ArticleStatus status);
+
     @Modifying
     @Query("UPDATE Article a SET a.viewCount = a.viewCount + 1 WHERE a.id = :id")
     int incrementViewCount(@Param("id") Integer id);
