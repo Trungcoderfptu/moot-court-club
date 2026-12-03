@@ -849,3 +849,16 @@ Khi deploy
   - Màu logo `#009ca0` chỉ đạt khoảng 3,3:1 trên trắng nên không dùng cho chữ thường; chữ và nút dùng `#007378` (khoảng 5,6:1).
   - Tách nền logo: giữ điểm ảnh bão hòa hoặc tối, làm mờ dần vùng xám, trừ lại màu nền khỏi điểm ảnh bán trong suốt để mép không viền xám.
 - **Kiểm tra:** Playwright ở 375 và 1280 cho 9 trang public và 5 trang quản trị trên ứng dụng thật: tương phản, chữ ≥ 16px, vùng bấm đạt (chỉ có lỗi 404 đúng ý của trang thử và báo "wide" của slide ngoài khung). **231/231** test pass.
+
+### 2026-12-03 — [ADMIN] Task 9.2: Backend menu điều hướng động (FR-04.08, BR-03, QA-08)
+- **Thay đổi thực hiện:**
+  - Bảng `menu_items` (thêm vào `DATABASE.sql`, kèm `DATABASE/upgrade_menu_items.sql` cho CSDL đang chạy) và dữ liệu mẫu theo sơ đồ B.4; đã chạy file nâng cấp lên Neon dev (15 mục).
+  - `entity/MenuItem`, `MenuLinkType`; `repository/MenuItemRepository` (một truy vấn `LEFT JOIN FETCH parent`); `ArticleRepository.findByIdInAndStatus`.
+  - `service/MenuTreeSupport` (cây, cấp, chiều cao, con cháu, chặn vòng lặp), `service/MenuLinkResolver` (link theo slug hiện tại), `service/MenuChangedEvent`, `service/admin/MenuAdminService`, `service/portal/MenuPublicService` (cache trong bean, TTL 10 phút, làm mới sau commit).
+  - `Validator.isSafeMenuUrl`/`validateMenuUrl`; mã `S122–S124`, `E120–E126`; thông báo form dùng khóa messages. `CategoryService`, `ArticleAdminService` phát sự kiện khi sửa.
+- **Quyết định đã chốt:** thêm cột `ref_id`; xóa nhánh xóa từ lá lên (không `ON DELETE CASCADE`); đẩy con lên đứng đúng vị trí mục bị xóa; chuyển nhóm mà không đổi số thứ tự thì xếp cuối nhóm mới.
+- **Bài học kỹ thuật:**
+  - Thêm một phụ thuộc vào service cũ làm test `@InjectMocks` nhận `null` → khai báo thêm `@Mock ApplicationEventPublisher`.
+  - Lệnh Bash `cat > file` không kèm dữ liệu sẽ chờ đầu vào và treo; sửa file bằng công cụ Edit.
+  - Chạy SQL lên CSDL dùng chung: chương trình kiểm lệnh chỉ-thêm-mới, kiểm bảng chưa tồn tại, chạy trong một giao dịch, không in thông tin kết nối.
+- **Kiểm tra:** `.\mvnw.cmd -B test "-Dtest=!MootCourtClubApplicationTests"` **249/249** pass (thêm 18 test: cây, BR-03, URL, xóa, đổi thứ tự, lọc, cache, breadcrumb). Ứng dụng khởi động với `ddl-auto=validate` trên Neon dev thành công.
