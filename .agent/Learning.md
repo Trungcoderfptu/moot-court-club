@@ -903,3 +903,18 @@ Khi deploy
   - Tương phản tính tay: dải menu 5,6:1 đến 10,5:1 với chữ trắng; nút và link teal 5,6:1 trên trắng; chữ phụ 7,3:1.
   - Quét: 0 CSS/JS inline, 0 chuỗi tiếng Việt trong `.js`, không `System.out`; controller mới không import entity hay repository (hai controller cũ còn import enum entity, ghi NOTES M10).
 - **Chưa thử:** điện thoại thật, Firefox, Safari, trình đọc màn hình, chạy `DATABASE.sql` trên CSDL trống, `MootCourtClubApplicationTests` (cần PostgreSQL cục bộ; ứng dụng đã khởi động với `ddl-auto=validate` trên Neon dev).
+
+### 2026-12-03 — [UI] Đổi màu theo fanpage (xanh sky) và làm lại logo, favicon
+- **Thay đổi thực hiện:**
+  - `variables.css`: bảng sky và ink, chữ tối trên mọi nền sky; thêm `--color-link`, `--color-link-hover`, `--color-subheading`, `--color-selected-border` vì `--color-action` nay chỉ là nền nút. Giữ phông Be Vietnam Pro.
+  - Dải menu gradient sky chữ ink, nút chính sky-400, badge sky-100, footer nền ink; ảnh placeholder đổi tông; `public/home.html` bỏ `on-dark` ở hero dự phòng.
+  - Favicon 32, 180, 192, 512 chỉ có chữ M (tách mảng liên thông để bỏ vòng tròn); thêm link icon ở 6 template; xóa logo tạm SVG.
+  - `ui-prototype/` và `styleguide.html` đổi theo.
+  - Sửa lỗi slider: chấm tròn và nút Tạm dừng không bấm được ở slide đầu.
+- **Quyết định đã chốt:** footer nền ink chữ trắng; giữ nguyên màu logo; nút chính không viền.
+- **Bài học kỹ thuật:**
+  - Một token vừa làm nền nút vừa làm màu chữ link sẽ vỡ khi màu thương hiệu sáng → tách token theo vai trò.
+  - Phần tử có `z-index` trong đường trượt chỉ bị giữ trong đường trượt khi nó có `transform`; ở slide đầu nó thoát ra và đè lên thanh điều khiển. Đã bỏ sót vì không bấm thử bằng chuột thật ở slide đầu → kiểm `elementFromPoint` cho mọi nút điều khiển.
+  - Lớp nền chuyển sắc đổi sang màu sáng hơn thì phải đo lại trên ảnh trắng ở nhiều bề rộng: mốc 1024px và 360px từng tụt dưới 4,5:1.
+  - Công cụ đo chỉ đọc `background-color` sẽ bỏ qua gradient → đo theo từng điểm màu của gradient.
+- **Kiểm tra:** **262/262** test pass. Playwright (Chromium) trên ứng dụng thật: trang chủ, Giới thiệu, chi tiết bài, đăng nhập, danh sách bài viết ở 375 và 1280 (ảnh trong `_refs/mau-moi/`), thêm 14 trang đo cặp màu, các trạng thái rê chuột, dropdown, menu điện thoại, toast, hộp xác nhận, lỗi trường; slider trên ảnh trắng ở 360 đến 1600. Chưa thử điện thoại thật, Firefox, Safari.
