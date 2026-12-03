@@ -838,3 +838,14 @@ Khi deploy
 - **Thay đổi thực hiện:** `hero.css`: xóa `.hero__nav::before` (lớp tối mỏng, mờ dần ở mép dải bấm). Dải bấm, dấu mũi tên và nội dung slide giữ nguyên.
 - **Hệ quả đã biết:** dấu ‹ › chỉ còn dựa vào lớp nền tối chung của slide, nên mờ đi trên ảnh sáng ở phía phải (lớp nền chuyển sắc nhạt dần về phía đó); ở ảnh mẫu trắng xám dấu bên phải khó thấy. Chưa đo tương phản của dấu bằng số. Có thể bù bằng cách tăng độ đậm đầu phải của lớp nền chung hoặc cho dấu có bóng chữ nếu khách thấy khó nhìn.
 - **Kiểm tra:** Playwright ở 375 và 1280: `::before` là `none`, dải vẫn 44px/110px, bấm vào dải vẫn chuyển slide, không tràn ngang. **231/231** test pass.
+
+### 2026-12-03 — [UI] Task 9.1: Bảng màu theo logo và logo thật (SRS 1.3)
+- **Thay đổi thực hiện** (nhánh `feat/menu-cms`, tách từ `feat/ui-integration` vì PR #4 chưa merge):
+  - `variables.css`: thay token gốc navy/đỏ đô/vàng đồng bằng bảng teal và than rút từ logo (`--teal-950…50`, `--ink-950/900`), thêm `--gradient-brand`; giữ tên token ngữ nghĩa. Đổi token trong các component và SVG placeholder.
+  - Logo: tách nền file JPG thành `static/images/logo/logo-mark.png`, `favicon-32.png`, `apple-touch-icon.png`; bỏ `logo-mark.svg`; footer đặt logo trên ô tròn trắng.
+  - `buttons.css`: `.btn--danger` dùng màu đỏ cảnh báo riêng, không theo màu hành động.
+- **Bài học kỹ thuật:**
+  - Khi màu thương hiệu thay đỏ, mọi chỗ "mượn" màu hành động làm màu cảnh báo (nút Xóa) bị đổi theo → tách token cảnh báo.
+  - Màu logo `#009ca0` chỉ đạt khoảng 3,3:1 trên trắng nên không dùng cho chữ thường; chữ và nút dùng `#007378` (khoảng 5,6:1).
+  - Tách nền logo: giữ điểm ảnh bão hòa hoặc tối, làm mờ dần vùng xám, trừ lại màu nền khỏi điểm ảnh bán trong suốt để mép không viền xám.
+- **Kiểm tra:** Playwright ở 375 và 1280 cho 9 trang public và 5 trang quản trị trên ứng dụng thật: tương phản, chữ ≥ 16px, vùng bấm đạt (chỉ có lỗi 404 đúng ý của trang thử và báo "wide" của slide ngoài khung). **231/231** test pass.
