@@ -215,6 +215,50 @@
     }
 }
 
+/* ---------- Ít thẻ: chia theo đúng số thẻ để không chừa cột trống ---------- */
+
+@media (min-width: 48em) {
+    .card-list:has(> li:only-child),
+    .timeline__list:has(> li:only-child) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    :is(.card-list, .timeline__list) > li:only-child > .card {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    /* Ảnh lấp đầy chiều cao thẻ ngang, tối thiểu 14rem; ảnh đặt tuyệt đối để không đẩy thẻ cao thêm */
+    :is(.card-list, .timeline__list) > li:only-child .card__media {
+        position: relative;
+        aspect-ratio: auto;
+        min-height: 14rem;
+    }
+
+    :is(.card-list, .timeline__list) > li:only-child .card__media > img {
+        position: absolute;
+        inset: 0;
+    }
+
+    /* Bài liên quan là lưới flex chia 4: chỉ có một bài thì cho thẻ ngang đủ rộng */
+    .grid--related > li:only-child {
+        flex: 0 0 min(100%, 48rem);
+    }
+
+    .card-list:has(> li:nth-child(2):last-child),
+    .card-list:has(> li:nth-child(4):last-child),
+    .timeline__list:has(> li:nth-child(2):last-child),
+    .timeline__list:has(> li:nth-child(4):last-child) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 75em) {
+    .card-list:has(> li:nth-child(4):last-child) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
 /* ---------- Bài liên quan (tối đa 4), dùng cùng .grid ---------- */
 
 /* 1 cột; từ 768px 2 cột (số lẻ thì bài cuối giãn hàng); từ 1024px 4 cột */
